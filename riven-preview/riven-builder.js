@@ -306,7 +306,7 @@
  }
  function create(data){
   const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let weapon=null,slots=[null,null,null,null],active=0,pool=[],assets={},sourceId=null,community=null,communityLoaded=false,awaitingRecommendation=false,qualities=[50,50,50,50],artCatalog=null;
+  let weapon=null,slots=[null,null,null,null],active=0,pool=[],sourceId=null,community=null,communityLoaded=false,awaitingRecommendation=false,qualities=[50,50,50,50],artCatalog=null;
   function message(text){$('riven-build-message').textContent=text;}
   function traitList(){const ordinary=data.families[weapon.family].traits;const fused=[...new Set(R.forFamily(weapon.family).map(r=>r[3]))].map(label=>({...R.spliceTrait(label,weapon.family),id:'splice:'+label,tags:[],positiveRestrictions:[],negativeRestrictions:[]}));return [...ordinary,...fused];}
    function fusionSuggestions(trait,index){
@@ -515,8 +515,7 @@
    awaitingRecommendation=false;
   }).catch(()=>{communityLoaded=true;awaitingRecommendation=false;if(weapon)paintCommunity();});
   fetch('/riven-preview/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
-  fetch('/riven-preview/assets.json').then(r=>r.ok?r.json():{}).then(map=>{assets=map;if(weapon)paintWeapon();}).catch(()=>{});
-  function paintWeapon(){const art=assets[weapon.id];$('riven-weapon-art').hidden=!art;if(art)$('riven-weapon-art').src=art;$('riven-weapon-title').textContent=weapon.zh;$('riven-weapon-en').textContent=weapon.name;$('riven-variant-label').textContent=variantNames[variant(weapon.name)];}
+  function paintWeapon(){$('riven-weapon-title').textContent=weapon.zh;$('riven-weapon-en').textContent=weapon.name;$('riven-variant-label').textContent=variantNames[variant(weapon.name)];}
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){
     awaitingRecommendation=!communityLoaded;
