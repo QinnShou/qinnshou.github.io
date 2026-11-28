@@ -438,6 +438,14 @@
    }
    $('riven-build-slots').hidden=true;$('riven-preview').hidden=false;$('riven-copy-controls').hidden=false;
    document.body.classList.add('riven-preview-active');$('riven-preview-open').setAttribute('aria-pressed','true');$('riven-preview-open').textContent='返回编辑组合';
+   const heading=$('riven-preview-content').querySelector?.('.riven-preview-copy h3');
+   const suffix=rivenSuffix(slots,qualities);
+   const dash=suffix.indexOf('-');
+   if(heading&&dash>0){
+    const original=heading.innerHTML;
+    heading.innerHTML=`<span class="riven-title-first">${esc(previewWeaponName)} ${esc(suffix.slice(0,dash+1))}</span><wbr>${esc(suffix.slice(dash+1))}`;
+    if(heading.querySelector('.riven-title-first').getBoundingClientRect().width>heading.getBoundingClientRect().width)heading.innerHTML=original;
+   }
   }
   function closePreview(){$('riven-preview').hidden=true;$('riven-copy-controls').hidden=true;$('riven-build-slots').hidden=false;document.body.classList.remove('riven-preview-active');$('riven-preview-open').setAttribute('aria-pressed','false');$('riven-preview-open').textContent='预览当前组合的裂罅卡';}
   function applyCommunityBuild(){

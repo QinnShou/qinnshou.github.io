@@ -114,6 +114,7 @@ body {transition:background-color .4s ease}
 .riven-preview-rank {bottom:2%;width:45%}
 
 .riven-title-weapon {display:inline-block;max-width:100%;vertical-align:baseline}
+.riven-title-first {white-space:nowrap}
 
 .riven-preview-card {font-family:"Microsoft YaHei","微软雅黑",sans-serif}
 .riven-preview-texture {position:absolute;inset:4% 8% 17%;background:linear-gradient(#150f2180,#0d091580),url('/rivens/images/riven-ui/SilverBackground.png') center 60% / 110% 190%;pointer-events:none}
