@@ -409,7 +409,7 @@
    const chosen=slots.map((trait,index)=>trait?{trait,index}:null).filter(Boolean);
    const layout=layoutFor(slots),art=chosen.map(({trait})=>artFor(trait)).filter(Boolean);
    const frames=art.length?Array.from({length:4},(_,index)=>`<img src="${esc(art[index%art.length])}" alt="" style="--frame:${index}">`).join(''):'';
-   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(R.valueAt(trait,layout.layout,qualities[index],index===3),trait))} ${damageIcons[trait.label]?`<i class="riven-stat-icon damage-${damageIcons[trait.label]}" aria-hidden="true" style="--icon:url(/riven-preview/images/damage/${damageIcons[trait.label]}.png)"></i>`: ''}${esc(trait.label)}</li>`).join('');
+   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(R.valueAt(trait,layout.layout,qualities[index],index===3),trait))} ${damageIcons[trait.label]?`<i class="riven-stat-icon damage-${damageIcons[trait.label]}" aria-hidden="true" style="--icon:url(/rivens/images/damage/${damageIcons[trait.label]}.png)"></i>`: ''}${esc(trait.label)}</li>`).join('');
    const builds=community?.entries[community.byWeapon[weapon.id]]?.builds;
    const priorities=builds?communityPriorities(builds,weapon,traitList()):null;
    const negativeLabel=slots[3]?.label;
@@ -418,7 +418,7 @@
    const acceptable=recommendedNegative||/^(变焦|武器后坐力)$/.test(negativeLabel??'');
    const negativeNote=damagePenalty?'影响主要输出 · 降一档':acceptable?'可接受':'影响视配装或攻击方式而定';
    const ice=chosen.some(({trait})=>trait.id.startsWith('splice:'))?'<span class="riven-ice riven-ice-top" aria-hidden="true"></span><span class="riven-ice riven-ice-bottom" aria-hidden="true"></span>':'';
-   $('riven-preview-content').innerHTML=`<div class="riven-preview-card"><div class="riven-preview-texture" aria-hidden="true"></div><div class="riven-preview-art" aria-hidden="true">${frames}</div>${ice}<span class="riven-drain" aria-label="容量 18，极性 ${previewDetails.polarity}">18<i aria-hidden="true" style="--icon:url(/riven-preview/images/polarities/${previewDetails.polarity}.png)"></i></span><div class="riven-preview-copy"><h3><span class="riven-title-weapon">${esc(previewWeaponName)}</span> ${esc(rivenSuffix(slots,qualities)).replace('-','-<br>')}</h3><ul>${stats||'<li class="riven-preview-empty">请先选择属性</li>'}</ul>${layout.complete?'':'<p class="riven-preview-incomplete">尚未成形 · 数值按当前组合预览</p>'}</div><div class="riven-preview-footer"><span>段位 ${previewDetails.rank}</span><span aria-label="循环 ${previewDetails.rolls} 次">⟲ ${previewDetails.rolls}</span></div><div class="riven-preview-rank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
+   $('riven-preview-content').innerHTML=`<div class="riven-preview-card"><div class="riven-preview-texture" aria-hidden="true"></div><div class="riven-preview-art" aria-hidden="true">${frames}</div>${ice}<span class="riven-drain" aria-label="容量 18，极性 ${previewDetails.polarity}">18<i aria-hidden="true" style="--icon:url(/rivens/images/polarities/${previewDetails.polarity}.png)"></i></span><div class="riven-preview-copy"><h3><span class="riven-title-weapon">${esc(previewWeaponName)}</span> ${esc(rivenSuffix(slots,qualities)).replace('-','-<br>')}</h3><ul>${stats||'<li class="riven-preview-empty">请先选择属性</li>'}</ul>${layout.complete?'':'<p class="riven-preview-incomplete">尚未成形 · 数值按当前组合预览</p>'}</div><div class="riven-preview-footer"><span>段位 ${previewDetails.rank}</span><span aria-label="循环 ${previewDetails.rolls} 次">⟲ ${previewDetails.rolls}</span></div><div class="riven-preview-rank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
    $('riven-quality-review').innerHTML=chosen.map(({trait,index})=>{
     const quality=Number(sliderQuality(qualities[index],index).toFixed(1));
     const negative=index===3;
@@ -503,7 +503,7 @@
    }
   });
   $('riven-attribute-kind').addEventListener('change',paintLibrary);
-  fetch('/riven-preview/riven-community.json').then(r=>r.ok?r.json():null).then(result=>{
+  fetch('/rivens/riven-community.json').then(r=>r.ok?r.json():null).then(result=>{
    communityLoaded=true;
    community=result?.entries&&result?.byWeapon?result:null;
    if(weapon){
@@ -514,7 +514,7 @@
    }
    awaitingRecommendation=false;
   }).catch(()=>{communityLoaded=true;awaitingRecommendation=false;if(weapon)paintCommunity();});
-  fetch('/riven-preview/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
+  fetch('/rivens/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
   function paintWeapon(){$('riven-weapon-title').textContent=weapon.zh;$('riven-weapon-en').textContent=weapon.name;$('riven-variant-label').textContent=variantNames[variant(weapon.name)];}
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){

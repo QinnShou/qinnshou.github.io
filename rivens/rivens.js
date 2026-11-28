@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id),R=globalThis.RivenRules;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  try{
-  const response=await fetch('/riven-preview/riven-data.json');if(!response.ok)throw Error('紫卡数据读取失败');const data=await response.json();let current;const builder=globalThis.RivenBuilder.create(data);
+  const response=await fetch('/rivens/riven-data.json');if(!response.ok)throw Error('紫卡数据读取失败');const data=await response.json();let current;const builder=globalThis.RivenBuilder.create(data);
   const primeByBase=new Map();
   for(const weapon of data.weapons){
    if(/ Prime$/i.test(weapon.name)){

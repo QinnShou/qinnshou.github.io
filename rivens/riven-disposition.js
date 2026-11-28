@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id),search=$('weapon-search'),category=$('weapon-category'),sort=$('weapon-sort');
  let rows;
  try {
-  const response=await fetch('/riven-preview/riven-disposition-data.json');
+  const response=await fetch('/rivens/riven-disposition-data.json');
   if(!response.ok)throw Error(response.status);
   rows=await response.json();
  } catch {
