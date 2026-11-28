@@ -366,7 +366,7 @@
     const recommendedNegative=negatives.has(trait.label);
     const tooltip=[trait.label,used?'已装入':'',rank?'社区正面推荐第 '+rank+' 档':'',recommendedNegative?'社区推荐负面':'',fused?'融合词条':''].filter(Boolean).join(' · ');
     const icons=(fused?'🧬':'')+(rank?'⭐'.repeat(4-rank):'')+(recommendedNegative?'🟣':'');
-    return `<button type="button" class="riven-attribute-card ${used?'equipped':''}" draggable="${!used}" data-trait-id="${esc(trait.id)}"${rank?' data-community-positive':''} title="${esc(tooltip)}" aria-label="${esc(tooltip)}"${used?' disabled':''}>${esc(trait.label)}${icons?`<span class="riven-attribute-icons" aria-hidden="true">${icons}</span>`:''}</button>`;
+    return `<button type="button" class="riven-attribute-card ${used?'equipped':''}" draggable="${!used&&!globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches}" data-trait-id="${esc(trait.id)}"${rank?' data-community-positive':''} title="${esc(tooltip)}" aria-label="${esc(tooltip)}"${used?' disabled':''}>${esc(trait.label)}${icons?`<span class="riven-attribute-icons" aria-hidden="true">${icons}</span>`:''}</button>`;
    }).join('')||'<p class="riven-note">没有匹配的可用属性。</p>';
    const excluded=data.families[weapon.family].traits.filter(t=>!eligible(t,weapon,negative));
    $('riven-ineligible').innerHTML=`<summary>其他词条 · 不可洗或待确认 ${excluded.length}</summary>`+excluded.map(t=>`<div><span>${esc(t.label)}</span><small>${weapon.eligibility?.[t.researchId]?.vintage?'旧版限定':R.availability(t,weapon,negative)===null?'资格待确认':'当前不可洗'}</small></div>`).join('');
