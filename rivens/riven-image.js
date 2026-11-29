@@ -1,5 +1,6 @@
 // Capture the card and ratings with their current artwork and layout.
 async function rivenPreviewPng(preview) {
+ preview.classList.add('riven-exporting');
  const {width,height}=preview.getBoundingClientRect();
  const clone=preview.cloneNode(true);
  const originals=[preview,...preview.querySelectorAll('*')];
@@ -61,6 +62,7 @@ async function rivenPreviewPng(preview) {
    }));
   }
  });
+ preview.classList.remove('riven-exporting');
  await Promise.all(jobs);
  const body=new XMLSerializer().serializeToString(clone);
  const padding=0;

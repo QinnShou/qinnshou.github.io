@@ -319,6 +319,59 @@
    return '<div class="riven-slot-fusions">'+hints.map(row).join('')+'</div>';
   }
   function artFor(trait){return trait?(artCatalog?.families?.[weapon.family]?.[trait.id]||artCatalog?.fusion?.[trait.id]):null;}
+  let fusionTarget='',fusionMaterials={},fusionChoosing=false,fusionLayoutId='';
+  function paintFusionPlanner(){
+   if(!weapon)return;
+   const recipes=R.forFamily(weapon.family),targets=[...new Set(recipes.map(recipe=>recipe[3]))];
+   if(!targets.includes(fusionTarget))fusionTarget='';
+   $('riven-fusion-target-label').textContent=fusionTarget||'点击此处，从右侧选择组合属性';
+   $('riven-fusion-target-card').classList?.toggle('active',fusionChoosing);
+   const fusionArt=fusionTarget?artFor({id:'splice:'+fusionTarget}):null;
+   const fusionCard=$('riven-fusion-target-card');
+   fusionCard.classList?.toggle('has-art',!!fusionArt);
+   if(fusionCard.style)fusionCard.style.backgroundImage=fusionArt?`linear-gradient(105deg,#0b1016c7,#0b101660),url("${fusionArt}")`:'';
+   $('riven-fusion-target').setAttribute?.('aria-pressed',String(fusionChoosing));
+   if(!fusionLayoutId)fusionLayoutId=layoutFor(slots).layout.id;
+   $('riven-fusion-layout').querySelectorAll?.('[data-fusion-layout]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.fusionLayout===fusionLayoutId)));
+   const layout=R.layouts.find(item=>item.id===fusionLayoutId),traits=data.families[weapon.family].traits;
+   const options=recipes.filter(recipe=>recipe[3]===fusionTarget);
+   $('riven-fusion-options').innerHTML=options.map((recipe,index)=>{
+    const [,a,b,result]=recipe,key=recipe.join('|'),materials=[a,b].map(label=>traits.find(t=>t.label===label));
+    if(!fusionMaterials[key])fusionMaterials[key]=[{quality:50,negative:false},{quality:50,negative:false}];
+    const state=fusionMaterials[key],fused=R.spliceTrait(result,weapon.family);
+    const controls=materials.map((trait,i)=>{
+     if(!trait)return `<div class="riven-fusion-material">${esc(recipe[i+1])} · 当前武器无此材料</div>`;
+     const positive=eligible(trait,weapon,false),negative=!!layout.negative&&eligible(trait,weapon,true);
+     if(!positive&&!negative)return `<div class="riven-fusion-material">${esc(trait.label)} · 当前组合不可用</div>`;
+     if(!negative)state[i].negative=false;
+     if(!positive)state[i].negative=true;
+     const isNegative=state[i].negative,quality=sliderQuality(state[i].quality,isNegative?3:0);
+     const other=materials[1-i],canSwitchOther=!state[1-i].negative||(other&&eligible(other,weapon,false));
+     const polarity=layout.negative?`<span class="riven-fusion-polarity" role="group" aria-label="${esc(trait.label)}正负属性"><button type="button" data-fusion-polarity="${index}" data-material="${i}" data-polarity-value="positive" aria-label="${esc(trait.label)}正面" aria-pressed="${!isNegative}"${positive?'':' disabled'}>+</button><button type="button" data-fusion-polarity="${index}" data-material="${i}" data-polarity-value="negative" aria-label="${esc(trait.label)}负面" aria-pressed="${isNegative}"${negative&&canSwitchOther?'':' disabled'}>−</button></span>`:`<small>正面</small>`;
+     return `<div class="riven-fusion-material"><div class="riven-fusion-material-heading"><strong>${esc(trait.label)}</strong>${polarity}</div><div class="riven-fusion-values"><span>品质 <span data-material-quality="${index}-${i}">${quality.toFixed(1)}%</span></span><output data-material-value="${index}-${i}">${esc(R.formatValue(R.valueAt(trait,layout,state[i].quality,isNegative),trait))}</output></div><input type="range" min="0" max="100" step="0.1" value="${quality}" data-fusion-material="${index}" data-material="${i}" aria-label="${esc(trait.label)}品质"><small>范围 ${esc(R.formatRange(R.range(trait,layout,isNegative),trait))}</small></div>`;
+    }).join('');
+    const available=materials.every((trait,i)=>trait&&eligible(trait,weapon,state[i].negative));
+    const value=available?R.formatValue(R.valueAt(fused,layout,Math.max(...state.map(item=>item.quality))),fused):'材料不可用';
+    return `<div class="riven-fusion-plan"><div class="riven-fusion-plan-content"><div class="riven-fusion-result"><strong>融合结果</strong><output data-fusion-result="${index}">${esc(value)}</output></div><div class="riven-fusion-materials">${controls}</div></div></div>`;
+   }).join('');
+  }
+  function changeFusionMaterial(event){
+   const input=event.target,index=Number(input.dataset.fusionMaterial??input.dataset.fusionPolarity),material=Number(input.dataset.material);
+   if(!Number.isInteger(index)||!Number.isInteger(material))return;
+   const recipes=R.forFamily(weapon.family).filter(recipe=>recipe[3]===fusionTarget),recipe=recipes[index];
+   if(!recipe)return;
+   const state=fusionMaterials[recipe.join('|')][material];
+   if(input.dataset.fusionPolarity!==undefined){state.negative=input.dataset.polarityValue==='negative';if(state.negative)fusionMaterials[recipe.join('|')][1-material].negative=false;paintFusionPlanner();return;}
+   state.quality=sliderQuality(Number(input.value),state.negative?3:0);
+   const layout=R.layouts.find(item=>item.id===fusionLayoutId),trait=data.families[weapon.family].traits.find(item=>item.label===recipe[material+1]),fused=R.spliceTrait(fusionTarget,weapon.family);
+   const host=$('riven-fusion-options');
+   host.querySelector(`[data-material-quality="${index}-${material}"]`).textContent=Number(input.value).toFixed(1)+'%';
+   host.querySelector(`[data-material-value="${index}-${material}"]`).textContent=R.formatValue(R.valueAt(trait,layout,state.quality,state.negative),trait);
+   const all=fusionMaterials[recipe.join('|')];
+   const available=recipe.slice(1,3).every((label,i)=>{const item=data.families[weapon.family].traits.find(t=>t.label===label);return item&&eligible(item,weapon,all[i].negative)});
+   host.querySelector(`[data-fusion-result="${index}"]`).textContent=available?R.formatValue(R.valueAt(fused,layout,Math.max(...all.map(item=>item.quality))),fused):'材料不可用';
+  }
+
   // The negative slider rates penalty severity. Fusion still uses the original roll.
   const sliderQuality=(quality,index)=>index===3?100-quality:quality;
   function qualityControl(trait,i){
@@ -342,12 +395,12 @@
   function paintSlots(){
    const state=layoutFor(slots);$('riven-layout-badge').textContent=state.complete?state.layout.id.replace('-','−'):'待成形';
    $('riven-layout-description').textContent=state.complete?state.positives+' 个正面 · '+(state.negative?'1 个负面':'无负面')+' · 范围自动计算':'还需 '+(2-state.positives)+' 个正面词条 · 以下按 '+state.layout.id+' 预览';
-    $('riven-build-slots').innerHTML=slots.map((t,i)=>{const image=artFor(t);return '<div class="riven-build-slot '+(i===3?'negative ':'')+(active===i?'active ':'')+(t?'filled ':'')+(image?'has-art':'')+'" data-build-slot="'+i+'">'+(image?'<img class="riven-slot-art" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy">':'')+'<button class="riven-slot-select" data-select-slot="'+i+'" aria-pressed="'+(active===i)+'" aria-label="'+(i===3?'负面槽位':'正面槽位 '+(i+1))+(t?'，'+esc(t.label):'，空槽')+'">'+(t?'<span class="riven-slot-name">'+esc(t.label)+(t.id.startsWith('splice:')?'<small>融合词条</small>':'')+'</span>':'<span class="riven-empty-plus">'+(i===3?'−':'+')+'</span><span class="riven-slot-empty">点击后选属性，或拖入此处</span>')+'</button>'+fusionSuggestions(t,i)+qualityControl(t,i)+(t?'<button class="riven-slot-remove" data-remove-slot="'+i+'" aria-label="移除'+esc(t.label)+'">×</button>':'')+'</div>';}).join('');updateQualityOutputs();
+    $('riven-build-slots').innerHTML=slots.map((t,i)=>{const image=artFor(t);return '<div class="riven-build-slot '+(i===3?'negative ':'')+(!fusionChoosing&&active===i?'active ':'')+(t?'filled ':'')+(image?'has-art':'')+'" data-build-slot="'+i+'">'+(image?'<img class="riven-slot-art" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy">':'')+'<button class="riven-slot-select" data-select-slot="'+i+'" aria-pressed="'+(active===i)+'" aria-label="'+(i===3?'负面槽位':'正面槽位 '+(i+1))+(t?'，'+esc(t.label):'，空槽')+'">'+(t?'<span class="riven-slot-name">'+esc(t.label)+(t.id.startsWith('splice:')?'<small>融合词条</small>':'')+'</span>':'<span class="riven-empty-plus">'+(i===3?'−':'+')+'</span><span class="riven-slot-empty">点击后选属性，或拖入此处</span>')+'</button>'+fusionSuggestions(t,i)+qualityControl(t,i)+(t?'<button class="riven-slot-remove" data-remove-slot="'+i+'" aria-label="移除'+esc(t.label)+'">×</button>':'')+'</div>';}).join('');updateQualityOutputs();
   }
   function paintLibrary(){
-   if(!weapon)return;const negative=active===3,kind=$('riven-attribute-kind').value;
-   $('riven-library-polarity').textContent=negative?'负面属性':'正面属性';
-   pool=traitList();const candidates=pool.filter(t=>t.id.startsWith('splice:')?(!negative&&kind!=='ordinary'):eligible(t,weapon,negative)&&kind!=='fused');
+   if(!weapon)return;const negative=!fusionChoosing&&active===3,kind=$('riven-attribute-kind').value;
+   $('riven-library-polarity').textContent=fusionChoosing?'选择组合属性':negative?'负面属性':'正面属性';
+   pool=traitList();const candidates=pool.filter(t=>fusionChoosing?t.id.startsWith('splice:'):t.id.startsWith('splice:')?(!negative&&kind!=='ordinary'):eligible(t,weapon,negative)&&kind!=='fused');
    const shown=candidates;
    const entry=community?.entries[community.byWeapon[weapon.id]];
    const {positives,negatives}=communityPriorities(entry?.builds??[],weapon,data.families[weapon.family].traits);
@@ -361,7 +414,7 @@
    $('riven-attribute-count').textContent=shown.length+' / '+candidates.length;
    $('riven-attribute-list').innerHTML=shown.map(trait=>{
     const fused=trait.id.startsWith('splice:');
-    const used=slots.some(slot=>slot?.id===trait.id);
+    const used=!fusionChoosing&&slots.some(slot=>slot?.id===trait.id);
     const rank=positives.get(trait.label);
     const recommendedNegative=negatives.has(trait.label);
     const tooltip=[trait.label,used?'已装入':'',rank?'社区正面推荐第 '+rank+' 档':'',recommendedNegative?'社区推荐负面':'',fused?'融合词条':''].filter(Boolean).join(' · ');
@@ -381,10 +434,11 @@
    source.href=community.source+'#gid=0&range=A'+entry.row+':K'+(entry.row+5);source.textContent='查看 '+entry.name+' 原表与备注 ↗';
    note.textContent='Megrim / Valkyrial / Lia 社区整理 · '+community.retrieved+' 获取，逐行更新时间未知。> 为优先顺序，/ 为备选；† 当前不可洗或待确认。星号及括号条件请查原表。融合词条仍在补充。';
   }
-  function paint(){if(!weapon)return;paintSlots();paintLibrary();paintCommunity();if($('riven-preview').hidden===false)previewCard(false);}
+  function paint(){if(!weapon)return;paintSlots();paintLibrary();paintCommunity();paintFusionPlanner();if($('riven-preview').hidden===false)previewCard(false);}
   const damageIcons={'冲击伤害':'impact','穿刺伤害':'puncture','切割伤害':'slash','冰冻伤害':'cold','电击伤害':'electricity','火焰伤害':'heat','毒素伤害':'toxin','病毒伤害':'viral','腐蚀伤害':'corrosive','磁力伤害':'magnetic','爆炸伤害':'blast','辐射伤害':'radiation','毒气伤害':'gas'};
-  let previewDetails;
+  let previewDetails,previewAnimationTimer;
   function qualityGrade(quality){
+   if(quality>=95)return 'SSS';
    if(quality>=85)return 'SS';
    if(quality>=70)return 'S';
    if(quality>=55)return 'A';
@@ -395,7 +449,7 @@
    const position=Math.max(0,Math.min(100,quality));
    const range=R.range(trait,layout,negative);
    if(!range)return `<span class="riven-review-quality">品质 ${quality.toFixed(1)}%<small>范围待核实</small></span>`;
-   return `<span class="riven-review-quality">品质 ${quality.toFixed(1)}%<span class="riven-review-meter" role="meter" aria-label="品质" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${position}"><span class="riven-review-meter-track"><span class="riven-review-meter-fill" style="width:${position}%"></span><span class="riven-review-meter-dot" style="left:${position}%"></span></span><span class="riven-review-meter-limits"><span>${esc(R.formatValue(range[0],trait))}</span><span>${esc(R.formatValue(range[1],trait))}</span></span></span></span>`;
+   return `<span class="riven-review-quality">品质 ${quality.toFixed(1)}%<span class="riven-review-meter" role="meter" aria-label="品质" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${position}"><span class="riven-review-meter-track"><span class="riven-review-meter-fill" style="width:${position}%"></span><span class="riven-review-meter-dot" style="left:${position}%;--progress:${position}%"></span></span><span class="riven-review-meter-limits"><span>${esc(R.formatValue(range[0],trait))}</span><span>${esc(R.formatValue(range[1],trait))}</span></span></span></span>`;
   }
   function previewCard(){
    if(!weapon)return;
@@ -418,7 +472,7 @@
    const acceptable=recommendedNegative||/^(变焦|武器后坐力)$/.test(negativeLabel??'');
    const negativeNote=damagePenalty?'影响主要输出 · 降一档':acceptable?'可接受':'影响视配装或攻击方式而定';
    const ice=chosen.some(({trait})=>trait.id.startsWith('splice:'))?'<span class="riven-ice riven-ice-top" aria-hidden="true"></span><span class="riven-ice riven-ice-bottom" aria-hidden="true"></span>':'';
-   $('riven-preview-content').innerHTML=`<div class="riven-preview-card"><div class="riven-preview-texture" aria-hidden="true"></div><div class="riven-preview-art" aria-hidden="true">${frames}</div>${ice}<span class="riven-drain" aria-label="容量 18，极性 ${previewDetails.polarity}">18<i aria-hidden="true" style="--icon:url(/rivens/images/polarities/${previewDetails.polarity}.png)"></i></span><div class="riven-preview-copy"><h3><span class="riven-title-weapon">${esc(previewWeaponName)}</span> ${esc(rivenSuffix(slots,qualities))}</h3><ul>${stats||'<li class="riven-preview-empty">请先选择属性</li>'}</ul>${layout.complete?'':'<p class="riven-preview-incomplete">尚未成形 · 数值按当前组合预览</p>'}</div><div class="riven-preview-footer"><span>段位 ${previewDetails.rank}</span><span aria-label="循环 ${previewDetails.rolls} 次">⟲ ${previewDetails.rolls}</span></div><div class="riven-preview-rank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
+   $('riven-preview-content').innerHTML=`<div class="riven-preview-card" data-layout="${layout.layout.id}"><div class="riven-preview-texture" aria-hidden="true"></div><div class="riven-preview-art" aria-hidden="true">${frames}</div>${ice}<span class="riven-drain" aria-label="容量 18，极性 ${previewDetails.polarity}">18<i aria-hidden="true" style="--icon:url(/rivens/images/polarities/${previewDetails.polarity}.png)"></i></span><div class="riven-preview-copy"><h3><span class="riven-title-weapon">${esc(previewWeaponName)}</span> ${esc(rivenSuffix(slots,qualities))}</h3><ul>${stats||'<li class="riven-preview-empty">请先选择属性</li>'}</ul>${layout.complete?'':'<p class="riven-preview-incomplete">尚未成形 · 数值按当前组合预览</p>'}</div><div class="riven-preview-footer"><span>段位 ${previewDetails.rank}</span><span aria-label="循环 ${previewDetails.rolls} 次">⟲ ${previewDetails.rolls}</span></div><div class="riven-preview-rank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
    $('riven-quality-review').innerHTML=chosen.map(({trait,index})=>{
     const quality=Number(sliderQuality(qualities[index],index).toFixed(1));
     const negative=index===3;
@@ -432,7 +486,7 @@
    overall.hidden=positives.length===0;
    if(positives.length){
     const average=Number((positives.reduce((sum,{index})=>sum+qualities[index],0)/positives.length).toFixed(1));
-    const grades=['SS','S','A','B','C'];
+    const grades=['SSS','SS','S','A','B','C'];
     const grade=grades[Math.min(grades.indexOf(qualityGrade(average))+Number(damagePenalty),grades.length-1)];
     overall.innerHTML=`<span>整体评级</span><span class="riven-review-quality">品质 ${average.toFixed(1)}%</span><strong class="riven-grade-${grade.toLowerCase()}">${grade}</strong>`;
    }
@@ -473,14 +527,25 @@
    paint();
   }
    $('riven-build-slots').addEventListener('input',e=>{const index=Number(e.target.dataset?.qualitySlot),value=Number(e.target.value);if(!Number.isInteger(index)||index<0||index>3||!slots[index]||!Number.isFinite(value)||value<0||value>100)return;awaitingRecommendation=false;qualities[index]=sliderQuality(value,index);updateQualityOutputs();});
-  $('riven-build-slots').addEventListener('click',e=>{const remove=e.target.closest('[data-remove-slot]'),select=e.target.closest('[data-select-slot]');if(remove){awaitingRecommendation=false;slots[Number(remove.dataset.removeSlot)]=null;qualities[Number(remove.dataset.removeSlot)]=50;message('已移除词条，范围已更新');paint();}else if(select){active=Number(select.dataset.selectSlot);paint();}});
+  $('riven-build-slots').addEventListener('click',e=>{const remove=e.target.closest('[data-remove-slot]'),select=e.target.closest('[data-select-slot]');if(remove){awaitingRecommendation=false;slots[Number(remove.dataset.removeSlot)]=null;qualities[Number(remove.dataset.removeSlot)]=50;message('已移除词条，范围已更新');paint();}else if(select){fusionChoosing=false;active=Number(select.dataset.selectSlot);paint();}});
   $('riven-attribute-list').addEventListener('click',e=>{const card=e.target.closest('[data-trait-id]');if(card)equip(card.dataset.traitId);});
   $('riven-attribute-list').addEventListener('dragstart',e=>{const card=e.target.closest('[data-trait-id]');if(!card||card.disabled)return;e.dataTransfer.setData('application/x-tenno-riven-trait',card.dataset.traitId);e.dataTransfer.effectAllowed='copy';sourceId=card.dataset.traitId;});
   $('riven-attribute-list').addEventListener('dragend',()=>{sourceId=null;document.querySelectorAll('.riven-build-slot.drag-over').forEach(n=>n.classList.remove('drag-over'));});
   $('riven-build-slots').addEventListener('dragover',e=>{const slot=e.target.closest('[data-build-slot]');if(!slot||!Array.from(e.dataTransfer.types).includes('application/x-tenno-riven-trait'))return;e.preventDefault();slot.classList.add('drag-over');});
   $('riven-build-slots').addEventListener('dragleave',e=>{const slot=e.target.closest('[data-build-slot]');if(slot&&!slot.contains(e.relatedTarget))slot.classList.remove('drag-over');});
   $('riven-build-slots').addEventListener('drop',e=>{const slot=e.target.closest('[data-build-slot]');if(!slot)return;e.preventDefault();const id=e.dataTransfer.getData('application/x-tenno-riven-trait')||sourceId;sourceId=null;equip(id,Number(slot.dataset.buildSlot));});
-  $('riven-preview-open').addEventListener('click',()=>{if($('riven-preview').hidden)previewCard();else closePreview();});
+  $('riven-preview-open').addEventListener('click',()=>{
+   const preview=$('riven-preview');
+   clearTimeout(previewAnimationTimer);
+   if(preview.hidden){
+    previewCard();
+    preview.classList?.add('riven-preview-enter');
+    previewAnimationTimer=setTimeout(()=>preview.classList?.remove('riven-preview-enter'),2500);
+   }else{
+    preview.classList?.remove('riven-preview-enter');
+    closePreview();
+   }
+  });
   $('riven-copy-image').addEventListener('click',async()=>{
    const button=$('riven-copy-image'),status=$('riven-copy-status');
    if(button.disabled)return;
@@ -510,6 +575,11 @@
     button.disabled=false;
    }
   });
+  $('riven-fusion-layout').addEventListener('click',event=>{const button=event.target.closest('[data-fusion-layout]');if(!button)return;fusionLayoutId=button.dataset.fusionLayout;paintFusionPlanner();});
+  $('riven-fusion-target').addEventListener('click',()=>{fusionChoosing=!fusionChoosing;paint();});
+  $('riven-fusion-planner').addEventListener('toggle',event=>{if(!event.target.open&&fusionChoosing){fusionChoosing=false;paint();}});
+  $('riven-fusion-options').addEventListener('input',event=>{if(event.target.dataset.fusionMaterial!==undefined)changeFusionMaterial(event);});
+  $('riven-fusion-options').addEventListener('click',event=>{const button=event.target.closest('[data-fusion-polarity]');if(button&&!button.disabled)changeFusionMaterial({target:button});});
   $('riven-attribute-kind').addEventListener('change',paintLibrary);
   fetch('/rivens/riven-community.json').then(r=>r.ok?r.json():null).then(result=>{
    communityLoaded=true;
@@ -522,7 +592,7 @@
    }
    awaitingRecommendation=false;
   }).catch(()=>{communityLoaded=true;awaitingRecommendation=false;if(weapon)paintCommunity();});
-  fetch('/rivens/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
+  fetch('/rivens/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();paintFusionPlanner();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
   function paintWeapon(){$('riven-weapon-title').textContent=weapon.zh;$('riven-weapon-en').textContent=weapon.name;$('riven-variant-label').textContent=variantNames[variant(weapon.name)];}
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){
