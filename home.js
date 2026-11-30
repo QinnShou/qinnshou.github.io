@@ -152,10 +152,10 @@
   reminder.hidden=true;
   document.body.append(reminder);
   function specialInvasions(invasions,time) {
-    const ordinary=/^(电磁力场装置|爆燃喷射器|突变原聚合物|Fieldron|Detonite Injector|Mutagen Mass|Mutalist Alad V Nav Coordinate|突变体阿拉德V导航坐标)$/i;
+    const wanted=/^(?:Orokin\s*(?:Catalyst|Reactor)(?:\s*Blueprint)?|(?:Forma)(?:\s*Blueprint)?|奥罗金\s*(?:催化剂|反应堆)(?:蓝图)?|Orokin\s*(?:催化剂|反应堆)(?:蓝图)?|福马(?:蓝图)?)$/i;
     return (invasions || []).flatMap(task => {
       const sides=[[task.attacker,task.attackRewards],[task.defender,task.defendRewards]];
-      const notable=sides.map(([faction,items])=>[faction,(items || []).filter(([name])=>name && !ordinary.test(name))])
+      const notable=sides.map(([faction,items])=>[faction,(items || []).filter(([name])=>name && wanted.test(name.trim()))])
         .filter(([,items])=>items.length);
       if (!notable.length) return [];
       const details=notable.map(([faction,items])=>faction+' · '+rewards(items)).join(' / ');

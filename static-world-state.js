@@ -55,7 +55,12 @@ function itemName(path) {
 function reward(value) {
   return [...list(value?.countedItems).map(i => [i.ItemType,i.ItemCount]),
     ...list(value?.items).map(path => [path,1])]
-    .map(([path,count]) => [itemName(path),count]).filter(([name]) => name);
+    .map(([path,count]) => {
+      let name=itemName(path);
+      const part=typeof path === 'string' && path.match(/\/([^/]+?)(Wraith|Vandal)(Barrel|Stock|Receiver|Blade|Handle|Blueprint)$/);
+      if (part) name=part[1]+' '+part[2]+' · '+name;
+      return [name,count];
+    }).filter(([name]) => name);
 }
 const mission = (type,node) => missionTypes[type] || nodes[node]?.type || type?.replace(/^MT_/,'');
 const location = node => nodes[node]?.value || node || '';
