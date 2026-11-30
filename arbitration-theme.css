@@ -1,0 +1,343 @@
+@layer base, timetable;
+@import url("/style.css") layer(base);
+@import url("/themes.css") layer(base);
+@import url("/arbitration/rivens/rivens.css") layer(timetable);
+@import url("/arbitration/time/time.css") layer(timetable);
+@import url("/arbitration/time/reminders.css") layer(timetable);
+@import url("/arbitration/time/live-card-preview.css") layer(timetable);
+@import url("/arbitration/time/timeline-preview.css") layer(timetable);
+@import url("/arbitration/time/precision-upgrade.css") layer(timetable);
+@import url("/arbitration/time/time-polish.css") layer(timetable);
+
+.arbitration-page {
+  background: var(--bg); color: var(--text);
+  font: 14px "Segoe UI","Microsoft YaHei",sans-serif;
+  --border: var(--line); --panel2: var(--raised);
+}
+.time-shell {
+  --time-surface: var(--panel); --time-surface-raised: var(--raised);
+  --time-line: var(--line); --time-line-strong: var(--control);
+  --time-text-soft: var(--text); --time-text-dim: var(--muted);
+  --time-accent: var(--accent); --schedule-font: inherit;
+}
+.time-shell :where(*) { color: inherit; border-color: var(--line); }
+.time-shell :is(.panel,.live-card,.timeline-inspector,.select-menu,.sound-option,.subscription-card),
+.arbitration-page .rating-dialog {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; box-shadow: none;
+}
+.time-shell :is(.filter-bar,.future-results,.schedule-tabs,.timeline-stage,.timeline-track,.grade-filters,.setting-row,.rating-management,.timeline-grade-legend,.timeline-readout,.timeline-keyboard-help,.timeline-inspector-summary,.range-options,.live-start-time,.timeline-navigation-row,.future-list-labels,.timeline-date-control) {
+  background: var(--raised); color: var(--text); box-shadow: none;
+}
+.time-shell :is(.future-row,.timeline-lane,.live-progress,.subscription-main,.timeline-inspector-content) { background: var(--panel); }
+.time-shell .future-row:hover { background: var(--hover); }
+.time-shell :is(.live-watermark,.live-card::before) { opacity: .08; }
+.time-shell :is(.eyebrow,.live-state,.live-time,.countdown,.timeline-now-button,.intro a) { color: var(--accent); }
+.time-shell :is(.intro,.rotation-help,.live-faction,.row-task-meta,.timeline-source-note,.live-time-label,.footnote,.timeline-inspector-hint) { color: var(--muted); }
+.time-shell :is(button,input,select,.select-trigger,.map-view-button,.timeline-grade-chip,.filter-grade,.grade-chip,kbd),
+.rating-dialog :is(button,select) { background: var(--panel); color: var(--text); border-color: var(--control); box-shadow: none; }
+.time-shell :is(button,a):hover { background-color: var(--hover); color: var(--accent); }
+.time-shell :is(.is-active,.is-selected,button[aria-pressed="true"],.select-option[aria-selected="true"]),
+.time-shell .filter-grade:has(input:checked) { background: var(--accent); color: var(--button-text); }
+.time-shell :is(button,a,input,select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.time-shell .timeline-event {
+  background: color-mix(in srgb, var(--event-color) 34%, var(--panel));
+  color: var(--text);
+  border-color: var(--line);
+  box-shadow: inset 0 4px var(--event-color);
+}
+.time-shell .timeline-event:is(:hover,:focus-visible,.is-previewed,.is-current) {
+  background: color-mix(in srgb, var(--event-color) 42%, var(--panel));
+  color: var(--text);
+  box-shadow: inset 0 4px var(--event-color), inset 0 -2px var(--accent);
+}
+.time-shell :is(.timeline-scale-label,.timeline-scale-date) {
+  color: var(--text); background: var(--panel); border-color: var(--line);
+}
+.time-shell .timeline-grade-chip[aria-pressed="true"] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--chip-color) 30%, var(--panel));
+  box-shadow: inset 0 3px var(--chip-color);
+}
+.time-shell .timeline-marker-label,.time-shell .timeline-cursor-label { background: var(--accent); color: var(--button-text); }
+.time-shell .live-card::before,.time-shell .live-card::after { content:none; }
+.time-shell .live-progress { background: var(--line); }
+.time-shell #current-progress-fill,.time-shell .status-lamp,.time-shell .live-pulse { background: var(--accent); }
+.arbitration-page .time-footer { color: var(--muted); background: var(--bg); }
+.arbitration-page .rating-dialog-form { background: var(--panel); color: var(--text); }
+.arbitration-page .rating-dialog-form :is(p,label,h2) {color:inherit}
+.time-shell { color: var(--text); }
+.time-shell .schedule-status { color: var(--muted); }
+.time-shell .schedule-status time { color: var(--text); }
+.time-shell .live-grid { gap: 12px; }
+.time-shell .live-watermark { display: none; }
+.time-shell .rotation-zoom { background: var(--raised); border-color: var(--line); }
+.time-shell .schedule-tab { padding-inline: 16px; }
+
+/* Shared reading scale for timetable controls, data and supporting text. */
+.time-shell, .arbitration-page .rating-dialog { font-family: "Segoe UI","Microsoft YaHei",sans-serif; }
+.time-shell :where(*), .rating-dialog :where(*) { font-family: inherit; }
+.time-shell :is(.future-results,.future-row,.future-list-labels,.subscription-item) { --schedule-font: 16px; }
+.time-shell :is(.future-list-labels,.row-time,.row-node-name,.row-task-meta,.row-mission-mode,.timeline-task-name,.timeline-efficiency-value) { font-size: 16px; line-height: 1.45; }
+.time-shell :is(.future-row,.subscription-item) :is(button,a,.grade-chip),
+.time-shell :is(.filter-field,.timeline-inspector,.timeline-grade-chip,.timeline-source-note,.rotation-help,.future-summary,.timeline-readout,.filter-grade,.range-button,.select-trigger,.timeline-action-button) { font-size: 14px; line-height: 1.45; }
+.time-shell .live-node-name { font-size: clamp(24px,2.4vw,36px); line-height: 1.2; }
+.time-shell .live-faction { font-size: 16px; }
+.time-shell .timeline-event-label { font-size: clamp(14px,1.25vw,18px); font-weight: 600; color: var(--text); text-shadow: none; }
+.time-shell :is(.timeline-scale-label,.timeline-scale-date,.timeline-marker-label) { font-size: 13px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.time-shell .timeline-scale-label { color: var(--muted); }
+.time-shell .timeline-event-label {
+  color: light-dark(color-mix(in srgb, var(--event-color) 32%, #17232a), color-mix(in srgb, var(--event-color) 42%, white));
+}
+
+.time-shell .live-grid { grid-template-columns:repeat(2,minmax(0,1fr)); background:transparent; border:0; }
+.time-shell .live-card { padding:0; min-height:0; }
+.mission-hero {
+  position:relative; isolation:isolate; display:flex; flex-direction:column;
+  aspect-ratio:2.35; min-height:180px; padding:clamp(13px,1.4vw,20px);
+  background:#172029; color:white;
+}
+.mission-art {position:absolute;inset:0;z-index:-1;pointer-events:none;
+  --mission-shade:color-mix(in srgb,var(--rarity,#ddd) 23%,#111219);
+  background:linear-gradient(90deg,var(--mission-shade),
+    color-mix(in srgb,var(--mission-shade) 85%,transparent) 25%,transparent 68%),
+    linear-gradient(0deg,#071017bd,transparent 42%),var(--planet-art) center / cover no-repeat;}
+.mission-art::after {content:"";position:absolute;inset:30% 0 0 56.6%;background:var(--enemy-art) right bottom / contain no-repeat}
+.mission-state {font-size:14px;font-weight:600;text-shadow:0 1px 3px #000}
+.mission-bottom {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mission-grade:not(:empty) {
+  align-self:flex-start;
+  margin-top:5px;
+  padding:2px 8px;
+  border-radius:4px;
+  color:var(--rarity-ink);
+  background:var(--rarity);
+  font-size:13px;
+  font-weight:650;
+}
+.mission-heading {display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px;color:white;text-shadow:0 1px 4px #000}
+.time-shell .mission-heading .live-node-name {color:white;font-size:clamp(23px,2vw,32px)}
+.time-shell .mission-heading .live-faction {color:#f3f5f5}
+.mission-timing {margin-top:auto;font-size:14px;text-shadow:0 1px 4px #000}
+.mission-timing :is(span,time) {margin-left:6px;font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+.mission-hero .live-progress {margin:9px 0 0;background:#ffffff52}
+.time-shell .mission-hero #current-progress-fill {background:white}
+.mission-bottom {margin-top:auto}
+.time-shell .mission-bottom .subscribe-button {
+  min-height:30px; padding:4px 9px; border:1px solid #ffffff75;
+  border-radius:5px; background:#101821cc; color:#fff; font-size:13px;
+}
+.time-shell .mission-bottom .subscribe-button:hover {background:#344352;color:#fff}
+@media(max-width:720px){.time-shell .live-grid {grid-template-columns:minmax(0,1fr)}}
+/* Timetable controls and selected mission details. The rail has its own layout. */
+#rotation-timeline {padding:clamp(16px,2vw,30px);border-radius:12px}
+#rotation-timeline .rotation-heading {align-items:center;justify-content:flex-start;flex-flow:row wrap;gap:8px 16px;margin-bottom:0}
+#rotation-timeline .rotation-heading h2 {margin:0;font-size:clamp(22px,2vw,28px);line-height:1.2}
+#rotation-timeline .rotation-heading .timeline-readout {margin:0}
+#rotation-timeline .rotation-controls {margin-left:auto}
+#rotation-timeline .rotation-help {margin:6px 0 12px;font-size:14px;color:var(--muted)}
+#rotation-timeline :is(.timeline-readout,.timeline-date-jump)[hidden] {display:none}
+#rotation-timeline .rotation-zoom {gap:2px;padding:3px;background:var(--raised);border:0;border-radius:8px}
+#rotation-timeline .rotation-zoom button {min-height:32px;padding:4px 11px;border:0;border-radius:5px;background:transparent;color:var(--muted)}
+#rotation-timeline .rotation-zoom button[aria-pressed=true] {background:var(--accent);color:var(--button-text)}
+#rotation-timeline :is(.timeline-navigation-row,.timeline-readout,.timeline-tools-row,.timeline-grade-legend,.timeline-keyboard-help,.timeline-date-control) {background:transparent;box-shadow:none}
+#rotation-timeline .timeline-navigation-row {padding:10px 0;border:0;border-top:1px solid var(--line);gap:10px}
+#rotation-timeline .timeline-cursor-label {background:none;color:var(--accent);padding:0}
+#rotation-timeline #timeline-cursor-time {font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+#rotation-timeline :is(.timeline-collapse,.timeline-date-submit,.timeline-keyboard-help summary,.timeline-grade-show-all,.timeline-inspector-close,.timeline-action-button,.map-view-button) {min-height:34px;border-radius:6px;padding:6px 10px;font-size:13px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+#rotation-timeline .timeline-grade-legend {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;border:0;padding:12px 0;margin:0}
+#rotation-timeline .timeline-grade-heading {display:contents}
+#rotation-timeline .timeline-grade-heading-copy {display:grid;gap:2px}
+#rotation-timeline #timeline-grade-title {font-size:14px;font-weight:650;color:var(--text)}
+#rotation-timeline #timeline-grade-status {font-size:12px;color:var(--muted)}
+#rotation-timeline .timeline-grade-options {display:flex;flex-wrap:wrap;gap:6px;margin:0}
+#rotation-timeline .timeline-grade-chip {border:1px solid var(--line);border-radius:20px;min-height:32px;padding:4px 10px;box-shadow:none}
+#rotation-timeline .timeline-grade-chip[aria-pressed=true] {background:var(--chip-color);color:var(--rarity-ink);border-color:#21191155;box-shadow:none}
+#rotation-timeline .timeline-grade-chip[aria-pressed=true] i { outline: 1px solid currentColor; }
+#rotation-timeline .timeline-inspector {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:clamp(12px,1.4vw,22px);
+  border-radius:9px;
+  background:#17191e;
+  border:1px solid color-mix(in srgb,var(--rarity,#ddd) 68%,#17191e);
+  color:#fff;
+}
+#rotation-timeline .timeline-inspector .mission-art {
+  --mission-shade:color-mix(in srgb,var(--rarity,#ddd) 23%,#111219);
+  background:linear-gradient(90deg,var(--mission-shade) 10%,#101218e8 56%,#10121865),
+    var(--planet-art) center 42% / cover no-repeat;
+}
+#rotation-timeline .timeline-inspector .mission-art::after {inset:4px 8px 0 68%;opacity:.42}
+#rotation-timeline .timeline-inspector :is(.timeline-task-name,.timeline-task-time,.timeline-grade-line) {
+  color:#fff;
+  text-shadow:0 1px 3px #000;
+}
+#rotation-timeline .timeline-inspector :is(.timeline-detail-label,.timeline-task-meta,.timeline-inspector-hint) {
+  color:#f6f1eb;
+  text-shadow:0 1px 3px #000;
+}
+#rotation-timeline .timeline-inspector .timeline-grade-line {
+  background:var(--rarity);
+  color:var(--rarity-ink);
+  padding:2px 8px;
+  border-radius:4px;
+  width:fit-content;
+  text-shadow:none;
+}
+#rotation-timeline .timeline-inspector .timeline-grade-dot {display:none}
+#rotation-timeline :is(.timeline-inspector-content,.timeline-inspector-summary,.timeline-inspector-actions) {background:transparent}
+#rotation-timeline .timeline-inspector-content {gap:18px;padding:0}
+#rotation-timeline .timeline-task-name {font-size:18px;font-weight:650}
+
+#rotation-timeline .timeline-stage {
+  height: 70px;
+  cursor: grab;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+#rotation-timeline .timeline-stage::before { content: none; }
+#rotation-timeline .timeline-now-button { touch-action: manipulation; }
+#rotation-timeline .timeline-stage.is-dragging,
+#rotation-timeline .timeline-stage.is-dragging .timeline-event { cursor: grabbing; }
+#rotation-timeline .timeline-stage.is-dragging { background: transparent; box-shadow: none; }
+#rotation-timeline .timeline-track { inset: 0 auto 0 0; background: transparent; }
+#rotation-timeline .timeline-lane {
+  top: 12px;
+  height: 34px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+#rotation-timeline :is(.timeline-event,.timeline-event-placeholder) { height: 34px; }
+#rotation-timeline .timeline-event {
+  background: var(--event-color);
+  border-color: #21191150;
+  box-shadow: none;
+}
+#rotation-timeline .timeline-event.is-past { background: color-mix(in srgb, var(--event-color) 78%, #cfc7b9); }
+#rotation-timeline .timeline-event:is(:hover,:focus-visible,.is-previewed,.is-current) {
+  background: var(--event-color);
+  box-shadow: inset 0 0 0 1px #211911;
+}
+#rotation-timeline .timeline-event.is-current { box-shadow: inset 0 0 0 2px #211911; }
+#rotation-timeline .timeline-event-label { color: var(--rarity-ink); font-size: 13px; }
+#rotation-timeline .timeline-scale { top: 46px; height: 23px; border: 0; border-radius: 0 0 4px 4px; }
+#rotation-timeline .timeline-scale-mark { height: 4px; background: #fff8; }
+#rotation-timeline .timeline-scale-label {
+  top: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  color: var(--muted);
+}
+#rotation-timeline .timeline-selection-marker { bottom: 24px; }
+#rotation-timeline .timeline-selection-marker i { display: none; }
+#rotation-timeline :is(.timeline-inspection-marker,.timeline-actual-marker) {
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0 1px #fff);
+}
+#rotation-timeline :is(.timeline-inspection-marker,.timeline-actual-marker) i,
+#rotation-timeline :is(.timeline-inspection-marker,.timeline-actual-marker)::after {
+  position: absolute;
+  left: -6px;
+  width: 13px;
+  height: 8px;
+  border: 0;
+  border-radius: 0;
+  background: #15131a;
+  box-shadow: none;
+  transform: none;
+}
+#rotation-timeline :is(.timeline-inspection-marker,.timeline-actual-marker) i {
+  top: 4px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+#rotation-timeline :is(.timeline-inspection-marker,.timeline-actual-marker)::after {
+  top: 44px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  content: "";
+}
+#rotation-timeline .timeline-daylight-caption {
+  margin: 5px 0 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#rotation-timeline .timeline-event { --event-color: var(--rarity); }
+#rotation-timeline .timeline-grade-chip { --chip-color: var(--rarity); }
+#rotation-timeline .timeline-grade-dot { background: var(--rarity); }
+#rotation-timeline .timeline-selection-marker { --selection-color: var(--rarity); }
+#rotation-timeline .timeline-inspector-actions {margin-top:12px;padding-top:10px;border-top:1px solid var(--line);gap:6px}
+#rotation-timeline .timeline-inspector-state {padding:0;background:none;color:var(--muted);border:0;font-size:13px}
+#rotation-timeline .timeline-keyboard-shortcuts {background:var(--panel);color:var(--text)}
+#rotation-timeline .timeline-source-note {font-size:12px;color:var(--muted);margin:10px 0 0}
+#rotation-timeline :is(.rotation-controls,.timeline-tools-row,.timeline-inspector-actions) button:hover {background:var(--hover);color:var(--text)}
+@media(max-width:700px){
+  #rotation-timeline .rotation-controls {margin-left:0;justify-content:flex-start}
+  #rotation-timeline .timeline-collapse {margin-left:auto}
+  #rotation-timeline .timeline-grade-heading-copy {width:100%}
+  #rotation-timeline .timeline-inspector-content {grid-template-columns:minmax(0,1fr)}
+}
+
+/* The arbitration views use the same tab treatment as the intel navigation. */
+.time-shell .schedule-tabs.intel-nav {
+  width:fit-content; height:auto; gap:4px; margin:0 0 20px; padding:4px;
+  border:1px solid var(--line); border-radius:8px; background:var(--panel);
+}
+.time-shell .schedule-tabs .schedule-tab {
+  min-height:0; padding:8px 12px; border:0; border-radius:5px;
+  background:transparent; color:var(--muted); box-shadow:none; transition:none;
+  font:600 14px/1.3 "Segoe UI","Microsoft YaHei",sans-serif;
+}
+.time-shell .schedule-tabs .schedule-tab::after {content:none}
+.time-shell .schedule-tabs .schedule-tab:hover {background:var(--hover);color:var(--accent)}
+.time-shell .schedule-tabs .schedule-tab[aria-selected="true"] {background:var(--accent);color:var(--button-text)}
+
+#future-panel .future-heading {margin:0 0 10px}
+#future-panel .future-summary {margin:0;color:var(--muted);font-size:13px;text-align:start}
+#future-panel .filter-bar {
+  position:static; display:grid; grid-template-columns:minmax(0,1fr) auto;
+  gap:12px 16px; padding:16px; margin:0 0 18px;
+  border:1px solid var(--line); border-radius:8px; background:var(--panel);
+}
+#future-panel :is(.filter-fields,.filter-topline) {grid-column:1/-1}
+#future-panel .filter-fields {grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.7fr)}
+#future-panel .filter-field {min-width:0;color:var(--muted)}
+#future-panel .search-field input::placeholder {color:var(--muted)}
+#future-panel .filter-topline {
+  display:flex;flex-wrap:wrap;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px 18px
+}
+#future-panel :is(.range-options,.grade-presets) {display:flex;flex-wrap:wrap;width:auto;gap:4px}
+#future-panel .range-options {background:var(--raised);border-radius:6px;padding:3px}
+#future-panel .range-button {border:0;padding-inline:10px}
+#future-panel .grade-filters {display:flex;align-items:center;gap:6px;padding:0;border:0;background:none}
+#future-panel .filter-grade {font-size:13px}
+#future-panel .grade-presets {grid-column:1/-1}
+#future-panel .map-only-option {grid-column:1;color:var(--muted);min-height:30px}
+#future-panel .future-rating-settings {grid-column:1;color:var(--muted);font-size:13px}
+#future-panel .future-rating-settings summary {cursor:pointer}
+#future-panel .rating-management {margin-top:8px;background:transparent}
+#future-panel #clear-filters {grid-column:2;grid-row:4 / span 2;align-self:end;width:auto;padding-inline:12px}
+#future-panel .future-results {background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#future-panel .future-list-labels {position:static;padding:10px 14px;font-size:13px;color:var(--muted);border-radius:8px 8px 0 0}
+#future-panel .day-heading {margin:0;padding:10px 14px 4px;background:var(--panel);color:var(--muted)}
+#future-panel .future-row {--schedule-font:15px;min-height:62px;padding:11px 14px;border-color:var(--line)}
+#future-panel .row-time strong {font-variant-numeric:tabular-nums}
+#future-panel .row-task-meta > span {color:var(--muted)}
+#future-panel .row-time .row-next-label {position:static;color:var(--accent)}
+#future-panel .row-actions :is(button,a) {min-height:32px;padding:5px 8px;font-size:13px}
+#future-panel :is(.range-button,.grade-presets button,.filter-grade,.row-actions button,.row-actions a,.select-trigger,#clear-filters):hover {background:var(--hover);color:var(--text)}
+#future-panel :is(.range-button,.grade-presets button)[aria-pressed="true"],
+#future-panel .filter-grade:has(input:checked) {background:var(--accent);color:var(--button-text)}
+@media(max-width:700px) {
+  #future-panel .filter-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #future-panel .filter-bar {padding:12px;gap:10px}
+  #future-panel .future-row {padding-inline:10px}
+}

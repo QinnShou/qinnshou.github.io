@@ -1,0 +1,90 @@
+{
+  "source": "https://github.com/WFCD/genesis-assets",
+  "commit": "95bae46f132e7ce80df78a53c7c10b87b9330e85",
+  "files": [
+    {
+      "name": "blast.png",
+      "sourcePath": "img/damage/blast.png",
+      "sha": "5843f3884611c7021935f170a43199f2e4f22c84",
+      "bytes": 23489
+    },
+    {
+      "name": "cold.png",
+      "sourcePath": "img/damage/cold.png",
+      "sha": "61512ebf5e53bec100c92ebd344456f8633119b7",
+      "bytes": 22579
+    },
+    {
+      "name": "corrosive.png",
+      "sourcePath": "img/damage/corrosive.png",
+      "sha": "8d2da21649fa979729a11dd686b91136456d84f3",
+      "bytes": 22761
+    },
+    {
+      "name": "electricity.png",
+      "sourcePath": "img/damage/electricity.png",
+      "sha": "f361e18934492e1954ebdd59f89598bc912d1905",
+      "bytes": 22670
+    },
+    {
+      "name": "gas.png",
+      "sourcePath": "img/damage/gas.png",
+      "sha": "d36d015f4c0f46ac71abf223d9a287103c256ef7",
+      "bytes": 23489
+    },
+    {
+      "name": "heat.png",
+      "sourcePath": "img/damage/heat.png",
+      "sha": "3609896e229b424ce17f0ffde7143894bb13f12b",
+      "bytes": 22273
+    },
+    {
+      "name": "impact.png",
+      "sourcePath": "img/damage/impact.png",
+      "sha": "44ca7d97a082a0a6d69f843aa0655bf103ccbbdf",
+      "bytes": 23489
+    },
+    {
+      "name": "magnetic.png",
+      "sourcePath": "img/damage/magnetic.png",
+      "sha": "f25b707c82584b3f8db2e3c5058a82d58084afd7",
+      "bytes": 23489
+    },
+    {
+      "name": "puncture.png",
+      "sourcePath": "img/damage/puncture.png",
+      "sha": "cf8457f955851555a373e2e319aecd329e42618c",
+      "bytes": 22943
+    },
+    {
+      "name": "radiation.png",
+      "sourcePath": "img/damage/radiation.png",
+      "sha": "909185cb6a2f9eb0eccdaaae2174183ef646f5c3",
+      "bytes": 23398
+    },
+    {
+      "name": "slash.png",
+      "sourcePath": "img/damage/slash.png",
+      "sha": "98c8176019b8143b4eb1ce123f6827c8e845cf15",
+      "bytes": 23125
+    },
+    {
+      "name": "toxin.png",
+      "sourcePath": "img/damage/toxin.png",
+      "sha": "f0eac86bce519abbb138baafeb5d1e037c98b4a5",
+      "bytes": 23307
+    },
+    {
+      "name": "viral.png",
+      "sourcePath": "img/damage/viral.png",
+      "sha": "3ca3fc2b5611faaceba54863805376cbec9eb1a7",
+      "bytes": 23489
+    },
+    {
+      "name": "void.png",
+      "sourcePath": "img/damage/void.png",
+      "sha": "aa856e19c1b399be0594063c4b76efc60fce65c3",
+      "bytes": 9216
+    }
+  ]
+}

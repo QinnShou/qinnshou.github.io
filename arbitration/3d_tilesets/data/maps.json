@@ -1,0 +1,918 @@
+{
+  "version": 2,
+  "groups": {
+    "callisto+sinai+io": {
+      "mesh": "083a6103428944d4",
+      "overlay": "5b9fa1f431864a84.wfo",
+      "tileset": "Corpus Gas City",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Callisto",
+          "planet": "Jupiter",
+          "mission": "Interception",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Sinai",
+          "planet": "Jupiter",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Io",
+          "planet": "Jupiter",
+          "mission": "Defense",
+          "faction": "Corpus"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 57237580,
+      "meshTransferBytes": 38635348,
+      "meshFiles": [
+        "083a6103428944d4.part00.wfg2.br",
+        "083a6103428944d4.part01.wfg2.br",
+        "083a6103428944d4.part02.wfg2.br"
+      ],
+      "meshFileBytes": [
+        20971520,
+        20971520,
+        15294540
+      ],
+      "meshFileTransferBytes": [
+        16902737,
+        9613314,
+        12119297
+      ],
+      "sourceBytes": 173794352
+    },
+    "umbriel+stephano": {
+      "mesh": "504d9e49334b519a",
+      "overlay": "80742164e1298830.wfo",
+      "tileset": "Grineer Sealab",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Umbriel",
+          "planet": "Uranus",
+          "mission": "Interception",
+          "faction": "Grineer"
+        },
+        {
+          "name": "Stephano",
+          "planet": "Uranus",
+          "mission": "Defense",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 19800680,
+      "meshTransferBytes": 14420608,
+      "meshFiles": [
+        "504d9e49334b519a.wfg2.br"
+      ],
+      "meshFileBytes": [
+        19800680
+      ],
+      "meshFileTransferBytes": [
+        14420608
+      ],
+      "sourceBytes": 55777376
+    },
+    "cytherean+xini+gulliver+romula+proteus": {
+      "mesh": "e85c8910b49c9972",
+      "overlay": "77b10482bbeb10e8.wfo",
+      "tileset": "Corpus Ship",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Cytherean",
+          "planet": "Venus",
+          "mission": "Interception",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Xini",
+          "planet": "Eris",
+          "mission": "Interception",
+          "faction": "Infested"
+        },
+        {
+          "name": "Gulliver",
+          "planet": "Phobos",
+          "mission": "Defense",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Romula",
+          "planet": "Venus",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Proteus",
+          "planet": "Neptune",
+          "mission": "Defense",
+          "faction": "Corpus"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 39284268,
+      "meshTransferBytes": 23445946,
+      "meshFiles": [
+        "e85c8910b49c9972.part00.wfg2.br",
+        "e85c8910b49c9972.part01.wfg2.br"
+      ],
+      "meshFileBytes": [
+        20971520,
+        18312748
+      ],
+      "meshFileTransferBytes": [
+        12243397,
+        11202549
+      ],
+      "sourceBytes": 123836140
+    },
+    "alator+kadesh+spear": {
+      "mesh": "e93f399547af2db0",
+      "overlay": "deb77ce1831dda2f.wfo",
+      "tileset": "Grineer Settlement",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Alator",
+          "planet": "Mars",
+          "mission": "Interception",
+          "faction": "Grineer"
+        },
+        {
+          "name": "Kadesh",
+          "planet": "Mars",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Spear",
+          "planet": "Mars",
+          "mission": "Defense",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 10054552,
+      "meshTransferBytes": 7676528,
+      "meshFiles": [
+        "e93f399547af2db0.wfg2.br"
+      ],
+      "meshFileBytes": [
+        10054552
+      ],
+      "meshFileTransferBytes": [
+        7676528
+      ],
+      "sourceBytes": 28287088
+    },
+    "tyana_pass": {
+      "mesh": "cfa389a7b40696d8",
+      "overlay": "59509fcc439de0d8.wfo",
+      "tileset": "Grineer Settlement",
+      "mission": "Mirror Defense",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Tyana Pass",
+          "planet": "Mars",
+          "mission": "Mirror Defense",
+          "faction": "Grineer and Corpus"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 17771992,
+      "meshTransferBytes": 12420420,
+      "meshFiles": [
+        "cfa389a7b40696d8.wfg2.br"
+      ],
+      "meshFileBytes": [
+        17771992
+      ],
+      "meshFileTransferBytes": [
+        12420420
+      ],
+      "sourceBytes": 51924056
+    },
+    "munio": {
+      "mesh": "e697c9f8583040d3",
+      "overlay": "102e4c7ea6240cf4.wfo",
+      "tileset": "Albrecht's Laboratories",
+      "mission": "Mirror Defense",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Munio",
+          "planet": "Deimos",
+          "mission": "Mirror Defense",
+          "faction": "The Murmur"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 33704140,
+      "meshTransferBytes": 22777573,
+      "meshFiles": [
+        "e697c9f8583040d3.part00.wfg2.br",
+        "e697c9f8583040d3.part01.wfg2.br"
+      ],
+      "meshFileBytes": [
+        20971520,
+        12732620
+      ],
+      "meshFileTransferBytes": [
+        13699558,
+        9078015
+      ],
+      "sourceBytes": 103861204
+    },
+    "mithra+taranis+belenus": {
+      "mesh": "1b7c385d1db1c658",
+      "overlay": "a8661b962181000a.wfo",
+      "tileset": "Orokin Tower",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Mithra",
+          "planet": "Void",
+          "mission": "Interception",
+          "faction": "Corrupted"
+        },
+        {
+          "name": "Taranis",
+          "planet": "Void",
+          "mission": "Defense",
+          "faction": "Corrupted"
+        },
+        {
+          "name": "Belenus",
+          "planet": "Void",
+          "mission": "Defense",
+          "faction": "Corrupted"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 7804412,
+      "meshTransferBytes": 4382770,
+      "meshFiles": [
+        "1b7c385d1db1c658.wfg2.br"
+      ],
+      "meshFileBytes": [
+        7804412
+      ],
+      "meshFileTransferBytes": [
+        4382770
+      ],
+      "sourceBytes": 24724168
+    },
+    "casta+seimeni+cinxia": {
+      "mesh": "c8b740807af7aa78",
+      "overlay": "f1d079abca025eda.wfo",
+      "tileset": "Grineer Shipyard",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Casta",
+          "planet": "Ceres",
+          "mission": "Defense",
+          "faction": "Grineer"
+        },
+        {
+          "name": "Seimeni",
+          "planet": "Ceres",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Cinxia",
+          "planet": "Ceres",
+          "mission": "Interception",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 9729256,
+      "meshTransferBytes": 6892916,
+      "meshFiles": [
+        "c8b740807af7aa78.wfg2.br"
+      ],
+      "meshFileBytes": [
+        9729256
+      ],
+      "meshFileTransferBytes": [
+        6892916
+      ],
+      "sourceBytes": 28346896
+    },
+    "hydron+helene+odin": {
+      "mesh": "f72c162988750797",
+      "overlay": "0583b676a7b618ee.wfo",
+      "tileset": "Grineer Galleon",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Hydron",
+          "planet": "Sedna",
+          "mission": "Defense",
+          "faction": "Grineer"
+        },
+        {
+          "name": "Helene",
+          "planet": "Saturn",
+          "mission": "Defense",
+          "faction": "Grineer"
+        },
+        {
+          "name": "Odin",
+          "planet": "Mercury",
+          "mission": "Interception",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 14040312,
+      "meshTransferBytes": 9679654,
+      "meshFiles": [
+        "f72c162988750797.wfg2.br"
+      ],
+      "meshFileBytes": [
+        14040312
+      ],
+      "meshFileTransferBytes": [
+        9679654
+      ],
+      "sourceBytes": 42274972
+    },
+    "sechura+tessera+outer_terminus+cerberus": {
+      "mesh": "69ded85bd42a3c37",
+      "overlay": "0b2bf4cbd478e2b9.wfo",
+      "tileset": "Corpus Outpost",
+      "mission": "Defense",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Sechura",
+          "planet": "Pluto",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Tessera",
+          "planet": "Venus",
+          "mission": "Defense",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Outer Terminus",
+          "planet": "Pluto",
+          "mission": "Defense",
+          "faction": "Corpus"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 6119476,
+      "meshTransferBytes": 4410646,
+      "meshFiles": [
+        "69ded85bd42a3c37.wfg2.br"
+      ],
+      "meshFileBytes": [
+        6119476
+      ],
+      "meshFileTransferBytes": [
+        4410646
+      ],
+      "sourceBytes": 17574572
+    },
+    "ose+paimon+larzac": {
+      "mesh": "99fde9296cdb1e50",
+      "overlay": "21122ea680f1b52e.wfo",
+      "tileset": "Corpus Ice Planet",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Ose",
+          "planet": "Europa",
+          "mission": "Interception",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Paimon",
+          "planet": "Europa",
+          "mission": "Defense",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Larzac",
+          "planet": "Europa",
+          "mission": "Defense",
+          "faction": "Infested"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 16565788,
+      "meshTransferBytes": 11548750,
+      "meshFiles": [
+        "99fde9296cdb1e50.wfg2.br"
+      ],
+      "meshFileBytes": [
+        16565788
+      ],
+      "meshFileTransferBytes": [
+        11548750
+      ],
+      "sourceBytes": 46226212
+    },
+    "rhea+lares+sangeru": {
+      "mesh": "6e7c99f72c424452",
+      "overlay": "c6d332080c5825e7.wfo",
+      "tileset": "Grineer Asteroid",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Rhea",
+          "planet": "Saturn",
+          "mission": "Interception",
+          "faction": "Grineer"
+        },
+        {
+          "name": "Lares",
+          "planet": "Mercury",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Sangeru",
+          "planet": "Sedna",
+          "mission": "Defense",
+          "faction": "Infested"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 4446720,
+      "meshTransferBytes": 3303425,
+      "meshFiles": [
+        "6e7c99f72c424452.wfg2.br"
+      ],
+      "meshFileBytes": [
+        4446720
+      ],
+      "meshFileTransferBytes": [
+        3303425
+      ],
+      "sourceBytes": 13100544
+    },
+    "akkad+kala-azar": {
+      "mesh": "eb92b9e9a605a33a",
+      "overlay": "304ea9b731dcaf24.wfo",
+      "tileset": "Infested Ship",
+      "mission": "Defense",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Akkad",
+          "planet": "Eris",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Kala-azar",
+          "planet": "Eris",
+          "mission": "Defense",
+          "faction": "Infested"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 11820180,
+      "meshTransferBytes": 8657344,
+      "meshFiles": [
+        "eb92b9e9a605a33a.wfg2.br"
+      ],
+      "meshFileBytes": [
+        11820180
+      ],
+      "meshFileTransferBytes": [
+        8657344
+      ],
+      "sourceBytes": 31761920
+    },
+    "coba+lith": {
+      "mesh": "282f113de547ddab",
+      "overlay": "c8717e52185eccba.wfo",
+      "tileset": "Grineer Forest",
+      "mission": "Defense",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Coba",
+          "planet": "Earth",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Lith",
+          "planet": "Earth",
+          "mission": "Defense",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 14518356,
+      "meshTransferBytes": 11518726,
+      "meshFiles": [
+        "282f113de547ddab.wfg2.br"
+      ],
+      "meshFileBytes": [
+        14518356
+      ],
+      "meshFileTransferBytes": [
+        11518726
+      ],
+      "sourceBytes": 36668124
+    },
+    "oestrus": {
+      "mesh": "cd6d4e2b9b09a7d2",
+      "overlay": "c436f4e351a30fd1.wfo",
+      "tileset": "Infested Ship",
+      "mission": "Infested Salvage",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Oestrus",
+          "planet": "Eris",
+          "mission": "Infested Salvage",
+          "faction": "Infested"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 17901192,
+      "meshTransferBytes": 12692992,
+      "meshFiles": [
+        "cd6d4e2b9b09a7d2.wfg2.br"
+      ],
+      "meshFileBytes": [
+        17901192
+      ],
+      "meshFileTransferBytes": [
+        12692992
+      ],
+      "sourceBytes": 52324020
+    },
+    "gaia": {
+      "mesh": "f7a55930762c4284",
+      "overlay": "80d0f7d5e2c370c8.wfo",
+      "tileset": "Grineer Forest",
+      "mission": "Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Gaia",
+          "planet": "Earth",
+          "mission": "Interception",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 15418804,
+      "meshTransferBytes": 11879439,
+      "meshFiles": [
+        "f7a55930762c4284.wfg2.br"
+      ],
+      "meshFileBytes": [
+        15418804
+      ],
+      "meshFileTransferBytes": [
+        11879439
+      ],
+      "sourceBytes": 41816660
+    },
+    "hyf": {
+      "mesh": "ac26a946229d22cc",
+      "overlay": "df063cb14ff6ca6e.wfo",
+      "tileset": "Orokin Derelict",
+      "mission": "Defense",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Hyf",
+          "planet": "Deimos",
+          "mission": "Defense",
+          "faction": "Infested"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 8531776,
+      "meshTransferBytes": 5121300,
+      "meshFiles": [
+        "ac26a946229d22cc.wfg2.br"
+      ],
+      "meshFileBytes": [
+        8531776
+      ],
+      "meshFileTransferBytes": [
+        5121300
+      ],
+      "sourceBytes": 27241100
+    },
+    "stofler": {
+      "mesh": "d697e33d4c78ef1d",
+      "overlay": "246918cf36c3747a.wfo",
+      "tileset": "Orokin Moon",
+      "mission": "Defense",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Stöfler",
+          "planet": "Lua",
+          "mission": "Defense",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 24926868,
+      "meshTransferBytes": 18933320,
+      "meshFiles": [
+        "d697e33d4c78ef1d.part00.wfg2.br",
+        "d697e33d4c78ef1d.part01.wfg2.br"
+      ],
+      "meshFileBytes": [
+        20971520,
+        3955348
+      ],
+      "meshFileTransferBytes": [
+        15373783,
+        3559537
+      ],
+      "sourceBytes": 62687360
+    },
+    "berehynia": {
+      "mesh": "0d1922bab4b25fe9",
+      "overlay": "48d10e27254eb545.wfo",
+      "tileset": "Grineer Shipyard",
+      "mission": "Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Berehynia",
+          "planet": "Sedna",
+          "mission": "Interception",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 11488160,
+      "meshTransferBytes": 8719514,
+      "meshFiles": [
+        "0d1922bab4b25fe9.wfg2.br"
+      ],
+      "meshFileBytes": [
+        11488160
+      ],
+      "meshFileTransferBytes": [
+        8719514
+      ],
+      "sourceBytes": 32044900
+    },
+    "callisto+sinai+io~2": {
+      "mesh": "7101f4d69ea74ba4",
+      "overlay": "cbc5cb839162442d.wfo",
+      "tileset": "Corpus Gas City",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Callisto",
+          "planet": "Jupiter",
+          "mission": "Interception",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Sinai",
+          "planet": "Jupiter",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Io",
+          "planet": "Jupiter",
+          "mission": "Defense",
+          "faction": "Corpus"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 54498480,
+      "meshTransferBytes": 35151578,
+      "meshFiles": [
+        "7101f4d69ea74ba4.part00.wfg2.br",
+        "7101f4d69ea74ba4.part01.wfg2.br",
+        "7101f4d69ea74ba4.part02.wfg2.br"
+      ],
+      "meshFileBytes": [
+        20971520,
+        20971520,
+        12555440
+      ],
+      "meshFileTransferBytes": [
+        16469590,
+        9558904,
+        9123084
+      ],
+      "sourceBytes": 168887260
+    },
+    "umbriel+stephano~2": {
+      "mesh": "c76ad6cc96155ae0",
+      "overlay": "a412671229966c1d.wfo",
+      "tileset": "Grineer Sealab",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Umbriel",
+          "planet": "Uranus",
+          "mission": "Interception",
+          "faction": "Grineer"
+        },
+        {
+          "name": "Stephano",
+          "planet": "Uranus",
+          "mission": "Defense",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 15714176,
+      "meshTransferBytes": 11614160,
+      "meshFiles": [
+        "c76ad6cc96155ae0.wfg2.br"
+      ],
+      "meshFileBytes": [
+        15714176
+      ],
+      "meshFileTransferBytes": [
+        11614160
+      ],
+      "sourceBytes": 43669188
+    },
+    "sechura+tessera+outer_terminus+cerberus~2": {
+      "mesh": "33529debdf299a54",
+      "overlay": "b30991a55ea1d86f.wfo",
+      "tileset": "Corpus Outpost",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Sechura",
+          "planet": "Pluto",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Tessera",
+          "planet": "Venus",
+          "mission": "Defense",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Outer Terminus",
+          "planet": "Pluto",
+          "mission": "Defense",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Cerberus",
+          "planet": "Pluto",
+          "mission": "Interception",
+          "faction": "Corpus"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 7901472,
+      "meshTransferBytes": 5928712,
+      "meshFiles": [
+        "33529debdf299a54.wfg2.br"
+      ],
+      "meshFileBytes": [
+        7901472
+      ],
+      "meshFileTransferBytes": [
+        5928712
+      ],
+      "sourceBytes": 21625748
+    },
+    "sechura+tessera+outer_terminus+cerberus~3": {
+      "mesh": "570e866c4e28ae58",
+      "overlay": "788297bfa3ce414a.wfo",
+      "tileset": "Corpus Outpost",
+      "mission": "Defense / Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Sechura",
+          "planet": "Pluto",
+          "mission": "Defense",
+          "faction": "Infested"
+        },
+        {
+          "name": "Tessera",
+          "planet": "Venus",
+          "mission": "Defense",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Outer Terminus",
+          "planet": "Pluto",
+          "mission": "Defense",
+          "faction": "Corpus"
+        },
+        {
+          "name": "Cerberus",
+          "planet": "Pluto",
+          "mission": "Interception",
+          "faction": "Corpus"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 6322568,
+      "meshTransferBytes": 3441377,
+      "meshFiles": [
+        "570e866c4e28ae58.wfg2.br"
+      ],
+      "meshFileBytes": [
+        6322568
+      ],
+      "meshFileTransferBytes": [
+        3441377
+      ],
+      "sourceBytes": 19716300
+    },
+    "gaia~2": {
+      "mesh": "828a32cbff66dfd7",
+      "overlay": "d2ba15f5085bf665.wfo",
+      "tileset": "Grineer Forest",
+      "mission": "Interception",
+      "info": "Fixed arena geometry with enemy spawn locations. Spawn markers show possible locations, not observed frequency. Camp positions remain documented in the guide notes until they are added as 3D coordinates.",
+      "nodes": [
+        {
+          "name": "Gaia",
+          "planet": "Earth",
+          "mission": "Interception",
+          "faction": "Grineer"
+        }
+      ],
+      "meshFormat": 2,
+      "meshCodec": "meshopt+br",
+      "meshBytes": 20224980,
+      "meshTransferBytes": 15029199,
+      "meshFiles": [
+        "828a32cbff66dfd7.wfg2.br"
+      ],
+      "meshFileBytes": [
+        20224980
+      ],
+      "meshFileTransferBytes": [
+        15029199
+      ],
+      "sourceBytes": 55687524
+    }
+  },
+  "generated": "2026-08-21",
+  "note": "Tileset depictions and marker positions are derived only from publicly available data.",
+  "dataFormat": "WFG2+meshopt+brotli",
+  "buildHash": "e80b3ae52138b01b"
+}

@@ -1,0 +1,64 @@
+.theme-toggle{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 11px;font-size:11px;white-space:nowrap;min-width:68px;color:var(--text)}.topbar .local{margin-left:0}.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+:root[data-theme="light"]{color-scheme:light;--bg:#c8ceca;--panel:#d8dfd8;--line:#91a095;--text:#27342b;--muted:#3e4d42;--accent:#3f5e4b;--gold:#655738}
+[data-theme="light"] .topbar{background:#abb8af}
+[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] .search-box,[data-theme="light"] .build-footer input{background:#c4cec5}
+[data-theme="light"] input::placeholder{color:#3e4d42}
+[data-theme="light"] .weapon-hero{background:radial-gradient(ellipse at 80% 50%,#8ba69488,transparent 65%),#b7c4ba}
+[data-theme="light"] .hero-grid{opacity:.5}
+[data-theme="light"] .weapon-art{opacity:.7;filter:drop-shadow(0 16px 10px #243b31aa) drop-shadow(0 3px 2px #1b302766)}
+[data-theme="light"] .weapon-hero h2{text-shadow:none}
+[data-theme="light"] .weapon-meta,[data-theme="light"] .weapon-zh,[data-theme="light"] .hero-bottom{color:#394d3d}
+[data-theme="light"] .source-tag{color:#405c48;border-color:#96a793;background:#c3cebf}
+[data-theme="light"] .hero-bottom span+span{border-color:#a0afa0}
+[data-theme="light"] .stat-group-title,[data-theme="light"] .attributes dd{color:#3c4d40}
+[data-theme="light"] .stats-foot>span:last-child,[data-theme="light"] .mini,[data-theme="light"] .slot-number{color:#3e4d42}
+[data-theme="light"] .slot{border-color:#91a38a;background:linear-gradient(145deg,#d1dbc9,#bfceb6)}
+[data-theme="light"] .slot.active{border-color:#6b8957;box-shadow:0 0 0 1px #6b895722}
+[data-theme="light"] .empty-slot .slot-select{color:#394c30}
+[data-theme="light"] .empty-slot .plus{color:#526d41}
+[data-theme="light"] .slot-name{color:#384c2e}
+[data-theme="light"] .slot-en,[data-theme="light"] .slot-rank{color:#394c30}
+[data-theme="light"] .slot-controls{border-color:#93a587;background:#b4c5a7}
+[data-theme="light"] .slot-controls span{color:#405d34}
+[data-theme="light"] .slot-controls .remove{color:#75654f}
+[data-theme="light"] .section-number{border-color:#a2b893;background:#d4dfca}
+[data-theme="light"] .under-slots #drain{color:#506b40}
+[data-theme="light"] .mod-card{border-color:#bcb89f;background:linear-gradient(120deg,#d3d2be,#c2ccb7)}
+[data-theme="light"] .mod-card.common{border-color:#a8b8a0;background:linear-gradient(120deg,#c9d5c2,#b9cbaa)}
+[data-theme="light"] .mod-card.rare{border-color:#b7a577;background:linear-gradient(120deg,#d8ceb2,#c9c2a8)}
+[data-theme="light"] .mod-card:hover{border-color:#68844c;background:#c5d6b3}
+[data-theme="light"] .mod-card h4{color:#354b2d}
+[data-theme="light"] .mod-card .english{color:#3e4f33}
+[data-theme="light"] .mod-card .effect{color:#3d542d}
+[data-theme="light"] .mod-card .cost{color:#51522d}
+[data-theme="light"] .mod-card .ownership.absent{color:#646e58}
+[data-theme="light"] .library-filters label{color:#465e3a}
+[data-theme="light"] .library-help,[data-theme="light"] .library-footer{color:#394c30}
+[data-theme="light"] .notice{color:#394c30}
+[data-theme="light"] .notice.warn{color:#694b19}
+[data-theme="light"] .switch{background:#bfcfb2;border-color:#98af87}
+[data-theme="light"] .switch:after{background:#718c58}
+[data-theme="light"] .toggle-label input:checked+.switch{background:#5b7c3e;border-color:#5b7c3e}
+[data-theme="light"] .toggle-label input:checked+.switch:after{background:#e8eddd}
+[data-theme="light"] .primary-button{background:#4d6458;color:#edf0e7}
+[data-theme="light"] .primary-button:hover{background:#354e27;color:#edf0e7}
+[data-theme="light"] .status-line{color:#41682d}
+[data-theme="light"] .status-line.error{color:#9b4d34}
+[data-theme="light"] .page-footer{border-color:var(--line);color:#394c30}
+[data-theme="light"] .footer-slash{color:#638446}
+[data-theme="light"] dialog{background:#cbd6c0;border-color:#b6c5a6;box-shadow:0 30px 90px #25331c33}
+[data-theme="light"] dialog::backdrop{background:#35422d55}
+@media(max-width:700px){.topbar{gap:12px}.theme-toggle{font-size:10px;min-width:58px;padding:7px 8px}.topbar nav{gap:12px}}
+@media(max-width:440px){.brand-light{display:none}.brand small{font-size:7px}.topbar{padding:0 12px}.topbar nav{margin-left:0;gap:8px}.theme-toggle{margin-left:auto}}
+
+/* Neutral stone surfaces, with green reserved for selected states. */
+[data-theme="light"] .stats,[data-theme="light"] .library{background:#b5c0b8;border-color:#8d9f90}
+[data-theme="light"] .configuration{background:#c8d1c3}
+[data-theme="light"] .panel{box-shadow:0 2px 5px #2c3e2614}
+[data-theme="light"] .theme-toggle{background:#b6c3ad;border-color:#97aa8b;color:#3c5231}
+[data-theme="light"] .theme-toggle:hover{background:#a9bc9a}
+
+[data-theme="light"] .primary-button{background:#3c4d35;color:#ecf0e5;box-shadow:0 2px 3px #263c2c18}
+[data-theme="light"] .primary-button:hover{background:#2d4126;color:#edf1e6}
+[data-theme="light"] .mod-card.installed{opacity:.8}
+[data-theme="light"] .library-filters select{background:transparent;border-color:transparent}

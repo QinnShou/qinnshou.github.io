@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-09-30",
+  "timeZone": "Asia/Shanghai",
+  "scheduleSource": "https://arbi.wf.wiki/data/arbys.schedule.v2.json",
+  "nodeSource": "https://arbi.wf.wiki/data/arbys.nodes.zh.json",
+  "nodeEnglishSource": "https://raw.githubusercontent.com/WFCD/warframe-worldstate-data/master/data/solNodes.json",
+  "ratingSource": "User-provided arbitration tier image",
+  "scheduleSchema": 2,
+  "scheduleStart": "2024-10-03 00:00:00 Asia/Shanghai",
+  "scheduleEnd": "2029-10-12 15:00:00 Asia/Shanghai",
+  "scheduleEntries": 44056,
+  "nodeCount": 88,
+  "ratingCounts": {
+    "S": 6,
+    "A": 4,
+    "B": 12,
+    "C": 13,
+    "D": 6,
+    "Special": 8,
+    "unrated": 39
+  },
+  "ratingPolicy": "Node name is the sole rating key. Faction and mission type are ignored; nodes absent from the supplied list are unrated. Special is a separate category with no standard VE/min threshold; experienced play may reach S-tier efficiency.",
+  "ratingCapturedAt": "2026-11-07"
+}

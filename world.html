@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="darkreader-lock"><script src="/theme-palettes.js"></script><script src="/theme.js"></script>
+  <title>仲裁时间表 · Tenno Arsenal</title>
+  <meta name="description" content="查看当前、下一场和未来的 Warframe 仲裁任务，按节点评级识别任务并快速订阅本地开场提醒。">
+  <link rel="icon" type="image/png" href="/images/tenno-cat-icon-v1.png">
+  <!-- Reversible local preview: remove this link and live-card-preview.css to restore the original cards. -->
+  <!-- Roll back the timeline experiment by removing this section's CSS/JS/vendor links, timeline markup, progress bar, and timeline bridge hooks in time.js. -->
+  <!-- Reversible precision-first timetable visual layer. -->
+  <script src="/arbitration/time/reminders.js?v=20261003-3" defer></script>
+  <script src="/arbitration/time/vendor/gsap.min.js?v=3.15.0" defer></script>
+  <script type="module" src="/arbitration/time/time.js?v=20261130-10"></script>
+  <script type="module" src="/arbitration/time/timeline-preview.js?v=20261130-10"></script>
+
+<link rel="stylesheet" href="/arbitration-theme.css?v=20261130-11"><link rel="stylesheet" href="/shell.css?v=20261130-11">
+  <link rel="stylesheet" href="/world.css">
+  <script src="/world-cycles.js" defer></script>
+  <script src="/static-world-state.js" defer></script>
+  <script src="/world-state.js" defer></script></head>
+<body class="arbitration-page">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="intel-header"><header class="topbar"><a class="brand" href="/" aria-label="Tenno Arsenal 首页"><img src="/images/tenno-cat-icon-v1.png" alt="战甲猫标识"><span>TENNO<span class="brand-light">ARSENAL</span><small>星际战甲 · 本地军械库</small></span></a><nav aria-label="主要导航"><a href="/">首页</a><a href="/rivens.html">裂罅工具</a><a href="/world.html" class="nav-active" aria-current="page">实时情报</a></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option></optgroup></select></label><span class="local"><i></i> LOCAL WORKSPACE</span></header>
+    <div class="intel-nav-frame"><nav class="intel-nav" aria-label="实时情报分页"><a href="/world.html" aria-current="page" data-intel="arbitration">仲裁</a><a href="/world.html?view=cycles" data-intel="cycles">开放世界周期</a><a href="/world.html?view=fissures" data-intel="fissures">虚空裂缝</a></nav></div>
+  </div>
+
+  <main id="main" class="intel-main">
+    <header class="intel-heading">
+      <h1 id="page-title">仲裁时间表</h1>
+      <div id="arbitration-tools" class="intel-heading-tools">
+        <a class="intel-control" href="/world-summary.html">24 小时简表</a>
+        <div class="schedule-status" aria-live="polite">
+        <span class="status-lamp" aria-hidden="true"></span>
+        <span id="schedule-status">正在载入时间表…</span>
+        <time id="clock-now"></time>
+      </div>
+      </div>
+      <div id="world-state-tools" class="intel-heading-tools" hidden>
+        <label id="tier-filter" hidden>遗物纪元
+          <select id="tier" class="intel-control"><option value="">全部</option></select>
+        </label>
+        <span id="feed" role="status"></span>
+      </div>
+    </header>
+    <div id="arbitration" class="time-shell">
+
+    <nav class="schedule-tabs intel-nav" role="tablist" aria-label="仲裁时间表页面">
+      <button id="schedule-tab" class="schedule-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="schedule-panel" tabindex="0">时间表</button>
+      <button id="future-tab" class="schedule-tab" type="button" role="tab" aria-selected="false" aria-controls="future-panel" tabindex="-1">未来任务</button>
+      <button id="subscriptions-tab" class="schedule-tab" type="button" role="tab" aria-selected="false" aria-controls="subscriptions-panel" tabindex="-1">管理订阅 <span id="subscription-count" class="tab-count" hidden>0</span></button>
+    </nav>
+
+      <div id="schedule-error" class="notice error schedule-load-error" role="alert" hidden>
+        <span id="schedule-error-message">时间表载入失败。</span>
+        <button id="schedule-retry" class="schedule-retry-button" type="button">重试载入</button>
+      </div>
+    <section id="schedule-panel" class="tab-panel" role="tabpanel" aria-labelledby="schedule-tab">
+
+      <section class="live-grid" aria-label="正在进行和下一场仲裁任务">
+        <article class="live-card live-current">
+          <div class="mission-hero">
+            <div class="mission-art" aria-hidden="true" hidden></div>
+            <span class="mission-state">正在进行 · <small id="current-feed">本地排期</small></span>
+            <div id="current-task" class="mission-heading">正在读取任务</div>
+            <div id="current-grade" class="mission-grade"></div>
+            <div class="mission-timing">剩余时间 <span id="current-countdown">--:--</span></div>
+            <div class="live-progress" role="progressbar" aria-label="当前仲裁任务时间进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="current-progress-fill"></span></div>
+          </div>
+        </article>
+        <article class="live-card live-next">
+          <div class="mission-hero">
+            <div class="mission-art" aria-hidden="true" hidden></div>
+            <span class="mission-state">下一场</span>
+            <div id="next-task" class="mission-heading">正在读取任务</div>
+            <div id="next-grade" class="mission-grade"></div>
+            <div class="mission-bottom"><div class="mission-timing">开始时间 <time id="next-start">--:--</time></div><div id="next-subscribe-actions"></div></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="rotation-timeline" class="rotation-panel panel" aria-labelledby="rotation-title" aria-describedby="rotation-help">
+        <div class="rotation-heading">
+          <h2 id="rotation-title">仲裁时间轴</h2>
+          <div class="timeline-readout" aria-live="polite">
+            <span id="timeline-cursor-label" class="timeline-cursor-label"><i aria-hidden="true"></i>现在</span>
+            <time id="timeline-cursor-time">--:--</time>
+            <span class="timeline-readout-divider" aria-hidden="true"></span>
+            <span id="timeline-range-label">跟随现在</span>
+          </div>
+          <div class="rotation-controls">
+            <form id="timeline-date-form" class="timeline-date-jump" aria-label="按客户端日期跳转时间轴">
+              <label for="timeline-date">跳转日期</label>
+              <div class="timeline-date-control">
+                <input id="timeline-date" name="date" type="date" aria-describedby="timeline-date-help">
+                <button id="timeline-date-submit" class="timeline-date-submit" type="submit" disabled>跳转</button>
+              </div>
+              <span id="timeline-date-help" class="visually-hidden">按客户端时区 · 以当日 12:00 定位</span>
+            </form>
+            <button id="timeline-now" class="timeline-now-button" type="button" hidden>返回现在</button>
+            <button id="timeline-collapse" class="timeline-collapse" type="button" aria-expanded="true" aria-controls="timeline-content">
+              <span>收起</span><span class="timeline-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <p id="rotation-help" class="rotation-help">仲裁任务每小时轮换，排期按当前设备时区显示。</p>
+
+        <div id="timeline-content" class="rotation-content">
+          <div id="timeline-stage" class="timeline-stage" role="group" aria-label="仲裁任务时间刻度" aria-keyshortcuts="ArrowLeft ArrowRight a d ArrowUp ArrowDown Home Enter Space Escape" tabindex="0">
+            <div id="timeline-track" class="timeline-track">
+              <div id="timeline-scale" class="timeline-scale" aria-hidden="true"></div>
+              <div id="timeline-lane" class="timeline-lane" role="group" aria-label="仲裁任务轮换"></div>
+            </div>
+            <div id="timeline-inspection-marker" class="timeline-inspection-marker" aria-hidden="true"><i></i></div>
+            <div id="timeline-actual-marker" class="timeline-actual-marker" aria-hidden="true"><i></i></div>
+            <div id="timeline-selection-marker" class="timeline-selection-marker" aria-hidden="true"><i></i></div>
+            <div id="timeline-loading" class="timeline-loading">正在读取本地轮换数据…</div>
+          </div>
+          <p id="timeline-daylight-caption" class="timeline-daylight-caption"></p>
+
+          <section class="timeline-grade-legend" aria-labelledby="timeline-grade-title">
+            <div class="timeline-grade-heading">
+              <div class="timeline-grade-heading-copy">
+                <h3 id="timeline-grade-title">评级筛选</h3>
+                <span id="timeline-grade-status" aria-live="polite">当前时间范围任务数</span>
+              </div>
+            </div>
+            <ul id="timeline-grade-options" class="timeline-grade-options" aria-label="切换时间轴中各评级任务的显示状态">
+              <li><button class="timeline-grade-chip timeline-rarity-red" type="button" data-timeline-tier="red" aria-pressed="true"><i aria-hidden="true"></i><span>SS / S</span><small data-tier-count>—</small></button></li>
+              <li><button class="timeline-grade-chip timeline-rarity-yellow" type="button" data-timeline-tier="yellow" aria-pressed="true"><i aria-hidden="true"></i><span>A / B</span><small data-tier-count>—</small></button></li>
+              <li><button class="timeline-grade-chip timeline-rarity-gold" type="button" data-timeline-tier="gold" aria-pressed="true"><i aria-hidden="true"></i><span>C / # / ?</span><small data-tier-count>—</small></button></li>
+            </ul>
+          </section>
+
+          <section id="timeline-inspector" class="timeline-inspector" aria-label="任务详情">
+            <div id="timeline-inspector-art" class="mission-art" aria-hidden="true" hidden></div>
+            <div id="timeline-inspector-content" class="timeline-inspector-content">
+              <span class="timeline-inspector-hint">正在读取任务详情…</span>
+            </div>
+          </section>
+          <p id="timeline-source-note" class="timeline-source-note">效率为默认评级的分组参考值。隐藏场次会保留时间位置。</p>
+          <div id="timeline-announcer" class="visually-hidden" aria-live="polite"></div>
+        </div>
+      </section>
+
+    </section>
+
+    <section id="future-panel" class="future-panel tab-panel" role="tabpanel" aria-labelledby="future-tab" hidden>
+        <div class="panel-heading future-heading">
+          <p id="future-summary" class="future-summary" aria-live="polite">等待时间表载入</p>
+        </div>
+
+        <div class="filter-bar" aria-label="未来任务筛选">
+          <div class="filter-fields">
+            <div class="filter-field">
+              <label id="planet-label" for="planet-trigger">星球</label>
+              <div class="select-control" data-select-control="planet-filter">
+                <button id="planet-trigger" class="select-trigger" type="button" role="combobox" aria-labelledby="planet-label planet-value" aria-controls="planet-menu" aria-expanded="false" aria-haspopup="listbox">
+                  <span class="select-value" id="planet-value">全部星球</span><span class="select-chevron" aria-hidden="true"></span>
+                </button>
+                <div id="planet-menu" class="select-menu" role="listbox" aria-labelledby="planet-label" aria-hidden="true" inert></div>
+                <select id="planet-filter" class="native-select" aria-hidden="true" tabindex="-1"><option value="">全部星球</option></select>
+              </div>
+            </div>
+            <div class="filter-field">
+              <label id="mission-label" for="mission-trigger">任务类型</label>
+              <div class="select-control" data-select-control="mission-filter">
+                <button id="mission-trigger" class="select-trigger" type="button" role="combobox" aria-labelledby="mission-label mission-value" aria-controls="mission-menu" aria-expanded="false" aria-haspopup="listbox">
+                  <span class="select-value" id="mission-value">全部任务类型</span><span class="select-chevron" aria-hidden="true"></span>
+                </button>
+                <div id="mission-menu" class="select-menu" role="listbox" aria-labelledby="mission-label" aria-hidden="true" inert></div>
+                <select id="mission-filter" class="native-select" aria-hidden="true" tabindex="-1"><option value="">全部任务类型</option></select>
+              </div>
+            </div>
+            <div class="filter-field">
+              <label id="faction-label" for="faction-trigger">派系</label>
+              <div class="select-control" data-select-control="faction-filter">
+                <button id="faction-trigger" class="select-trigger" type="button" role="combobox" aria-labelledby="faction-label faction-value" aria-controls="faction-menu" aria-expanded="false" aria-haspopup="listbox">
+                  <span class="select-value" id="faction-value">全部派系</span><span class="select-chevron" aria-hidden="true"></span>
+                </button>
+                <div id="faction-menu" class="select-menu" role="listbox" aria-labelledby="faction-label" aria-hidden="true" inert></div>
+                <select id="faction-filter" class="native-select" aria-hidden="true" tabindex="-1"><option value="">全部派系</option></select>
+              </div>
+            </div>
+            <div class="filter-field">
+              <label for="task-search">关键词</label>
+              <span class="search-field"><input id="task-search" type="search" autocomplete="off" placeholder="搜索节点、星球或派系"><button id="clear-search" type="button" aria-label="清空关键词" hidden>×</button></span>
+            </div>
+          </div>
+          <div class="grade-presets" role="group" aria-label="快速选择列表评级">
+            <button type="button" data-grade-preset="recommended" aria-pressed="false">SS / S / A</button>
+            <button type="button" data-grade-preset="all" aria-pressed="false">全部评级</button>
+          </div>
+          <div class="filter-topline">
+            <div class="range-options" role="group" aria-label="显示未来范围">
+              <span class="range-indicator" aria-hidden="true"></span>
+              <button type="button" class="range-button" data-hours="24" aria-pressed="false">24 小时</button>
+              <button type="button" class="range-button is-selected" data-hours="168" aria-pressed="true">7 天</button>
+              <button type="button" class="range-button" data-hours="720" aria-pressed="false">30 天</button>
+              <button type="button" class="range-button" data-hours="2160" aria-pressed="false">3 个月</button>
+              <button type="button" class="range-button" data-hours="8760" aria-pressed="false">1 年</button>
+              <button type="button" class="range-button" data-hours="0" aria-pressed="false">全部</button>
+            </div>
+            <fieldset class="grade-filters">
+              <legend>评级</legend>
+              <label class="filter-grade grade-s"><input type="checkbox" value="s" checked>SS</label>
+              <label class="filter-grade grade-a"><input type="checkbox" value="a" checked>S</label>
+              <label class="filter-grade grade-b"><input type="checkbox" value="b" checked>A</label>
+              <label class="filter-grade grade-c"><input type="checkbox" value="c" checked>B</label>
+              <label class="filter-grade grade-d"><input type="checkbox" value="d" checked>C</label>
+              <label class="filter-grade grade-special"><input type="checkbox" value="special" checked>#</label>
+              <label class="filter-grade grade-unrated"><input type="checkbox" value="unrated">?</label>
+            </fieldset>
+          </div>
+          <label class="map-only-option"><input id="map-only-filter" type="checkbox"><span>只看有 3D 地图的任务</span></label>
+          <details class="future-rating-settings"><summary>评级设置</summary><div class="rating-management">
+            <p id="rating-override-status" aria-live="polite">使用项目默认评级 · 仅保存在本机浏览器</p>
+            <button id="rating-restore-defaults" class="quiet-button rating-restore-button" type="button" disabled>一键恢复默认评级</button>
+          </div>
+          </details>
+          <button id="clear-filters" class="quiet-button" type="button">清空筛选</button>
+        </div>
+
+        <div class="future-results">
+        <div class="future-list-labels" aria-hidden="true"><span>时间</span><span data-i18n-en="Grade">评级</span><span>节点</span><span data-i18n-en="Mode · Planet · Faction">模式 · 星球 · 派系</span><span data-i18n-en="Actions">操作</span></div>
+        <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+        <p id="row-subscription-status" class="visually-hidden" role="status"></p>
+        <div id="future-list" class="future-list" aria-live="polite" aria-busy="true">
+          <div class="list-empty"><span class="loading-mark" aria-hidden="true"></span>正在读取未来任务</div>
+        </div>
+        <button id="load-more" class="load-more" type="button" hidden>加载更多任务</button>
+        <p class="footnote">包含下一场及之后的任务。所有时间均为北京时间；评级为效率参考，可按本机偏好调整。</p>
+        </div>
+      </section>
+
+    <section id="subscriptions-panel" class="tab-panel" role="tabpanel" aria-labelledby="subscriptions-tab" hidden>
+      <section class="panel subscriptions-panel" aria-labelledby="subscriptions-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">即将开始</p><h2 id="subscriptions-title">已订阅的仲裁任务</h2></div>
+          <span id="subscriptions-total" class="subscriptions-total">0 场</span>
+        </div>
+        <div id="subscriptions-list" class="subscriptions-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel notification-settings" aria-labelledby="notification-settings-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">本站提醒</p><h2 id="notification-settings-title">提醒设置</h2></div>
+          <span class="local-only">只保存在本机浏览器</span>
+        </div>
+        <details class="reminder-settings-disclosure">
+          <summary>声音、提前时间与桌面通知<span class="settings-summary-hint">展开设置</span></summary>
+          <div class="reminder-settings-content">
+        <div class="lead-setting" id="lead-setting">
+          <div class="lead-setting-heading">
+            <div><label for="reminder-lead-time">提醒提前时间</label><p id="reminder-lead-help">任务开始前多久弹出提醒；设为 0 分钟时，在任务开始时提醒。</p></div>
+            <output id="reminder-lead-output" class="lead-value" for="reminder-lead-time" aria-live="polite">30 分钟</output>
+          </div>
+          <input id="reminder-lead-time" class="lead-slider" type="range" min="0" max="60" step="1" value="30" aria-describedby="reminder-lead-help" aria-valuetext="30 分钟">
+          <div class="lead-scale" aria-hidden="true"><span>0 分钟</span><span>30 分钟</span><span>60 分钟</span></div>
+        </div>
+        <div class="setting-row sound-toggle-row">
+          <div><strong id="sound-toggle-label">提醒声音开关</strong><p id="sound-toggle-help">控制订阅提醒弹窗是否播放所选音效；试听不受此开关影响。</p></div>
+          <button id="sound-toggle" class="switch-control" type="button" role="switch" aria-checked="true" aria-labelledby="sound-toggle-label" aria-describedby="sound-toggle-help">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><b aria-hidden="true">已开启</b>
+          </button>
+        </div>
+        <fieldset class="sound-options" aria-describedby="sound-options-help">
+          <legend>音效类型与音量</legend>
+          <p id="sound-options-help" class="sound-options-help">选择提醒时使用的音效；每种音效的音量单独保存。试听会连续播放 3 次，再点一次可提前停止。</p>
+          <div class="sound-option-grid">
+            <article class="sound-option">
+              <div class="sound-option-heading">
+                <label class="sound-choice" for="sound-choice-default">
+                  <input id="sound-choice-default" type="radio" name="reminder-sound" value="default">
+                  <span><strong>1-默认提示音</strong><small>经典电报码</small></span>
+                </label>
+                <button class="preview-button" type="button" data-preview-sound="default" aria-pressed="false">试听</button>
+              </div>
+              <label class="sound-volume" for="sound-volume-default">
+                <span>音量 <output id="sound-volume-default-output" for="sound-volume-default">65%</output></span>
+                <input id="sound-volume-default" class="sound-volume-slider" type="range" min="0" max="200" step="1" value="65" aria-label="1-默认提示音音量" aria-valuetext="65%">
+                <span class="sound-volume-scale" aria-hidden="true"><i>0%</i><i>100%</i><i>200%</i></span>
+              </label>
+            </article>
+            <article class="sound-option">
+              <div class="sound-option-heading">
+                <label class="sound-choice" for="sound-choice-rat">
+                  <input id="sound-choice-rat" type="radio" name="reminder-sound" value="rat">
+                  <span><strong>2-英雄联盟老鼠语音</strong><small>提示音效-老鼠.MP3</small></span>
+                </label>
+                <button class="preview-button" type="button" data-preview-sound="rat" aria-pressed="false">试听</button>
+              </div>
+              <label class="sound-volume" for="sound-volume-rat">
+                <span>音量 <output id="sound-volume-rat-output" for="sound-volume-rat">65%</output></span>
+                <input id="sound-volume-rat" class="sound-volume-slider" type="range" min="0" max="200" step="1" value="65" aria-label="2-英雄联盟老鼠语音音量" aria-valuetext="65%">
+                <span class="sound-volume-scale" aria-hidden="true"><i>0%</i><i>100%</i><i>200%</i></span>
+              </label>
+            </article>
+            <article class="sound-option">
+              <div class="sound-option-heading">
+                <label class="sound-choice" for="sound-choice-sergeant">
+                  <input id="sound-choice-sergeant" type="radio" name="reminder-sound" value="sergeant" checked>
+                  <span><strong>3-海军陆战队中士</strong><small>提示音效-中士.MP3</small></span>
+                </label>
+                <button class="preview-button" type="button" data-preview-sound="sergeant" aria-pressed="false">试听</button>
+              </div>
+              <label class="sound-volume" for="sound-volume-sergeant">
+                <span>音量 <output id="sound-volume-sergeant-output" for="sound-volume-sergeant">65%</output></span>
+                <input id="sound-volume-sergeant" class="sound-volume-slider" type="range" min="0" max="200" step="1" value="65" aria-label="3-海军陆战队中士音量" aria-valuetext="65%">
+                <span class="sound-volume-scale" aria-hidden="true"><i>0%</i><i>100%</i><i>200%</i></span>
+              </label>
+            </article>
+          </div>
+        </fieldset>
+        <div class="setting-row">
+          <div><strong>Windows 桌面通知</strong><p id="notification-status">查看浏览器是否允许此站点发送桌面通知。</p></div>
+          <button id="notification-enable" class="primary-button" type="button">开启系统通知</button>
+        </div>
+        <p class="notice info">提醒在此网站任意页面保持打开时生效。Windows 桌面通知需要浏览器授权；关闭浏览器或所有站点页面后，纯静态网站无法在后台唤醒提醒。</p>
+          </div>
+        </details>
+      </section>
+
+
+    </section>
+
+    <dialog id="rating-editor" class="rating-dialog" aria-labelledby="rating-editor-title" aria-describedby="rating-editor-help">
+      <form id="rating-editor-form" class="rating-dialog-form" method="dialog">
+        <p class="eyebrow">本机自定义</p>
+        <h2 id="rating-editor-title">手动调整评级</h2>
+        <p id="rating-editor-help" class="rating-dialog-help"></p>
+        <label class="rating-select-label" for="rating-editor-tier">选择评级</label>
+        <select id="rating-editor-tier" class="rating-editor-select" name="tier" required>
+          <option value="S">SS</option>
+          <option value="A">S</option>
+          <option value="B">A</option>
+          <option value="C">B</option>
+          <option value="D">C</option>
+          <option value="Special"># · 特殊</option>
+          <option value="unrated">? · 未分级</option>
+        </select>
+        <div class="rating-dialog-actions">
+          <button id="rating-editor-cancel" class="quiet-button" type="button">取消</button>
+          <button class="primary-button" type="submit">保存评级</button>
+        </div>
+      </form>
+    </dialog>
+
+  <p><a href="https://arbi.wfspeed.run/time/">时间表与评级来源 · WFSPEED</a></p>
+    </div>
+    <div id="world-state-content" class="world state-page" hidden>
+      <section id="cycles" hidden><article class="cycle-card" id="cetus"><header><span>夜灵平野</span><h2>希图斯</h2><div class="phase-line"><strong class="phase"></strong><span class="cycle-remaining">剩余 <time class="timer"></time></span></div><progress max="1" aria-label="当前阶段进度"></progress></header><details open><summary>接下来两次切换</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section"><h3>钓鱼</h3><ul data-group="fish"><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong>喉鱼（Mawfish）</strong><span>加拉托赫特湖</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong>约格温（Yogwun）、库特-库特（Khut-Khut）</strong><span>内陆池塘</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong>塔洛（Tralok）</strong><span>海岸</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>诺格（Norg）</strong><span>大湖热点 · 诺格鱼饵</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>克苏尔（Cuthol）</strong><span>池塘热点 · 克苏尔鱼饵</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>盖拉佩德（Glappid）</strong><span>海岸热点 · 专用鱼饵</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>查克鳗（Charc Eel）</strong><span>湖泊</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>摩图斯肺鱼（Mortus Lungfish）</strong><span>内陆池塘，夜间更常见</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>古泊拉（Goopolla）</strong><span>海岸</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>鲨客（Sharrac）、卡其那（Karkina）</strong><span>海岸热点 · 黄昏鱼饵</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>全时段</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>阴暗鳐（Murkray）</strong><span>海岸热点 · 专用鱼饵</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">钓鱼资料</a></section>
+<section class="wildlife-section"><h3>动物保育</h3><ul data-group="animals"><li data-phase="夜晚"><div class="wildlife-row-meta"><small>夜晚</small></div><strong><span class="wildlife-species-icon" aria-hidden="true">🐈</span> 噬血型库娃（Vasca Kavat）</strong><span>夜灵平野地表，找成群游荡的野猫</span></li><li data-phase="地表巡查"><div class="wildlife-row-meta"><small>地表巡查</small></div><strong><span class="wildlife-species-icon" aria-hidden="true">🐀</span> 库阿卡（Kuaka）、<span class="wildlife-species-icon" aria-hidden="true">🦅</span> 秃鹰（Condroc）</strong><span>从希图斯大门外的草地开始，观察地面和低空</span></li><li data-phase="循迹诱捕" data-priority="1"><div class="wildlife-row-meta"><small>循迹诱捕</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 高声望</span></div><strong><span class="wildlife-species-icon" aria-hidden="true">🐦</span> 秋沙鸟（Mergoo）</strong><span>装备 Mergoo 回声诱捕器，前往地图足迹点，循迹至呼叫点后抬头找鸟</span><span class="wildlife-reward">完美捕获最高 3,600 声望</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="animals-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Conservation">保育资料</a></section><p class="wildlife-note">野外分布供巡查参考；装备对应回声诱捕器可查看足迹起点。使用麻醉步枪捕获动物。</p></div></article>
+<article class="cycle-card" id="deimos"><header><span>魔胎之境</span><h2>火卫二</h2><div class="phase-line"><strong class="phase"></strong><span class="cycle-remaining">剩余 <time class="timer"></time></span></div><progress max="1" aria-label="当前阶段进度"></progress></header><details open><summary>接下来两次切换</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section"><h3>钓鱼</h3><ul data-group="fish"><li data-phase="Fass"><div class="wildlife-row-meta"><small>Fass</small></div><strong>墓沼隐龙（Cryptosuctus）</strong><span>地表外分泌液</span></li><li data-phase="Fass"><div class="wildlife-row-meta"><small>Fass</small></div><strong>奥斯蒂剑鱼（Ostimyr）</strong><span>地表热点 · Fass 残留物</span></li><li data-phase="Vome"><div class="wildlife-row-meta"><small>Vome</small></div><strong>额叶鲤（Lobotriscid）</strong><span>地表外分泌液</span></li><li data-phase="Vome"><div class="wildlife-row-meta"><small>Vome</small></div><strong>狍鸮胶蛳（Glutinox）</strong><span>地表 · Fass 残留物</span></li><li data-phase="Vome" data-priority="1"><div class="wildlife-row-meta"><small>Vome</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>水肺（Aquapulmo）</strong><span>地表热点 · 处理过的 Fass 残留物</span></li><li data-phase="Vome" data-priority="1"><div class="wildlife-row-meta"><small>Vome</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>独角米索鳎（Myxostomata）</strong><span>洞穴热点 · 处理过的 Vome 残留物</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>高额异鳍（Kymaeros）</strong><span>地表</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>全时段</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>须腔棘鱼（Flagellocanth）</strong><span>地表热点 · 处理过的 Fass 残留物</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>倒刺蒂鳌（Barbisteo）、针刺长鳄（Amniophysi）</strong><span>洞穴水域</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>璃化脊鳎（Vitreospina）</strong><span>洞穴 · Fass 残留物</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>韧铠灵鲷（Duroid）、骨锥琼鲷（Chondricord）</strong><span>洞穴热点 · Vome 残留物</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">钓鱼资料</a></section>
+<section class="wildlife-section"><h3>动物保育</h3><ul data-group="animals"><li data-phase="Fass" data-priority="1"><div class="wildlife-row-meta"><small>Fass</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有亚种</span></div><strong><span class="wildlife-species-icon" aria-hidden="true">🦊</span> 铁甲狐帕菲拉（Panzer Vulpaphyla）、<span class="wildlife-species-icon" aria-hidden="true">🐕</span> 法老扑猎达赛（Pharaoh Predasite）</strong><span>地表找野生个体；也可选对应物种诱捕器查看足迹</span></li><li data-phase="Vome" data-priority="1"><div class="wildlife-row-meta"><small>Vome</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有亚种</span></div><strong><span class="wildlife-species-icon" aria-hidden="true">🦊</span> 月刃狐帕菲拉（Crescent Vulpaphyla）、<span class="wildlife-species-icon" aria-hidden="true">🐕</span> 守卫扑猎达赛（Medjay Predasite）</strong><span>地表巡查，避开正在交战的感染者</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong><span class="wildlife-species-icon" aria-hidden="true">🕷️</span> 悬匿兽（Nexifera）</strong><span>洞穴里找地面黏液，再观察正上方洞顶</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="animals-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Conservation">保育资料</a></section><p class="wildlife-note">野外分布供巡查参考；装备对应回声诱捕器可查看足迹起点。使用麻醉步枪捕获动物。 火卫二的完美捕获奖励为 3 个对应亚种标签。</p></div></article>
+<article class="cycle-card" id="venus"><header><span>奥布山谷</span><h2>金星</h2><div class="phase-line"><strong class="phase"></strong><span class="cycle-remaining">剩余 <time class="timer"></time></span></div><progress max="1" aria-label="当前阶段进度"></progress></header><details open><summary>接下来两次切换</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section"><h3>钓鱼</h3><ul data-group="fish"><li data-phase="温暖"><div class="wildlife-row-meta"><small>温暖</small></div><strong>回声环绕者（Echowinder）、磷虾杀手（Kriller）</strong><span>福尔图娜西侧冷却液大湖</span></li><li data-phase="温暖" data-priority="1"><div class="wildlife-row-meta"><small>温暖</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>长型环绕者（Longwinder）</strong><span>大湖热点 · 专用鱼饵</span></li><li data-phase="温暖"><div class="wildlife-row-meta"><small>温暖</small></div><strong>目—目（Eye-Eye）、砖瓦匠（Brickie）</strong><span>内陆池塘</span></li><li data-phase="寒冷"><div class="wildlife-row-meta"><small>寒冷</small></div><strong>液集者（Sapcaddy）</strong><span>冷却液大湖</span></li><li data-phase="寒冷"><div class="wildlife-row-meta"><small>寒冷</small></div><strong>修补机（Tink）、续播机（Recaster）</strong><span>内陆池塘</span></li><li data-phase="寒冷" data-priority="1"><div class="wildlife-row-meta"><small>寒冷</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>多目鳗（Tromyzon）</strong><span>池塘热点 · 专用鱼饵</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>洗涤者（Scrubber）、污泥环绕者（Mirewinder）</strong><span>洞穴水域</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>全时段</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>重筑虾（Charamote）、海龙（Synathid）</strong><span>洞穴热点 · 各自的专用鱼饵</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">钓鱼资料</a></section>
+<section class="wildlife-section"><h3>动物保育</h3><ul data-group="animals"><li data-phase="地表巡查"><div class="wildlife-row-meta"><small>地表巡查</small></div><strong><span class="wildlife-species-icon" aria-hidden="true">🐀</span> 泡博（Pobber）、<span class="wildlife-species-icon" aria-hidden="true">🦉</span> 梭歌（Sawgaw）</strong><span>真菌林地面找成群的小兽；巨大蘑菇顶找停歇的鸟</span></li><li data-phase="洞穴循迹" data-priority="1"><div class="wildlife-row-meta"><small>洞穴循迹</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 高声望</span></div><strong><span class="wildlife-species-icon" aria-hidden="true">🐺</span> 炽托法（Stover）</strong><span>装备 Stover 回声诱捕器，从足迹点循迹进入洞穴</span><span class="wildlife-reward">完美捕获最高 6,400 声望</span></li><li data-phase="循迹诱捕"><div class="wildlife-row-meta"><small>循迹诱捕</small></div><strong><span class="wildlife-species-icon" aria-hidden="true">🦦</span> 弗鸣克（Virmink）、<span class="wildlife-species-icon" aria-hidden="true">🦔</span> 波雷罗拉（Bolarola）、<span class="wildlife-species-icon" aria-hidden="true">🦡</span> 惑瓦斯克（Horrasque）</strong><span>装备目标物种诱捕器，在地图标出的足迹点开始追踪</span></li><li data-phase="循迹诱捕" data-priority="2"><div class="wildlife-row-meta"><small>循迹诱捕</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 高声望</span></div><strong><span class="wildlife-species-icon" aria-hidden="true">🐺</span> 库狛顿（Kubrodon）</strong><span>奥布山谷陨坑地带 · 装备库狛顿回声诱捕器，从足迹点开始追踪</span><span class="wildlife-reward">完美捕获最高 8,000 声望</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="animals-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Conservation">保育资料</a></section><p class="wildlife-note">野外分布供巡查参考；装备对应回声诱捕器可查看足迹起点。使用麻醉步枪捕获动物。</p></div></article></section>
+<section id="fissures" hidden>
+  <div class="fissure-columns">
+    <section aria-labelledby="normal-title">
+      <h2 id="normal-title">普通</h2>
+      <ul class="fissure-list" id="normal-fissures"></ul>
+    </section>
+    <section aria-labelledby="steel-title">
+      <h2 id="steel-title">钢铁之路</h2>
+      <ul class="fissure-list" id="steel-fissures"></ul>
+    </section>
+    <section aria-labelledby="storm-title">
+      <h2 id="storm-title">九重天 · 虚空风暴</h2>
+      <ul class="fissure-list" id="voidstorms"></ul>
+    </section>
+  </div>
+  <template id="fissure-row">
+    <li class="fissure-row">
+      <div class="fissure-info">
+        <h3></h3>
+        <p class="fissure-location"></p>
+        <div class="fissure-timing">
+          <span>剩余 <strong></strong></span>
+          <time></time>
+        </div>
+        <progress max="1" aria-label="任务时段进度"></progress>
+      </div>
+      <div class="fissure-relic">
+        <div class="fissure-relic-art" aria-hidden="true"></div>
+        <span></span>
+      </div>
+    </li>
+  </template>
+</section>
+
+      <p id="fissure-sources" hidden><a href="https://api.warframe.com/cdn/worldState.php">官方世界状态</a> · <a href="https://docs.tenno.tools/api/">Tenno Tools 备用接口</a></p>
+    </div>
+  </main>
+  <div id="map-availability-toast" class="map-availability-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+</body>
+</html>
+

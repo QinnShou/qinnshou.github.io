@@ -1,0 +1,48 @@
+{
+  "source": "https://github.com/WFCD/genesis-assets",
+  "commit": "95bae46f132e7ce80df78a53c7c10b87b9330e85",
+  "files": [
+    {
+      "name": "madurai.png",
+      "sourcePath": "img/polarities/madurai.png",
+      "sha": "45223ed47e87483ed0ff7b6b761b1e50ff9a50b7",
+      "bytes": 1534
+    },
+    {
+      "name": "naramon.png",
+      "sourcePath": "img/polarities/naramon.png",
+      "sha": "e26820f32055603a527405cd5ced9ed18ab71d46",
+      "bytes": 982
+    },
+    {
+      "name": "penjaga.png",
+      "sourcePath": "img/polarities/penjaga.png",
+      "sha": "03b22e05a04e00ca272d9b5433317af177c7808b",
+      "bytes": 1388
+    },
+    {
+      "name": "umbra.png",
+      "sourcePath": "img/polarities/umbra.png",
+      "sha": "45b179f50e829f89ec0ff57f3f3fc645f37773ce",
+      "bytes": 23720
+    },
+    {
+      "name": "unairu.png",
+      "sourcePath": "img/polarities/unairu.png",
+      "sha": "94175de16894fbc056c5ca1cec46399e7351b16c",
+      "bytes": 1348
+    },
+    {
+      "name": "vazarin.png",
+      "sourcePath": "img/polarities/vazarin.png",
+      "sha": "9748089992f7738a3d21992634d4fbf1a232f1af",
+      "bytes": 1540
+    },
+    {
+      "name": "zenurik.png",
+      "sourcePath": "img/polarities/zenurik.png",
+      "sha": "12d2a420731dce5624140633a533a5c1d4ddce25",
+      "bytes": 1326
+    }
+  ]
+}

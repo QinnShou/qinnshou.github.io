@@ -1,0 +1,52 @@
+/* Navigation and reminder surfaces shared by all Arsenal pages. */
+:is(.mission-hero,.dashboard-arbitration,.timeline-rarity-gold) {
+  --rarity: #DDDDDD;
+  --rarity-ink: #211911;
+}
+:is(.mission-hero,.dashboard-arbitration):is([data-grade="s"],[data-grade="a"]),
+.timeline-rarity-red {
+  --rarity: #B00000;
+  --rarity-ink: #fff;
+}
+:is(.mission-hero,.dashboard-arbitration):is([data-grade="b"],[data-grade="c"]),
+.timeline-rarity-yellow {
+  --rarity: #FFBF00;
+  --rarity-ink: #211911;
+}
+body > .topbar { position: sticky; top: 0; z-index: 10; }
+.topbar nav > a { display: inline-flex; align-items: center; position: relative; padding-inline: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.topbar nav > .nav-active { color: var(--accent); }
+.topbar nav > a:hover { color: var(--accent); }
+#site-reminder-dialog { background: var(--panel); color: var(--text); border-color: var(--control); }
+#site-reminder-dialog :is(h2,.reminder-copy) { color: var(--text); }
+#site-reminder-dialog :is(.reminder-kicker,.reminder-task) { color: var(--accent); }
+#site-reminder-dialog .reminder-task { background: var(--raised); border-color: var(--accent); }
+#site-reminder-dialog :is(button,a) { background: var(--raised); color: var(--text); border-color: var(--control); }
+@media(max-width:700px) {
+  .topbar { height:auto; min-height:72px; flex-wrap:wrap; gap:6px 12px; padding-block:8px; }
+  .topbar nav { order:3; width:100%; height:30px; margin:0; gap:16px; }
+  .topbar .theme-picker { margin-left:auto; }
+}
+.intel-nav { display:flex; flex-wrap:wrap; width:fit-content; height:auto; gap:4px; margin:0 0 24px; padding:4px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+.intel-nav a { display:block; padding:8px 12px; color:var(--muted); border-radius:5px; font:600 14px/1.3 "Segoe UI","Microsoft YaHei",sans-serif; text-decoration:none; }
+.intel-nav a:hover {background:var(--hover);color:var(--accent)}
+.intel-nav a[aria-current="page"] { background:var(--accent); color:var(--button-text); }
+.state-page #cycle { padding:18px 24px; }
+.state-page #phase {font-size:30px;margin:8px 0}
+.state-page #timer {font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.state-page progress {width:min(100%,480px);accent-color:var(--accent)}
+.state-page #upcoming {padding-left:20px;line-height:1.9;font-variant-numeric:tabular-nums}
+.state-page #fissures .panel {margin-top:16px}
+.state-page [hidden] {display:none}
+
+/* One content frame for all real-time intel tabs. */
+main.world, main.time-shell {
+  box-sizing:border-box;
+  width:min(1540px,100%);
+  max-width:none;
+  margin-inline:auto;
+  padding-inline:clamp(18px,3.2vw,52px);
+}
+@media(max-width:700px) {
+  main.world, main.time-shell {padding-inline:16px}
+}

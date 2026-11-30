@@ -1,0 +1,176 @@
+main.world {width:min(960px,94%);margin:36px auto 72px}
+.world h1 {font-size:clamp(30px,5vw,48px);margin:8px 0}
+.world .panel {overflow-x:auto;padding:0 16px}
+.world table {width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.world caption {text-align:left;padding:18px 8px;font-weight:700}
+.world th,.world td {padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.world th,.world p {color:var(--muted)}
+.world tr.current {color:var(--accent);font-weight:700}
+.world a,.topbar nav a[href="/world.html"] {color:inherit}
+#cycles:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;align-items:start}
+.cycle-card {min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.cycle-card header span,.cycle-card li span {color:var(--muted)}
+.cycle-card h2 {margin:4px 0 18px;font-size:22px}
+.phase-line {display:flex;align-items:baseline;justify-content:space-between;gap:6px;color:var(--accent);font-size:22px}
+.cycle-card time {font-size:18px;font-variant-numeric:tabular-nums}
+.cycle-card progress {margin:8px 0 12px}
+.cycle-card details {border-top:1px solid var(--line);padding:9px 0}
+.cycle-card summary {cursor:pointer;font-weight:600}
+.cycle-card ul {list-style:none;padding:0}
+.cycle-card ul li {display:grid;gap:3px;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.cycle-card .in-season small {color:var(--accent);font-weight:700}
+.cycle-card .in-season small::after {content:" · 当前"}
+.cycle-card ol {padding-left:22px;line-height:1.8}
+
+.cycle-card header {
+  display:flex; flex-direction:column; justify-content:flex-start;
+  box-sizing:border-box; width:calc(100% + 36px);
+  aspect-ratio: 1.8; min-height:205px; margin:-18px -18px 8px;
+  padding:clamp(16px,1.6vw,24px); border-radius:7px 7px 0 0; color:#fff;
+  background:linear-gradient(0deg,rgba(7,12,18,.88),transparent 40%),
+    linear-gradient(145deg,rgba(7,12,18,.64),transparent 48%),
+    var(--cycle-art,none) center 40% / cover no-repeat, var(--hero);
+}
+.cycle-card header > span {color:#f3f4f5;font-size:13px}
+.cycle-card header h2 {margin:3px 0 0;color:white;font-size:26px;text-shadow:0 1px 4px #0009}
+.cycle-card .phase-line {margin-top:auto;align-items:baseline;color:white;text-shadow:0 1px 3px #000a}
+.cycle-card .cycle-remaining {color:#f4f5f5;font-size:13px}
+.cycle-card .timer {margin-left:4px;font:600 19px/1.2 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.state-page .cycle-card progress {appearance:none;width:100%;height:4px;margin:10px 0 0;border:0;border-radius:4px;overflow:hidden;background:#ffffff47;color:#fff}
+.cycle-card progress::-webkit-progress-bar {background:#ffffff47}
+.cycle-card progress::-webkit-progress-value {background:#fff;border-radius:4px}
+.cycle-card progress::-moz-progress-bar {background:#fff}
+#cetus[data-phase="白昼"] {--cycle-art:url("/images/cycles/cetus-day.jpg")}
+#cetus[data-phase="夜晚"] {--cycle-art:url("/images/cycles/cetus-night.jpg")}
+#deimos[data-phase="Fass"] {--cycle-art:url("/images/cycles/deimos-fass.jpg")}
+#deimos[data-phase="Vome"] {--cycle-art:url("/images/cycles/deimos-vome.jpg")}
+#venus[data-phase="温暖"] {--cycle-art:url("/images/cycles/venus-warm.jpg")}
+#venus[data-phase="寒冷"] {--cycle-art:url("/images/cycles/venus-cold.jpg")}
+.wildlife {display:grid;gap:14px;margin-top:10px}
+.wildlife-section {min-width:0;padding:0 12px 10px;border:1px solid var(--line);border-radius:8px}
+.wildlife h3 {
+  margin:0 -12px 4px;padding:8px 12px;border-bottom:1px solid var(--line);
+  border-radius:7px 7px 0 0;background:var(--raised);font-size:15px;
+}
+.wildlife ul {margin:0}
+.wildlife-section ul li:last-child {border-bottom:0}
+.wildlife li strong {overflow-wrap:anywhere}
+.wildlife-row-meta {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.wildlife .wildlife-badge {
+  padding:1px 6px;border-radius:4px;background:var(--warning-bg);color:var(--gold);font-size:11px;font-weight:650;
+}
+.wildlife .wildlife-species-icon,.wildlife-badge > span {color:inherit}
+.wildlife .wildlife-reward {font-size:12px}
+.wildlife-source {display:inline-block;margin-top:6px;font-size:12px;text-decoration:underline}
+.wildlife-note {margin:0;font-size:12px;line-height:1.55}
+
+.fissure-columns {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.fissure-columns h2 {font-size:20px;margin:0 0 12px}
+.fissure-list {display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.fissure-row {
+  --relic-shade:#3d4c54;
+  --relic-highlight:#bfcbd0;
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(66px,15%,108px);
+  overflow:hidden;min-height:106px;border:1px solid var(--line);border-radius:8px;
+  background:linear-gradient(90deg,var(--relic-shade),color-mix(in srgb,var(--relic-shade) 70%,transparent) 43%,#202a35cc 100%),
+    linear-gradient(#17212a55,#17212a55),
+    var(--fissure-planet,none) left 48% / cover no-repeat, #283340;
+  color:#ede9e0;
+}
+.fissure-row[data-tier="Lith"] {--relic-shade:#584433;--relic-highlight:#d5ac89}
+.fissure-row[data-tier="Meso"] {--relic-shade:#4f4e38;--relic-highlight:#cbc49a}
+.fissure-row[data-tier="Neo"] {--relic-shade:#424d57;--relic-highlight:#bbcbd8}
+.fissure-row[data-tier="Axi"] {--relic-shade:#5b4b32;--relic-highlight:#ddc08c}
+.fissure-row[data-tier="Requiem"] {--relic-shade:#5a3c45;--relic-highlight:#deb0b8}
+.fissure-row[data-tier="Omnia"] {--relic-shade:#4d4359;--relic-highlight:#d2bce1}
+.fissure-info {min-width:0;padding:11px 10px 12px 14px;text-shadow:0 1px 3px #0d121abb}
+.fissure-info h3 {margin:0;font-size:17px;line-height:1.25}
+.world .fissure-location {color:inherit;margin:3px 0 8px;overflow-wrap:anywhere}
+.fissure-timing {display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:12px}
+.fissure-timing strong {font-size:15px;font-variant-numeric:tabular-nums}
+.fissure-info progress {display:block;width:100%;height:4px;margin:6px 0 0;border:0;border-radius:4px;overflow:hidden;appearance:none;background:#ffffff30}
+.fissure-info progress::-webkit-progress-bar {background:#ffffff30}
+.fissure-info progress::-webkit-progress-value {background:var(--relic-highlight);border-radius:4px}
+.fissure-info progress::-moz-progress-bar {background:var(--relic-highlight)}
+.fissure-relic {display:grid;align-content:center;justify-items:center;padding:8px 6px;background:#17212a44;font-weight:650}
+.fissure-relic-art {display:flex;justify-content:center;align-items:center;height:50px;width:100%}
+.fissure-relic-art img {display:block;width:54px;max-height:50px;object-fit:contain}
+.fissure-relic-art.is-omnia {display:grid;grid-template-columns:repeat(2,22px);gap:0 3px}
+.fissure-relic-art.is-omnia img {width:22px;height:24px}
+.fissure-empty {padding:14px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--panel)}
+@media(max-width:1100px) {
+  .fissure-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px) {
+  .fissure-columns {grid-template-columns:minmax(0,1fr);gap:20px}
+}
+
+.intel-header {
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:var(--side);
+}
+.intel-header .topbar {position:static}
+.intel-nav-frame {border-bottom:1px solid var(--line)}
+.intel-main,.intel-nav-frame .intel-nav {
+  box-sizing:border-box;
+  width:min(1540px,100%);
+  padding-inline:clamp(16px,3.2vw,52px);
+  margin-inline:auto;
+}
+.intel-nav-frame .intel-nav {
+  margin-block:0;
+  padding-block:7px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+}
+.intel-main {padding-block:24px 48px}
+.intel-main > .time-shell {width:auto;padding:0;margin:0}
+.intel-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px 24px;
+  margin:0 0 22px;
+}
+.intel-heading h1 {
+  margin:0;
+  font:700 clamp(28px,3vw,40px)/1.2 "Segoe UI","Microsoft YaHei",sans-serif;
+  letter-spacing:normal;
+}
+.intel-heading-tools {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 16px;
+  color:var(--muted);
+  font-size:13px;
+}
+.intel-heading-tools #clock-now {font-variant-numeric:tabular-nums;color:var(--text)}
+.intel-control {
+  display:inline-flex;
+  align-items:center;
+  min-height:34px;
+  padding:5px 10px;
+  border:1px solid var(--control);
+  border-radius:6px;
+  background:var(--panel);
+  color:var(--text);
+  font:inherit;
+}
+.intel-control:hover {background:var(--hover);color:var(--accent)}
+.intel-main [hidden] {display:none}
+.intel-main :is(.live-card,.cycle-card,.fissure-row) {border-radius:8px}
+.intel-main :is(.mission-timing,.timer,.fissure-timing,#clock-now) {font-variant-numeric:tabular-nums}
+.intel-main :is(.mission-hero .live-progress,.cycle-card progress,.fissure-info progress) {
+  height:4px;
+  border-radius:4px;
+}
+@media(max-width:700px) {
+  .intel-nav-frame .intel-nav {gap:3px}
+  .intel-nav-frame .intel-nav a {padding-inline:9px}
+  .intel-main {padding-top:18px}
+}

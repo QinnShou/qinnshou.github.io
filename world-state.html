@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>实时情报 · Tenno Arsenal</title></head>
+<body>
+  <script>
+    const view = new URLSearchParams(location.search).get('view');
+    location.replace('/world.html?view=' + (view === 'fissures' ? 'fissures' : 'cycles'));
+  </script>
+  <a href="/world.html?view=cycles">开放世界周期</a>
+  <a href="/world.html?view=fissures">虚空裂缝</a>
+</body>
+</html>
