@@ -79,12 +79,11 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
 .fissure-row[data-tier="Axi"] {--relic-shade:#5b4b32;--relic-highlight:#ddc08c}
 .fissure-row[data-tier="Requiem"] {--relic-shade:#5a3c45;--relic-highlight:#deb0b8}
 .fissure-row[data-tier="Omnia"] {--relic-shade:#4d4359;--relic-highlight:#d2bce1}
-.fissure-info {min-width:0;padding:11px 10px 12px 14px;text-shadow:0 1px 3px #0d121abb}
+.fissure-info {display:flex;flex-direction:column;min-width:0;padding:11px 10px 12px 14px;text-shadow:0 1px 3px #0d121abb}
 .fissure-info h3 {margin:0;font-size:17px;line-height:1.25}
 .world .fissure-location {color:inherit;margin:3px 0 8px;overflow-wrap:anywhere}
-.fissure-timing {display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:12px}
-.fissure-timing strong {font-size:15px;font-variant-numeric:tabular-nums}
-.fissure-info progress {display:block;width:100%;height:4px;margin:6px 0 0;border:0;border-radius:4px;overflow:hidden;appearance:none;background:#ffffff30}
+.fissure-timing {align-self:flex-end;margin-top:4px;font-size:15px;line-height:1.15;white-space:nowrap}
+.fissure-info progress {display:block;width:100%;height:4px;margin:auto 0 0;border:0;border-radius:4px;overflow:hidden;appearance:none;background:#ffffff30}
 .fissure-info progress::-webkit-progress-bar {background:#ffffff30}
 .fissure-info progress::-webkit-progress-value {background:var(--relic-highlight);border-radius:4px}
 .fissure-info progress::-moz-progress-bar {background:var(--relic-highlight)}

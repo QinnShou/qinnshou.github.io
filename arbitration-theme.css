@@ -104,25 +104,17 @@
     linear-gradient(0deg,#071017bd,transparent 42%),var(--planet-art) center / cover no-repeat;}
 .mission-art::after {content:"";position:absolute;inset:30% 0 0 56.6%;background:var(--enemy-art) right bottom / contain no-repeat}
 .mission-state {font-size:14px;font-weight:600;text-shadow:0 1px 3px #000}
-.mission-bottom {display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mission-grade:not(:empty) {
-  align-self:flex-start;
-  margin-top:5px;
-  padding:2px 8px;
-  border-radius:4px;
-  color:var(--rarity-ink);
-  background:var(--rarity);
-  font-size:13px;
-  font-weight:650;
-}
-.mission-heading {display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px;color:white;text-shadow:0 1px 4px #000}
+.mission-bottom {display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.mission-next-actions {display:flex;align-items:baseline;gap:6px 8px;flex-wrap:wrap}
+.mission-grade:not(:empty) {margin-top:3px;color:white;font-size:13px;font-weight:650;text-shadow:0 1px 3px #000}
+.mission-heading {display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:white;text-shadow:0 1px 4px #000}
 .time-shell .mission-heading .live-node-name {color:white;font-size:clamp(23px,2vw,32px)}
 .time-shell .mission-heading .live-faction {color:#f3f5f5}
-.mission-timing {margin-top:auto;font-size:14px;text-shadow:0 1px 4px #000}
-.mission-timing :is(span,time) {margin-left:6px;font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+.mission-timing {margin-inline-start:auto;font-size:14px;white-space:nowrap;text-shadow:0 1px 4px #000}
+.mission-timing :is(span,time) {font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+.mission-timing time {margin-inline-start:6px}
 .mission-hero .live-progress {margin:9px 0 0;background:#ffffff52}
 .time-shell .mission-hero #current-progress-fill {background:white}
-.mission-bottom {margin-top:auto}
 .time-shell .mission-bottom .subscribe-button {
   min-height:30px; padding:4px 9px; border:1px solid #ffffff75;
   border-radius:5px; background:#101821cc; color:#fff; font-size:13px;

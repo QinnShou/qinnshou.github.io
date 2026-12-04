@@ -88,9 +88,6 @@
           if (art) row.style.setProperty('--fissure-planet', 'url("/images/arbitration/' + art + '.webp")');
           row.querySelector('h3').textContent = missions[event.missionType] || event.missionType || '裂缝任务';
           row.querySelector('.fissure-location').textContent = [region, ...node].filter(Boolean).join(' · ');
-          const end = row.querySelector('time');
-          end.textContent = format(event.end) + ' 结束';
-          end.dateTime = new Date(event.end * 1000).toISOString();
           const relicArt = row.querySelector('.fissure-relic-art');
           const icons = event.tier === 'Omnia' ? ['Lith', 'Meso', 'Neo', 'Axi'] : [relicImages[event.tier]].filter(Boolean);
           relicArt.classList.toggle('is-omnia', event.tier === 'Omnia');
@@ -102,7 +99,7 @@
             relicArt.append(img);
           }
           row.querySelector('.fissure-relic > span').textContent = tiers[event.tier] || event.tier || '—';
-          fissureClocks.push({event, progress:row.querySelector('progress'), remaining:row.querySelector('.fissure-timing strong')});
+          fissureClocks.push({event, progress:row.querySelector('progress'), remaining:row.querySelector('.fissure-timing')});
           list.append(row);
         }
         if (!list.childElementCount) {

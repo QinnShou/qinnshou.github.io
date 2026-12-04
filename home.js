@@ -105,7 +105,10 @@
     const current=nodes[table.nodes[table.seq[index]]];
     const next=nodes[table.nodes[table.seq[index+1]]];
     const boundary=table.startTs+(index+1)*table.stepSec;
-    $('arbitration-countdown').textContent=current ? '剩余 '+countdown(boundary-time) : '';
+    const timer=$('arbitration-countdown');
+    timer.textContent=current ? countdown(boundary-time).replace(/^00:/,'') : '';
+    if (current) timer.dateTime=new Date(boundary*1000).toISOString();
+    else timer.removeAttribute('datetime');
     if (renderedArbitration===index) return;
     renderedArbitration=index;
     let override;
@@ -129,6 +132,7 @@
     }
     $('arbitration-title').textContent=current ?
       [current.missionNameZh,factionNames[current.faction]].filter(Boolean).join(' / ') : '当前时段暂无排期';
+    $('arbitration-state').textContent=current ? '当前仲裁 · '+(grades[rating] || grades.unrated) : '';
     $('arbitration-place').replaceChildren(...(current ? [
       [current.systemNameZh,current.nameEn || current.nameZh].filter(Boolean).join(' · '),
       node('span','dashboard-arbitration-grade',grades[rating] || grades.unrated)

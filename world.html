@@ -16,11 +16,11 @@
   <script type="module" src="/arbitration/time/time.js?v=20261130-10"></script>
   <script type="module" src="/arbitration/time/timeline-preview.js?v=20261130-10"></script>
 
-<link rel="stylesheet" href="/arbitration-theme.css?v=20261130-11"><link rel="stylesheet" href="/shell.css?v=20261204-1">
-  <link rel="stylesheet" href="/world.css?v=20261204-1">
+<link rel="stylesheet" href="/arbitration-theme.css?v=20261204-2"><link rel="stylesheet" href="/shell.css?v=20261204-1">
+  <link rel="stylesheet" href="/world.css?v=20261204-2">
   <script src="/world-cycles.js?v=20261204-1" defer></script>
   <script src="/static-world-state.js?v=20261130-22" defer></script>
-  <script src="/world-state.js?v=20261204-1" defer></script></head>
+  <script src="/world-state.js?v=20261204-2" defer></script></head>
 <body class="arbitration-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="intel-header"><header class="topbar"><a class="brand" href="/" aria-label="呆萌猫战甲信息库 首页"><img src="/images/tenno-cat-icon-v1.png" alt="战甲猫标识"><span>呆萌猫战甲信息库<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="主要导航"><a href="/">首页</a><a href="/rivens.html">裂罅工具</a><a href="/world.html" class="nav-active" aria-current="page">实时情报</a></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option></optgroup></select></label></header>
@@ -63,20 +63,22 @@
         <article class="live-card live-current">
           <div class="mission-hero">
             <div class="mission-art" aria-hidden="true" hidden></div>
-            <span class="mission-state">正在进行 · <small id="current-feed">本地排期</small></span>
             <div id="current-task" class="mission-heading">正在读取任务</div>
-            <div id="current-grade" class="mission-grade"></div>
-            <div class="mission-timing">剩余时间 <span id="current-countdown">--:--</span></div>
+            <div class="mission-bottom">
+              <div><span class="mission-state">正在进行 · <small id="current-feed">本地排期</small></span><div id="current-grade" class="mission-grade"></div></div>
+              <div class="mission-timing"><span id="current-countdown" aria-label="当前仲裁倒计时">--:--</span></div>
+            </div>
             <div class="live-progress" role="progressbar" aria-label="当前仲裁任务时间进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="current-progress-fill"></span></div>
           </div>
         </article>
         <article class="live-card live-next">
           <div class="mission-hero">
             <div class="mission-art" aria-hidden="true" hidden></div>
-            <span class="mission-state">下一场</span>
             <div id="next-task" class="mission-heading">正在读取任务</div>
-            <div id="next-grade" class="mission-grade"></div>
-            <div class="mission-bottom"><div class="mission-timing">开始时间 <time id="next-start">--:--</time></div><div id="next-subscribe-actions"></div></div>
+            <div class="mission-bottom">
+              <div><div class="mission-next-actions"><span class="mission-state">下一场</span><div id="next-subscribe-actions"></div></div><div id="next-grade" class="mission-grade"></div></div>
+              <div class="mission-timing">开始时间 <time id="next-start">--:--</time></div>
+            </div>
           </div>
         </article>
       </section>
@@ -377,11 +379,8 @@
       <div class="fissure-info">
         <h3></h3>
         <p class="fissure-location"></p>
-        <div class="fissure-timing">
-          <span>剩余 <strong></strong></span>
-          <time></time>
-        </div>
         <progress max="1" aria-label="任务时段进度"></progress>
+        <strong class="fissure-timing"></strong>
       </div>
       <div class="fissure-relic">
         <div class="fissure-relic-art" aria-hidden="true"></div>
