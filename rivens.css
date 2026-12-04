@@ -41,11 +41,12 @@
 .riven-build-slot.has-art .riven-fusion-entry.ready {background:#dce9f236;border-color:#e2edf3;color:#fff}
 
 .riven-attribute-card {
-  position:relative;padding-inline:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  position:relative;display:flex;align-items:center;padding-inline:5px;white-space:nowrap;overflow:hidden;font-size:11px;
 }
+.riven-attribute-name {position:relative;z-index:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .riven-attribute-card[data-community-positive],.riven-attribute-card[data-community-positive]:enabled:hover {background:#e6c477;color:#211911}
 .riven-attribute-card[data-community-positive]:enabled:hover {filter:brightness(1.08)}
-.riven-attribute-icons {position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:10px;line-height:1;white-space:nowrap;pointer-events:none}
+.riven-attribute-icons {position:absolute;z-index:0;right:4px;top:50%;transform:translateY(-50%);font-size:10px;line-height:1;white-space:nowrap;pointer-events:none}
 .riven-community-legend {display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0 0 9px;color:var(--muted);font-size:11px}
 .riven-community-legend::before {content:"社区推荐";margin-right:3px}
 .riven-disposition-link {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;margin-top:12px;border:1px solid var(--control);border-radius:6px;background:var(--raised);color:var(--text);font-size:12px;line-height:1.5;text-decoration:none}
@@ -147,11 +148,9 @@ body {transition:background-color .4s ease}
 .riven-frame-adjust label {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .riven-frame-adjust input {width:78px;padding:5px;color:var(--text);background:var(--input);border:1px solid var(--control);border-radius:4px}
 .riven-frame-adjust button {margin-top:10px;padding:6px 10px;color:var(--text);background:var(--raised);border:1px solid var(--control);border-radius:4px;cursor:pointer}
-.riven-stat-icon,.riven-drain i {display:inline-block;width:.92em;height:.92em;background:currentColor;mask:var(--icon) center / contain no-repeat;vertical-align:-.08em}
-.riven-stat-icon {margin-inline-end:.16em}
-.riven-stat-icon.damage-impact {color:#e6c99a}.riven-stat-icon.damage-puncture {color:#e2c46d}.riven-stat-icon.damage-slash {color:#e87b79}
-.riven-stat-icon.damage-cold {color:#8edbf5}.riven-stat-icon.damage-electricity {color:#8abafa}.riven-stat-icon.damage-heat {color:#f3a05a}.riven-stat-icon.damage-toxin {color:#92ca6a}
-.riven-stat-icon.damage-viral {color:#cb84c9}.riven-stat-icon.damage-corrosive {color:#a6cb62}.riven-stat-icon.damage-magnetic {color:#83a5ec}.riven-stat-icon.damage-blast {color:#efa06e}.riven-stat-icon.damage-radiation {color:#e7ce70}.riven-stat-icon.damage-gas {color:#a3d48e}
+.riven-stat-icon,.riven-drain i {display:inline-block;width:.92em;height:.92em;vertical-align:-.08em}
+.riven-stat-icon {margin-inline-end:.16em;background-position:center;background-size:contain;background-repeat:no-repeat}
+.riven-drain i {background:currentColor;mask:var(--icon) center / contain no-repeat}
 .riven-drain {position:absolute;z-index:5;top:6.8%;right:8.5%;display:flex;align-items:center;gap:.08em;padding:.08em .34em .08em .65em;color:#ae89c6;font-size:6cqw;line-height:1.18;font-weight:600;isolation:isolate}
 .riven-drain:before {content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(17% 0,100% 0,100% 100%,17% 100%,0 50%);background:#ad86ca;opacity:.55}
 .riven-drain:after {content:'';position:absolute;inset:2px;z-index:-1;clip-path:polygon(17% 0,100% 0,100% 100%,17% 100%,0 50%);background:#17121b;opacity:.65}

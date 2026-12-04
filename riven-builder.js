@@ -457,6 +457,8 @@
   function paintSlots(){
     $('riven-build-slots').innerHTML=slots.map((t,i)=>{const image=artFor(t);return '<div class="riven-build-slot '+(i===3?'negative ':'')+(!fusionChoosing&&active===i?'active ':'')+(t?'filled ':'')+(image?'has-art':'')+'" data-build-slot="'+i+'">'+(image?'<img class="riven-slot-art" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy">':'')+'<button class="riven-slot-select" data-select-slot="'+i+'" aria-pressed="'+(active===i)+'" aria-label="'+(i===3?'负面槽位':'正面槽位 '+(i+1))+(t?'，'+esc(t.label):'，空槽')+'">'+(t?'<span class="riven-slot-name">'+esc(t.label)+(t.id.startsWith('splice:')?'<small>融合词条</small>':'')+'</span>':'<span class="riven-empty-plus">'+(i===3?'−':'+')+'</span><span class="riven-slot-empty">点击后选属性，或拖入此处</span>')+'</button>'+fusionSuggestions(t,i)+qualityControl(t,i)+(t?'<button class="riven-slot-remove" data-remove-slot="'+i+'" aria-label="移除'+esc(t.label)+'">×</button>':'')+'</div>';}).join('');updateQualityOutputs();
   }
+  const damageIcons={'冲击伤害':'impact','穿刺伤害':'puncture','切割伤害':'slash','冰冻伤害':'cold','电击伤害':'electricity','火焰伤害':'heat','毒素伤害':'toxin','病毒伤害':'viral','腐蚀伤害':'corrosive','磁力伤害':'magnetic','爆炸伤害':'blast','辐射伤害':'radiation','毒气伤害':'gas'};
+  function damageIcon(label){return damageIcons[label]?`<i class="riven-stat-icon" aria-hidden="true" style="background-image:url(/images/riven-damage/${damageIcons[label]}.webp)"></i>`:'';}
   function paintLibrary(){
    if(!weapon)return;const negative=!fusionChoosing&&active===3,kind=$('riven-attribute-kind').value;
    $('riven-library-polarity').textContent=fusionChoosing?'选择组合属性':negative?'负面属性':'正面属性';
@@ -479,7 +481,7 @@
     const recommendedNegative=negatives.has(trait.label);
     const tooltip=[trait.label,used?'已装入':'',rank?'社区正面推荐第 '+rank+' 档':'',recommendedNegative?'社区推荐负面':'',fused?'融合词条':''].filter(Boolean).join(' · ');
     const icons=(fused?'🧬':'')+(rank?'⭐'.repeat(4-rank):'')+(recommendedNegative?'🟣':'');
-    return `<button type="button" class="riven-attribute-card ${used?'equipped':''}" draggable="${!used&&!globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches}" data-trait-id="${esc(trait.id)}"${rank?' data-community-positive':''} title="${esc(tooltip)}" aria-label="${esc(tooltip)}"${used?' disabled':''}>${esc(trait.label)}${icons?`<span class="riven-attribute-icons" aria-hidden="true">${icons}</span>`:''}</button>`;
+    return `<button type="button" class="riven-attribute-card ${used?'equipped':''}" draggable="${!used&&!globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches}" data-trait-id="${esc(trait.id)}"${rank?' data-community-positive':''} title="${esc(tooltip)}" aria-label="${esc(tooltip)}"${used?' disabled':''}><span class="riven-attribute-name">${damageIcon(trait.label)}${esc(trait.label)}</span>${icons?`<span class="riven-attribute-icons" aria-hidden="true">${icons}</span>`:''}</button>`;
    }).join('')||'<p class="riven-note">没有匹配的可用属性。</p>';
    const excluded=data.families[weapon.family].traits.filter(t=>!eligible(t,weapon,negative));
    $('riven-ineligible').innerHTML=`<summary>其他词条 · 不可洗或待确认 ${excluded.length}</summary>`+excluded.map(t=>`<div><span>${esc(t.label)}</span><small>${weapon.eligibility?.[t.researchId]?.vintage?'旧版限定':R.availability(t,weapon,negative)===null?'资格待确认':'当前不可洗'}</small></div>`).join('');
@@ -495,7 +497,6 @@
    note.textContent='Megrim / Valkyrial / Lia 社区整理 · '+community.retrieved+' 获取，逐行更新时间未知。> 为优先顺序，/ 为备选；† 当前不可洗或待确认。星号及括号条件请查原表。融合词条仍在补充。';
   }
   function paint(){if(!weapon)return;paintSlots();paintLibrary();paintCommunity();paintFusionPlanner();if($('riven-preview').hidden===false)previewCard(false);}
-  const damageIcons={'冲击伤害':'impact','穿刺伤害':'puncture','切割伤害':'slash','冰冻伤害':'cold','电击伤害':'electricity','火焰伤害':'heat','毒素伤害':'toxin','病毒伤害':'viral','腐蚀伤害':'corrosive','磁力伤害':'magnetic','爆炸伤害':'blast','辐射伤害':'radiation','毒气伤害':'gas'};
   let previewDetails,previewAnimationTimer;
   function qualityGrade(quality){
    if(quality>=95)return 'SSS';
@@ -527,7 +528,7 @@
    const chosen=slots.map((trait,index)=>trait?{trait,index}:null).filter(Boolean);
    const layout=layoutFor(slots),art=chosen.map(({trait})=>artFor(trait)).filter(Boolean);
    const frames=art.length?Array.from({length:4},(_,index)=>`<img src="${esc(art[index%art.length])}" alt="" style="--frame:${index}">`).join(''):'';
-   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(displayedValue(trait,layout.layout,index),trait))} ${damageIcons[trait.label]?`<i class="riven-stat-icon damage-${damageIcons[trait.label]}" aria-hidden="true" style="--icon:url(/images/damage/${damageIcons[trait.label]}.png)"></i>`: ''}${esc(trait.label)}</li>`).join('');
+   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(displayedValue(trait,layout.layout,index),trait))} ${damageIcon(trait.label)}${esc(trait.label)}</li>`).join('');
    const builds=community?.entries[community.byWeapon[weapon.id]]?.builds;
    const priorities=builds?communityPriorities(builds,weapon,traitList()):null;
    const negativeLabel=slots[3]?.label;

@@ -1,0 +1,5 @@
+{
+  "source": "https://warframe.fandom.com/wiki/Module:TextIcons/data",
+  "files": "ImpactSymbol.png, PunctureSymbol.png, SlashSymbol.png, ColdSymbol.png, ElectricitySymbol.png, HeatSymbol.png, ToxinSymbol.png, ViralSymbol.png, CorrosiveSymbol.png, MagneticSymbol.png, BlastSymbol.png, RadiationSymbol.png, GasSymbol.png",
+  "note": "WARFRAME Wiki image CDN served these assets as WebP."
+}
