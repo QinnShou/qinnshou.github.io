@@ -1,0 +1,154 @@
+const progress = document.getElementById('riven-ocr-progress');
+const indicator = document.getElementById('riven-ocr-ready');
+const availability = document.getElementById('riven-ocr-availability-text');
+const assets = [
+  ['sdk.mjs', 10484212, 'text/javascript'],
+  ['worker.js', 11341486, 'text/javascript'],
+  ['det-model.txt', 1792000, 'application/octet-stream'],
+  ['rec-model.txt', 4526080, 'application/octet-stream'],
+  ['ort-wasm-simd-threaded.mjs', 24274, 'text/javascript'],
+  ['ort-wasm-simd-threaded.wasm', 12361745, 'application/wasm'],
+];
+let engine;
+let busy = false;
+
+function setStatus(state, label) {
+  indicator.dataset.state = state;
+  availability.textContent = label;
+}
+
+function setProgress(label, value) {
+  setStatus('busy', label);
+  progress.hidden = false;
+  if (value === undefined) progress.removeAttribute('value');
+  else progress.value = value;
+}
+
+const openCache = () => globalThis.caches?.open('tenno-riven-ocr-0.4.2-v1').catch(() => null);
+
+function readAssets(cache) {
+  return Promise.all(assets.map(async ([name, size, type]) => {
+    const url = new URL(`./ocr-v6-tiny/${name}`, import.meta.url).href;
+    const cached = await cache?.match(url).catch(() => undefined);
+    if (cached && Number(cached.headers.get('Content-Length')) !== size) {
+      await cache.delete(url).catch(() => {});
+      return { url, size, type };
+    }
+    return { url, size, type, cached };
+  }));
+}
+
+async function updateIndicator() {
+  const entries = await readAssets(await openCache());
+  const cached = entries.every(entry => entry.cached);
+  if (!busy) setStatus(cached ? 'ready' : 'missing',
+    cached ? 'PP-OCRv6T/WASM已加载' : '首次使用需要下载 OCR 组件（约 40.5 MB）');
+}
+
+async function loadEngine() {
+  const cache = await openCache();
+  const entries = await readAssets(cache);
+  const missing = entries.reduce((total, entry) => total + (entry.cached ? 0 : entry.size), 0);
+  const label = `首次识别需下载 OCR 组件（约 ${(missing / 1e6).toFixed(1)} MB 文件）`;
+  if (missing) setProgress(label, 0);
+  else setProgress('正在加载 OCR');
+
+  let loaded = 0;
+  const urls = [];
+  try {
+    for (const { url, size, type, cached } of entries) {
+      let response = cached;
+      if (!response) {
+        const download = await fetch(url, { cache: 'no-store' });
+        if (!download.ok) throw new Error('OCR 组件下载失败');
+        const chunks = [];
+        let received = 0;
+        for await (const chunk of download.body) {
+          chunks.push(chunk);
+          received += chunk.byteLength;
+          loaded += chunk.byteLength;
+          progress.value = Math.min(1, loaded / missing);
+        }
+        if (received !== size) throw new Error('OCR 组件下载不完整');
+        response = new Response(new Blob(chunks, { type }), {
+          headers: { 'Content-Type': type, 'Content-Length': String(size) },
+        });
+        await cache?.put(url, response.clone()).catch(() => {});
+      }
+      urls.push(URL.createObjectURL(await response.blob()));
+    }
+    setProgress('正在加载 OCR');
+    const [sdk, worker, det, rec, mjs, wasm] = urls;
+    const { PaddleOCR } = await import(sdk);
+    return await PaddleOCR.create({
+      worker: { createWorker: () => new Worker(worker, { type: 'module' }) },
+      textDetectionModelName: 'PP-OCRv6_tiny_det',
+      textRecognitionModelName: 'PP-OCRv6_tiny_rec',
+      textDetectionModelAsset: { url: det },
+      textRecognitionModelAsset: { url: rec },
+      ortOptions: { backend: 'wasm', numThreads: 1, wasmPaths: { mjs, wasm } },
+    });
+  } finally {
+    urls.forEach(url => URL.revokeObjectURL(url));
+  }
+}
+
+const valuePattern = /(?:[+\-−]\s*\d[\d,.]*\s*%?|[×xX]\s*\d[\d,.]*)/;
+
+function readCard(items) {
+  const stats = [];
+  const title = [];
+  for (const { text } of items) {
+    const line = text.trim().normalize('NFKC');
+    const match = valuePattern.exec(line);
+    if (match) {
+      const name = line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '');
+      const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
+      stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
+    } else if (stats.length && /^\p{Script=Han}{1,3}$/u.test(line)) {
+      stats.at(-1).name += line;
+    } else if (!stats.length) title.push(line);
+  }
+  return { title, stats };
+}
+
+export function enableRivenOcr(importCard) {
+ void updateIndicator();
+ async function recognize(image) {
+  if (busy) return;
+  busy = true;
+  try {
+    engine ??= await loadEngine();
+    setProgress('正在识别紫卡…');
+    const [card] = await engine.predict(image);
+    const parsed = readCard(card.items);
+    const outcome = parsed.stats.length
+      ? importCard(parsed)
+      : { message: '未识别到属性，请粘贴或拖入清晰的紫卡截图。' };
+    setStatus(outcome.success ? 'ready' : 'error', outcome.message);
+  } catch (error) {
+    console.error(error);
+    setStatus('error', engine
+      ? '识别失败，请重新粘贴或拖入截图。'
+      : 'OCR 组件加载失败。若下载管理器拦截了请求，请暂停它对本页的接管后重试。');
+  } finally {
+    progress.hidden = true;
+    busy = false;
+  }
+ }
+
+ function importImage(event, transfer) {
+  const image = [...(transfer?.files ?? [])].find(file => file.type.startsWith('image/'));
+  if (!image) return;
+  event.preventDefault();
+  void recognize(image);
+ }
+
+ document.addEventListener('paste', event => importImage(event, event.clipboardData));
+ document.addEventListener('dragover', event => {
+  if (![...(event.dataTransfer?.items ?? [])].some(item => item.kind === 'file' && item.type.startsWith('image/'))) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+ });
+ document.addEventListener('drop', event => importImage(event, event.dataTransfer));
+}

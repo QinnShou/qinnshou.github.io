@@ -308,7 +308,67 @@
   const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let weapon=null,slots=[null,null,null,null],active=0,pool=[],assets={},sourceId=null,community=null,communityLoaded=false,awaitingRecommendation=false,qualities=[50,50,50,50],artCatalog=null;
   function message(text){$('riven-build-message').textContent=text;}
-  function traitList(){const ordinary=data.families[weapon.family].traits;const fused=[...new Set(R.forFamily(weapon.family).map(r=>r[3]))].map(label=>({...R.spliceTrait(label,weapon.family),id:'splice:'+label,tags:[],positiveRestrictions:[],negativeRestrictions:[]}));return [...ordinary,...fused];}
+  let importedStats=[];
+  function traitList(selected=weapon){const ordinary=data.families[selected.family].traits;const fused=[...new Set(R.forFamily(selected.family).map(r=>r[3]))].map(label=>({...R.spliceTrait(label,selected.family),id:'splice:'+label,tags:[],positiveRestrictions:[],negativeRestrictions:[]}));return [...ordinary,...fused];}
+
+  function prepareImport(selected, stats) {
+   if(stats.length<2||stats.length>4)return null;
+   const pool=traitList(selected);
+   const aliases={'触发时间':'异常状态持续时间','触发持续时间':'异常状态持续时间'};
+   const key=label=>label.replace(/\s+/g,'').toLowerCase();
+   const traits=stats.map(({name})=>pool.find(trait=>
+    trait.label.split('/').some(label=>key(label)===key(aliases[name]??name))));
+   if(traits.some(trait=>!trait)||stats.some(stat=>!Number.isFinite(stat.value)))return null;
+   const builds=[];
+   for(const negative of [false,true]){
+    const positiveCount=stats.length-Number(negative);
+    if(positiveCount<2||positiveCount>3)continue;
+    let next=[null,null,null,null];
+    const indices=traits.map((_,i)=>negative&&i===positiveCount?3:i);
+    for(const [i,trait] of traits.entries()){
+     next=insert(next,indices[i],trait,selected).slots;
+     if(!next)break;
+    }
+    if(!next)continue;
+    const {layout}=layoutFor(next),rolls=[];
+    let error=0;
+    for(const [i,trait] of traits.entries()){
+     const value=stats[i].value,index=indices[i];
+     const middle=R.valueAt(trait,layout,50,index===3);
+     if(!middle||Math.sign(value)!==Math.sign(middle))break;
+     let distance=Infinity,first=0,last=0;
+     for(let step=0;step<=1000;step++){
+      const difference=Math.abs(value-R.valueAt(trait,layout,step/10,index===3));
+      if(difference<distance-1e-8){distance=difference;first=step;last=step;}
+      else if(Math.abs(difference-distance)<1e-8)last=step;
+     }
+     error+=distance/Math.abs(middle);
+     rolls.push({index,value,quality:Math.round((first+last)/2)/10,approximate:distance>1e-8});
+    }
+    if(rolls.length===stats.length)builds.push({slots:next,rolls,error});
+   }
+   return builds.sort((a,b)=>a.error-b.error)[0];
+  }
+
+  function applyImport(build) {
+   slots=build.slots;
+   qualities=[50,50,50,50];
+   importedStats=[];
+   for(const roll of build.rolls){
+    qualities[roll.index]=roll.quality;
+    importedStats[roll.index]=roll;
+   }
+   active=0;
+   fusionChoosing=false;
+   awaitingRecommendation=false;
+   closePreview();
+   message('已填入截图属性，可拖动滑条调整');
+   paint();
+  }
+
+  function displayedValue(trait,layout,index){
+   return importedStats[index]?.value??R.valueAt(trait,layout,qualities[index],index===3);
+  }
    function fusionSuggestions(trait,index){
    const hints=fusionHints(trait,slots,weapon,data.families[weapon.family].traits);
    if(!hints.length)return '';
@@ -390,11 +450,9 @@
    });
   }
   function updateQualityOutputs(){
-    const layout=layoutFor(slots).layout;slots.forEach((t,i)=>{if(!t)return;const value=R.valueAt(t,layout,qualities[i],i===3);$('riven-quality-value-'+i).textContent=R.formatValue(value,t);$('riven-quality-percent-'+i).textContent=sliderQuality(qualities[i],i).toFixed(1)+'%';});updateFusionValues(layout);
+    const layout=layoutFor(slots).layout;slots.forEach((t,i)=>{if(!t)return;$('riven-quality-value-'+i).textContent=R.formatValue(displayedValue(t,layout,i),t);$('riven-quality-percent-'+i).textContent=(importedStats[i]?.approximate?'约 ':'')+sliderQuality(qualities[i],i).toFixed(1)+'%';});updateFusionValues(layout);
   }
   function paintSlots(){
-   const state=layoutFor(slots);$('riven-layout-badge').textContent=state.complete?state.layout.id.replace('-','−'):'待成形';
-   $('riven-layout-description').textContent=state.complete?state.positives+' 个正面 · '+(state.negative?'1 个负面':'无负面')+' · 范围自动计算':'还需 '+(2-state.positives)+' 个正面词条 · 以下按 '+state.layout.id+' 预览';
     $('riven-build-slots').innerHTML=slots.map((t,i)=>{const image=artFor(t);return '<div class="riven-build-slot '+(i===3?'negative ':'')+(!fusionChoosing&&active===i?'active ':'')+(t?'filled ':'')+(image?'has-art':'')+'" data-build-slot="'+i+'">'+(image?'<img class="riven-slot-art" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy">':'')+'<button class="riven-slot-select" data-select-slot="'+i+'" aria-pressed="'+(active===i)+'" aria-label="'+(i===3?'负面槽位':'正面槽位 '+(i+1))+(t?'，'+esc(t.label):'，空槽')+'">'+(t?'<span class="riven-slot-name">'+esc(t.label)+(t.id.startsWith('splice:')?'<small>融合词条</small>':'')+'</span>':'<span class="riven-empty-plus">'+(i===3?'−':'+')+'</span><span class="riven-slot-empty">点击后选属性，或拖入此处</span>')+'</button>'+fusionSuggestions(t,i)+qualityControl(t,i)+(t?'<button class="riven-slot-remove" data-remove-slot="'+i+'" aria-label="移除'+esc(t.label)+'">×</button>':'')+'</div>';}).join('');updateQualityOutputs();
   }
   function paintLibrary(){
@@ -463,7 +521,7 @@
    const chosen=slots.map((trait,index)=>trait?{trait,index}:null).filter(Boolean);
    const layout=layoutFor(slots),art=chosen.map(({trait})=>artFor(trait)).filter(Boolean);
    const frames=art.length?Array.from({length:4},(_,index)=>`<img src="${esc(art[index%art.length])}" alt="" style="--frame:${index}">`).join(''):'';
-   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(R.valueAt(trait,layout.layout,qualities[index],index===3),trait))} ${damageIcons[trait.label]?`<i class="riven-stat-icon damage-${damageIcons[trait.label]}" aria-hidden="true" style="--icon:url(/images/damage/${damageIcons[trait.label]}.png)"></i>`: ''}${esc(trait.label)}</li>`).join('');
+   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(displayedValue(trait,layout.layout,index),trait))} ${damageIcons[trait.label]?`<i class="riven-stat-icon damage-${damageIcons[trait.label]}" aria-hidden="true" style="--icon:url(/images/damage/${damageIcons[trait.label]}.png)"></i>`: ''}${esc(trait.label)}</li>`).join('');
    const builds=community?.entries[community.byWeapon[weapon.id]]?.builds;
    const priorities=builds?communityPriorities(builds,weapon,traitList()):null;
    const negativeLabel=slots[3]?.label;
@@ -508,6 +566,7 @@
    const recommendation=suggestedBuild(builds,weapon,traitList());
    if(!recommendation)return false;
    slots=recommendation;
+   importedStats=[];
    qualities=[50,50,50,50];
    active=0;
    message('已装入社区推荐组合 · 可手动调整');
@@ -522,19 +581,20 @@
    awaitingRecommendation=false;
    const fusion=trait.id.startsWith('splice:')?readyFusions(slots,qualities,weapon).find(r=>r.trait.label===trait.label):null;
    slots=result.slots;
+   importedStats=[];
    qualities[index]=fusion?.quality??50;
    message('已装入 '+trait.label);
    if(index<3){const empty=slots.findIndex((s,i)=>i<3&&!s);if(empty>=0)active=empty;}
    paint();
   }
-   $('riven-build-slots').addEventListener('input',e=>{const index=Number(e.target.dataset?.qualitySlot),value=Number(e.target.value);if(!Number.isInteger(index)||index<0||index>3||!slots[index]||!Number.isFinite(value)||value<0||value>100)return;awaitingRecommendation=false;qualities[index]=sliderQuality(value,index);updateQualityOutputs();});
-  $('riven-build-slots').addEventListener('click',e=>{const remove=e.target.closest('[data-remove-slot]'),select=e.target.closest('[data-select-slot]');if(remove){awaitingRecommendation=false;slots[Number(remove.dataset.removeSlot)]=null;qualities[Number(remove.dataset.removeSlot)]=50;message('已移除词条，范围已更新');paint();}else if(select){fusionChoosing=false;active=Number(select.dataset.selectSlot);paint();}});
+   $('riven-build-slots').addEventListener('input',e=>{const index=Number(e.target.dataset?.qualitySlot),value=Number(e.target.value);if(!Number.isInteger(index)||index<0||index>3||!slots[index]||!Number.isFinite(value)||value<0||value>100)return;awaitingRecommendation=false;importedStats[index]=undefined;qualities[index]=sliderQuality(value,index);updateQualityOutputs();});
+  $('riven-build-slots').addEventListener('click',e=>{const remove=e.target.closest('[data-remove-slot]'),select=e.target.closest('[data-select-slot]');if(remove){awaitingRecommendation=false;importedStats=[];slots[Number(remove.dataset.removeSlot)]=null;qualities[Number(remove.dataset.removeSlot)]=50;message('已移除词条，范围已更新');paint();}else if(select){fusionChoosing=false;active=Number(select.dataset.selectSlot);paint();}});
   $('riven-attribute-list').addEventListener('click',e=>{const card=e.target.closest('[data-trait-id]');if(card)equip(card.dataset.traitId);});
   $('riven-attribute-list').addEventListener('dragstart',e=>{const card=e.target.closest('[data-trait-id]');if(!card||card.disabled)return;e.dataTransfer.setData('application/x-tenno-riven-trait',card.dataset.traitId);e.dataTransfer.effectAllowed='copy';sourceId=card.dataset.traitId;});
   $('riven-attribute-list').addEventListener('dragend',()=>{sourceId=null;document.querySelectorAll('.riven-build-slot.drag-over').forEach(n=>n.classList.remove('drag-over'));});
   $('riven-build-slots').addEventListener('dragover',e=>{const slot=e.target.closest('[data-build-slot]');if(!slot||!Array.from(e.dataTransfer.types).includes('application/x-tenno-riven-trait'))return;e.preventDefault();slot.classList.add('drag-over');});
   $('riven-build-slots').addEventListener('dragleave',e=>{const slot=e.target.closest('[data-build-slot]');if(slot&&!slot.contains(e.relatedTarget))slot.classList.remove('drag-over');});
-  $('riven-build-slots').addEventListener('drop',e=>{const slot=e.target.closest('[data-build-slot]');if(!slot)return;e.preventDefault();const id=e.dataTransfer.getData('application/x-tenno-riven-trait')||sourceId;sourceId=null;equip(id,Number(slot.dataset.buildSlot));});
+  $('riven-build-slots').addEventListener('drop',e=>{const slot=e.target.closest('[data-build-slot]');if(!slot||e.dataTransfer.files?.length)return;e.preventDefault();const id=e.dataTransfer.getData('application/x-tenno-riven-trait')||sourceId;sourceId=null;equip(id,Number(slot.dataset.buildSlot));});
   $('riven-preview-open').addEventListener('click',()=>{
    const preview=$('riven-preview');
    clearTimeout(previewAnimationTimer);
@@ -598,6 +658,7 @@
   function paintWeapon(){const art=assets[weapon.id];$('riven-weapon-art').hidden=!art;if(art)$('riven-weapon-art').src=art;$('riven-weapon-title').textContent=weapon.zh;$('riven-weapon-en').textContent=weapon.name;$('riven-variant-label').textContent=variantNames[variant(weapon.name)];}
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){
+    importedStats=[];
     awaitingRecommendation=!communityLoaded;
     if(!applyCommunityBuild()){
      const available=traitList();
@@ -608,7 +669,7 @@
    }
    paintWeapon();paint();
   }
-  return {setWeapon};
+  return {setWeapon,prepareImport,applyImport};
  }
  const api={readyFusions,fusionHints,communityExpression,communityPriorities,variant,variantNames,layoutFor,eligible,extremes,insert,create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else scope.RivenBuilder=api;
 })(globalThis);

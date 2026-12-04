@@ -44,5 +44,25 @@
   $('riven-version').textContent=`规则核对：${data.checked} / ${data.version} · WFCD ${data.audit.wfcdCommit.slice(0,12)} (${data.audit.wfcdCommittedAt}) · 普通基数快照 2026-10-22 · 融合基表 ${data.audit.fusion.baselineDate} · 资格表快照 ${data.audit.community.snapshotDate}（网站更新 ${data.audit.community.websiteUpdated}） · 基数 SHA256：${data.sourceSha256}`;
   fetch('/riven-pinyin.json').then(response=>response.ok?response.json():{}).then(index=>{pinyinIndex=index;if($('riven-search').value.trim())filter(current?.id);}).catch(()=>{});
   const selected=new URL(location.href).searchParams.get('weapon');filter(hiddenVersions.get(selected)||selected||selectableWeapons.find(w=>w.name==='Torid')?.id);
+  function importCard({title,stats}){
+   const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/[\s·]/g,'');
+   const lines=title.map(normalize);
+   const names=data.weapons.flatMap(weapon=>[weapon.zh,weapon.name].map(name=>({weapon,name:normalize(name)})));
+   const match=names.filter(({name})=>lines.some(line=>line.startsWith(name))).sort((a,b)=>b.name.length-a.name.length)[0];
+   if(!match)return {message:'未能确认截图中的武器，请粘贴包含完整卡名的截图。'};
+   const id=hiddenVersions.get(match.weapon.id)||match.weapon.id;
+   const weapon=current?.id===id?current:selectableWeapons.find(item=>item.id===id);
+   const build=weapon&&builder.prepareImport(weapon,stats);
+   if(!build)return {message:'未能匹配整张卡的属性，请粘贴包含完整词条的清晰截图。'};
+   if(current?.id!==weapon.id){
+    for(const field of ['riven-search','riven-family','riven-variant'])$(field).value='';
+    filter(weapon.id);
+   }
+   builder.applyImport(build);
+   const message='已识别 '+weapon.zh+'，已填入 '+build.rolls.length+' 条属性。';
+   return {success:true,message:build.rolls.some(roll=>roll.approximate)
+    ? message+'部分品质按当前规则估算。' : message};
+  }
+  import('./riven-ocr.mjs').then(({enableRivenOcr})=>enableRivenOcr(importCard)).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}
 })();
