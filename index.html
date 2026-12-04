@@ -14,11 +14,11 @@
   <link rel="stylesheet" href="/arbitration/time/reminders.css">
   <script defer src="/arbitration/time/reminders.js"></script>
   <link rel="stylesheet" href="/shell.css?v=20261204-1">
-  <link rel="stylesheet" href="/home.css?v=20261204-2">
+  <link rel="stylesheet" href="/home.css?v=20261204-4">
   <script defer src="/world-cycles.js?v=20261204-1"></script>
   <script defer src="/home-weekly.js?v=20261130-20"></script>
   <script defer src="/static-world-state.js?v=20261130-22"></script>
-  <script defer src="/home.js?v=20261204-2"></script>
+  <script defer src="/home.js?v=20261204-4"></script>
   <script defer src="/home-sort.js?v=20261130-15"></script>
   <script defer src="/home-vendors.js?v=20261130-20"></script>
 </head>
@@ -57,12 +57,13 @@
             <div>
               <h3 id="dashboard-arbitration-title">正在读取排期…</h3>
               <p id="dashboard-arbitration-place"></p>
-              <p id="dashboard-arbitration-next"></p>
             </div>
+            <div id="dashboard-arbitration-next" class="dashboard-arbitration-next"></div>
             <div class="dashboard-cycle-footer dashboard-arbitration-footer">
               <span id="dashboard-arbitration-state">当前仲裁</span>
               <time id="dashboard-arbitration-countdown" aria-label="当前仲裁倒计时"></time>
             </div>
+            <progress id="dashboard-arbitration-progress" max="1" aria-label="当前仲裁任务时间进度"></progress>
           </a>
         </section>
         <details class="dashboard-fold dashboard-fissures" id="dashboard-fissures-fold" open>

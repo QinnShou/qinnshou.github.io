@@ -133,18 +133,16 @@
     var(--dashboard-enemy,none) right 6px bottom / auto 94% no-repeat,
     var(--dashboard-art,none) center / cover no-repeat #111219;
 }
-.dashboard-arbitration-grade {
-  display:inline-block;
-  margin-inline-start:8px;
-  padding:1px 7px;
-  border-radius:4px;
-  background:var(--rarity);
-  color:var(--rarity-ink);
-  font-weight:650;
-  text-shadow:none;
-}
-.dashboard-arbitration-footer {margin-bottom:0;font-size:13px;font-weight:600}
+.arsenal-dashboard a.dashboard-arbitration:hover {text-decoration:none}
+.dashboard-arbitration > div:first-child {max-width:60%;min-width:0}
+.dashboard-arbitration-next {position:absolute;top:18px;right:19px;display:grid;justify-items:end;gap:2px;max-width:38%;font-size:13px;text-align:right;line-height:1.3}
+.dashboard-arbitration-next strong {font-size:15px;overflow-wrap:anywhere}
+.dashboard-arbitration-footer {margin-top:auto;margin-bottom:0;font-size:13px;font-weight:600}
 .dashboard-arbitration-footer time {margin-inline-start:auto}
+.dashboard-arbitration progress {display:block;width:100%;height:4px;margin:-9px 0 0;border:0;border-radius:4px;overflow:hidden;appearance:none;background:#ffffff52}
+.dashboard-arbitration progress::-webkit-progress-bar {background:#ffffff52}
+.dashboard-arbitration progress::-webkit-progress-value {background:white;border-radius:4px}
+.dashboard-arbitration progress::-moz-progress-bar {background:white;border-radius:4px}
 .dashboard-panel {
   overflow:hidden;
   border:1px solid var(--line);

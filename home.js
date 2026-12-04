@@ -107,6 +107,7 @@
     const boundary=table.startTs+(index+1)*table.stepSec;
     const timer=$('arbitration-countdown');
     timer.textContent=current ? countdown(boundary-time).replace(/^00:/,'') : '';
+    $('arbitration-progress').value=current ? 1-(boundary-time)/table.stepSec : 0;
     if (current) timer.dateTime=new Date(boundary*1000).toISOString();
     else timer.removeAttribute('datetime');
     if (renderedArbitration===index) return;
@@ -132,13 +133,11 @@
     }
     $('arbitration-title').textContent=current ?
       [current.missionNameZh,factionNames[current.faction]].filter(Boolean).join(' / ') : '当前时段暂无排期';
-    $('arbitration-state').textContent=current ? '当前仲裁 · '+(grades[rating] || grades.unrated) : '';
+    $('arbitration-state').textContent=current ? (grades[rating] || grades.unrated) : '';
     $('arbitration-place').replaceChildren(...(current ? [
-      [current.systemNameZh,current.nameEn || current.nameZh].filter(Boolean).join(' · '),
-      node('span','dashboard-arbitration-grade',grades[rating] || grades.unrated)
-    ] : []));
-    $('arbitration-next').textContent=next ?
-      '下一场 '+[next.missionNameZh,next.nameEn || next.nameZh].filter(Boolean).join(' · ') : '';
+      [current.systemNameZh,current.nameEn || current.nameZh].filter(Boolean).join(' · ')
+] : []));
+    $('arbitration-next').replaceChildren(...(next ? [node('span','','下一场'), node('strong','',[next.missionNameZh,next.nameEn || next.nameZh].filter(Boolean).join(' · '))] : []));
   }
 
   const alertStorage='tenno-completed-alerts-v1';
