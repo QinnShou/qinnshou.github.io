@@ -63,18 +63,18 @@
   ].join('、');
 
   const cycleCards=worldCycles.zones.map(zone => {
-    const phase=node('strong');
+    const phase=node('h3','dashboard-cycle-current');
     const time=node('time');
     const progress=node('progress');
     progress.max=1;
     progress.setAttribute('aria-label',zone.title+'当前阶段进度');
     const card=node('a','dashboard-cycle dashboard-art',[
-      node('div','',[node('span','dashboard-art-label',zone.region),node('h3','',zone.title)]),
-      node('div','',[node('div','dashboard-cycle-phase',[phase,time]),progress])
+      node('span','dashboard-art-label',zone.title+' · '+zone.region),
+      node('div','',[node('div','dashboard-cycle-footer',[phase,time]),progress])
     ]);
     card.href='/world.html?view=cycles#'+zone.id;
     $('cycles').append(card);
-    return {zone,card,phase,time,progress};
+    return {zone,card,phase,time,progress,updateEarthTime:worldCycles.addEarthTimeHint(card)};
   });
 
   let schedule, scheduleError=false, renderedArbitration;
@@ -320,11 +320,13 @@
   function tick() {
     const time=now();
     if (snapshot) renderAlerts(snapshot.alerts,time);
-    for (const {zone,card,phase,time:timer,progress} of cycleCards) {
+    for (const {zone,card,phase,time:timer,progress,updateEarthTime} of cycleCards) {
       const state=worldCycles.phaseAt(time,zone);
+      updateEarthTime(state);
       if (card.dataset.phase!==state.art) {
         card.dataset.phase=state.art;
         card.style.setProperty('--dashboard-art','url("/images/cycles/'+zone.id+'-'+state.art+'.jpg")');
+        card.style.setProperty('--cycle-tint',state.tint);
         phase.textContent=state.name;
       }
       timer.textContent=countdown(state.remaining);

@@ -50,3 +50,20 @@ main.world, main.time-shell {
 @media(max-width:700px) {
   main.world, main.time-shell {padding-inline:16px}
 }
+
+.cycle-earth-time {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  padding:5px 9px;
+  border-radius:5px;
+  background:#111820db;
+  color:#fff;
+  font-size:clamp(11px,2.8vw,13px);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  pointer-events:none;
+}
+.cycle-earth-time[hidden] {display:none}
+.cycle-card header .cycle-earth-time {color:#fff}

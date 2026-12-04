@@ -309,6 +309,7 @@
   let weapon=null,slots=[null,null,null,null],active=0,pool=[],assets={},sourceId=null,community=null,communityLoaded=false,awaitingRecommendation=false,qualities=[50,50,50,50],artCatalog=null;
   function message(text){$('riven-build-message').textContent=text;}
   let importedStats=[];
+  let importedFooter;
   function traitList(selected=weapon){const ordinary=data.families[selected.family].traits;const fused=[...new Set(R.forFamily(selected.family).map(r=>r[3]))].map(label=>({...R.spliceTrait(label,selected.family),id:'splice:'+label,tags:[],positiveRestrictions:[],negativeRestrictions:[]}));return [...ordinary,...fused];}
 
   function prepareImport(selected, stats) {
@@ -350,10 +351,11 @@
    return builds.sort((a,b)=>a.error-b.error)[0];
   }
 
-  function applyImport(build) {
+  function applyImport(build,footer) {
    slots=build.slots;
    qualities=[50,50,50,50];
    importedStats=[];
+   importedFooter=footer;
    for(const roll of build.rolls){
     qualities[roll.index]=roll.quality;
     importedStats[roll.index]=roll;
@@ -516,7 +518,11 @@
    const previewWeaponName=baseWeapon?.zh||weapon.zh.replace(/\s+(Prime|Wraith|Vandal)$/i,'').replace(/·(亡魂|破坏者)$/,'');
    if(!previewDetails || previewDetails.weapon!==weapon.id || $('riven-preview').hidden){
     const polarities=['madurai','vazarin','naramon'];
-    previewDetails={weapon:weapon.id,polarity:polarities[Math.floor(Math.random()*3)],rank:8+Math.floor(Math.random()*9),rolls:9+Math.floor(Math.random()*91)};
+    previewDetails={
+     weapon:weapon.id,polarity:polarities[Math.floor(Math.random()*3)],
+     rank:importedFooter?.rank??(8+Math.floor(Math.random()*9)),
+     rolls:importedFooter?.rolls??(9+Math.floor(Math.random()*91)),
+    };
    }
    const chosen=slots.map((trait,index)=>trait?{trait,index}:null).filter(Boolean);
    const layout=layoutFor(slots),art=chosen.map(({trait})=>artFor(trait)).filter(Boolean);
@@ -659,6 +665,7 @@
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){
     importedStats=[];
+    importedFooter=undefined;
     awaitingRecommendation=!communityLoaded;
     if(!applyCommunityBuild()){
      const available=traitList();

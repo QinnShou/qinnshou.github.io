@@ -1,6 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const titles = {arbitration:'仲裁时间表', cycles:'开放世界周期', fissures:'虚空遗物任务表'};
+  const cycleHints = new Map();
   let view, refreshTimer;
   const clock = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const format = seconds => clock.format(seconds * 1000);
@@ -17,14 +18,18 @@
         const {id, active:[day], inactive:[night]} = zone;
         const card=$(id);
         const phase=worldCycles.phaseAt(now,zone), seconds=Math.ceil(phase.remaining);
+        if (!cycleHints.has(id)) cycleHints.set(id, worldCycles.addEarthTimeHint(card.querySelector('header')));
+        cycleHints.get(id)(phase);
         card.querySelector('.phase').textContent=phase.name;
         card.querySelector('.timer').textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
         card.querySelector('progress').value=1-phase.remaining/phase.duration;
         let next=now+phase.remaining;
         const boundary=String(Math.round(next));
         if(card.dataset.boundary===boundary) continue;
+        card.querySelector('.cycle-location').textContent=zone.title+' · '+zone.region;
         card.dataset.boundary=boundary;
         card.dataset.phase=phase.name;
+        card.style.setProperty('--cycle-tint',phase.tint);
         const list=card.querySelector('.upcoming');
         list.replaceChildren();
         for(let i=0;i<2;i++) {
@@ -167,7 +172,7 @@
     $('fissures').hidden = $('tier-filter').hidden = view !== 'fissures';
     $('fissure-sources').hidden = view !== 'fissures';
     $('page-title').textContent = titles[view];
-    document.title = titles[view] + ' · Tenno Arsenal';
+    document.title = titles[view] + ' · 呆萌猫战甲信息库';
     for (const link of links) {
       if (link.dataset.intel === view) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');

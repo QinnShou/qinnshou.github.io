@@ -95,21 +95,52 @@ async function loadEngine() {
 
 const valuePattern = /(?:[+\-−]\s*\d[\d,.]*\s*%?|[×xX]\s*\d[\d,.]*)/;
 
+function readFooter(items) {
+  const rankPattern = /^(?:段位|MR)\s*(\d{1,2})(?=\s|[⟲↻↺]|$)/i;
+  const rollPattern = /^(?:循环(?:次数)?\s*[：:]?|[⟲↻↺○〇Oo])\s*(\d+)\s*次?$/;
+  const rankItem = items.find(({ text }) => rankPattern.test(text));
+  const rankMatch = rankItem?.text.match(rankPattern);
+  const rank = Number(rankMatch?.[1]);
+  const inlineCount = rankMatch ? rankItem.text.slice(rankMatch[0].length).trim() : '';
+  const labeledRolls = [inlineCount, ...items.map(item => item.text)]
+    .map(text => text?.match(rollPattern)?.[1]).find(value => value !== undefined);
+
+  let rolls = Number(labeledRolls ?? inlineCount.match(/^\d+$/)?.[0]);
+  // Tiny sometimes reads the circular arrow as a leading zero.
+  // A bare number is only treated as the count when it lines up with the rank.
+  if (!Number.isSafeInteger(rolls) && rankItem?.poly?.length) {
+    const xs = rankItem.poly.map(point => point[0]);
+    const ys = rankItem.poly.map(point => point[1]);
+    const middle = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const counts = items.filter(({ text, poly }) => /^\d+$/.test(text) && poly?.length &&
+      Math.min(...poly.map(point => point[0])) > Math.max(...xs) &&
+      Math.min(...poly.map(point => point[1])) <= middle &&
+      Math.max(...poly.map(point => point[1])) >= middle);
+    if (counts.length === 1) rolls = Number(counts[0].text);
+  }
+  return {
+    rank: rank >= 8 && rank <= 16 ? rank : undefined,
+    rolls: Number.isSafeInteger(rolls) && rolls >= 0 ? rolls : undefined,
+  };
+}
+
 function readCard(items) {
   const stats = [];
   const title = [];
-  for (const { text } of items) {
-    const line = text.trim().normalize('NFKC');
+  const lines = items.map(item => ({ ...item, text: item.text.trim().normalize('NFKC') }));
+  let lastStat = -1;
+  for (const [index, { text: line }] of lines.entries()) {
     const match = valuePattern.exec(line);
     if (match) {
       const name = line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '');
       const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
       stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
+      lastStat = index;
     } else if (stats.length && /^\p{Script=Han}{1,3}$/u.test(line)) {
       stats.at(-1).name += line;
     } else if (!stats.length) title.push(line);
   }
-  return { title, stats };
+  return { title, stats, footer: readFooter(lines.slice(lastStat + 1)) };
 }
 
 export function enableRivenOcr(importCard) {

@@ -44,7 +44,7 @@
   $('riven-version').textContent=`规则核对：${data.checked} / ${data.version} · WFCD ${data.audit.wfcdCommit.slice(0,12)} (${data.audit.wfcdCommittedAt}) · 普通基数快照 2026-10-22 · 融合基表 ${data.audit.fusion.baselineDate} · 资格表快照 ${data.audit.community.snapshotDate}（网站更新 ${data.audit.community.websiteUpdated}） · 基数 SHA256：${data.sourceSha256}`;
   fetch('/riven-pinyin.json').then(response=>response.ok?response.json():{}).then(index=>{pinyinIndex=index;if($('riven-search').value.trim())filter(current?.id);}).catch(()=>{});
   const selected=new URL(location.href).searchParams.get('weapon');filter(hiddenVersions.get(selected)||selected||selectableWeapons.find(w=>w.name==='Torid')?.id);
-  function importCard({title,stats}){
+  function importCard({title,stats,footer}){
    const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/[\s·]/g,'');
    const lines=title.map(normalize);
    const names=data.weapons.flatMap(weapon=>[weapon.zh,weapon.name].map(name=>({weapon,name:normalize(name)})));
@@ -58,11 +58,11 @@
     for(const field of ['riven-search','riven-family','riven-variant'])$(field).value='';
     filter(weapon.id);
    }
-   builder.applyImport(build);
+   builder.applyImport(build,footer);
    const message='已识别 '+weapon.zh+'，已填入 '+build.rolls.length+' 条属性。';
    return {success:true,message:build.rolls.some(roll=>roll.approximate)
     ? message+'部分品质按当前规则估算。' : message};
   }
-  import('./riven-ocr.mjs').then(({enableRivenOcr})=>enableRivenOcr(importCard)).catch(console.error);
+  import('./riven-ocr.mjs?v=20261204-1').then(({enableRivenOcr})=>enableRivenOcr(importCard)).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}
 })();

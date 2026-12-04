@@ -6,7 +6,7 @@
 .theme-picker:focus-within{outline:2px solid var(--accent);outline-offset:3px}
 .theme-picker option,.theme-picker optgroup{background:var(--panel);color:var(--text)}
 :root[data-theme] .topbar{background:var(--side)}
-:root[data-theme] .topbar .local{margin-left:0}
+
 :root[data-theme] input,:root[data-theme] select,:root[data-theme] .search-box,:root[data-theme] .build-footer input{background:var(--raised);border-color:var(--control);color:var(--text)}
 :root[data-theme] input::placeholder{color:var(--muted);opacity:1}
 :root[data-theme] .theme-picker select,:root[data-theme] .library-filters select{background:transparent}
@@ -75,7 +75,7 @@
 .slot-controls{z-index:3}.slot .slot-lock{z-index:4}.slot.active::after{z-index:4;pointer-events:none}
 @media(max-width:1000px){.topbar{gap:22px}.theme-label{display:none}}
 @media(max-width:700px){.topbar{gap:12px}.theme-picker{padding:4px 5px;gap:5px}.theme-picker select{max-width:75px}.theme-dot{width:6px;height:6px}}
-@media(max-width:440px){.brand-light{display:none}.brand small{font-size:8px}.topbar{padding:0 12px}.topbar nav{gap:7px}.theme-picker{gap:3px}.theme-dot{display:none}.theme-picker select{padding:4px 0}}
+@media(max-width:440px){.brand small{font-size:8px}.topbar{padding:0 12px}.topbar nav{gap:7px}.theme-picker{gap:3px}.theme-dot{display:none}.theme-picker select{padding:4px 0}}
 
 :root[data-theme] nav button span{opacity:1}
 

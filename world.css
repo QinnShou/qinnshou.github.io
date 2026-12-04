@@ -10,8 +10,6 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
 #cycles:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;align-items:start}
 .cycle-card {min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
 .cycle-card header span,.cycle-card li span {color:var(--muted)}
-.cycle-card h2 {margin:4px 0 18px;font-size:22px}
-.phase-line {display:flex;align-items:baseline;justify-content:space-between;gap:6px;color:var(--accent);font-size:22px}
 .cycle-card time {font-size:18px;font-variant-numeric:tabular-nums}
 .cycle-card progress {margin:8px 0 12px}
 .cycle-card details {border-top:1px solid var(--line);padding:9px 0}
@@ -23,23 +21,21 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
 .cycle-card ol {padding-left:22px;line-height:1.8}
 
 .cycle-card header {
-  display:flex; flex-direction:column; justify-content:flex-start;
+  position:relative; display:flex; flex-direction:column; justify-content:flex-start;
   box-sizing:border-box; width:calc(100% + 36px);
   aspect-ratio: 1.8; min-height:205px; margin:-18px -18px 8px;
   padding:clamp(16px,1.6vw,24px); border-radius:7px 7px 0 0; color:#fff;
-  background:linear-gradient(0deg,rgba(7,12,18,.88),transparent 40%),
-    linear-gradient(145deg,rgba(7,12,18,.64),transparent 48%),
-    var(--cycle-art,none) center 40% / cover no-repeat, var(--hero);
+  background:var(--cycle-art,none) center 40% / cover no-repeat, var(--hero);
+  text-shadow:0 1px 4px #000;
 }
 .cycle-card header > span {color:#f3f4f5;font-size:13px}
-.cycle-card header h2 {margin:3px 0 0;color:white;font-size:26px;text-shadow:0 1px 4px #0009}
-.cycle-card .phase-line {margin-top:auto;align-items:baseline;color:white;text-shadow:0 1px 3px #000a}
-.cycle-card .cycle-remaining {color:#f4f5f5;font-size:13px}
-.cycle-card .timer {margin-left:4px;font:600 19px/1.2 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
-.state-page .cycle-card progress {appearance:none;width:100%;height:4px;margin:10px 0 0;border:0;border-radius:4px;overflow:hidden;background:#ffffff47;color:#fff}
-.cycle-card progress::-webkit-progress-bar {background:#ffffff47}
-.cycle-card progress::-webkit-progress-value {background:#fff;border-radius:4px}
-.cycle-card progress::-moz-progress-bar {background:#fff}
+.cycle-card header h2 {margin:0;color:var(--cycle-tint,#fff);font-size:26px}
+.cycle-card .cycle-footer {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:auto}
+.cycle-card .timer {font:600 19px/1.2 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--cycle-tint,#fff);text-shadow:0 1px 2px #000,0 2px 5px #000c}
+.state-page .cycle-card progress {appearance:none;width:100%;height:4px;margin:10px 0 0;border:0;border-radius:4px;overflow:hidden;background:#172536;accent-color:var(--cycle-tint,#fff)}
+.cycle-card progress::-webkit-progress-bar {background:#172536}
+.cycle-card progress::-webkit-progress-value {background:var(--cycle-tint,#fff);border-radius:4px}
+.cycle-card progress::-moz-progress-bar {background:var(--cycle-tint,#fff)}
 #cetus[data-phase="白昼"] {--cycle-art:url("/images/cycles/cetus-day.jpg")}
 #cetus[data-phase="夜晚"] {--cycle-art:url("/images/cycles/cetus-night.jpg")}
 #deimos[data-phase="Fass"] {--cycle-art:url("/images/cycles/deimos-fass.jpg")}
