@@ -176,6 +176,13 @@ export function enableRivenOcr(importCard) {
  }
 
  document.addEventListener('paste', event => importImage(event, event.clipboardData));
+ const cameraInput = document.getElementById('riven-camera-input');
+ document.getElementById('riven-camera-button').addEventListener('click', () => cameraInput.click());
+ cameraInput.addEventListener('change', () => {
+  const image = cameraInput.files?.[0];
+  cameraInput.value = '';
+  if (image) void recognize(image);
+ });
  document.addEventListener('dragover', event => {
   if (![...(event.dataTransfer?.items ?? [])].some(item => item.kind === 'file' && item.type.startsWith('image/'))) return;
   event.preventDefault();

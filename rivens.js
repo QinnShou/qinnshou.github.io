@@ -63,6 +63,6 @@
    return {success:true,message:build.rolls.some(roll=>roll.approximate)
     ? message+'部分品质按当前规则估算。' : message};
   }
-  import('./riven-ocr.mjs?v=20261204-1').then(({enableRivenOcr})=>enableRivenOcr(importCard)).catch(console.error);
+  import('./riven-ocr.mjs?v=20261205-1').then(({enableRivenOcr})=>enableRivenOcr(importCard)).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}
 })();
