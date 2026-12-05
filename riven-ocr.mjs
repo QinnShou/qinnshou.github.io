@@ -93,7 +93,7 @@ async function loadEngine() {
   }
 }
 
-const valuePattern = /(?:[+\-−]\s*\d[\d,.]*\s*%?|[×xX]\s*\d[\d,.]*)/;
+const valuePattern = /(?:[+\-−]\s*\d[\d,.]*\s*%?|^[×xX]\s*\d[\d,.]*)/;
 
 function readFooter(items) {
   const rankPattern = /^(?:段位|MR)\s*(\d{1,2})(?=\s|[⟲↻↺]|$)/i;
@@ -136,10 +136,11 @@ function readCard(items) {
       const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
       stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
       lastStat = index;
-    } else if (stats.length && /^\p{Script=Han}{1,3}$/u.test(line)) {
+    } else if (stats.length && (/^\p{Script=Han}{1,3}$/u.test(line) || /^时\s*[×xX]\s*2\s*\)$/.test(line))) {
       stats.at(-1).name += line;
     } else if (!stats.length) title.push(line);
   }
+  for (const stat of stats) stat.name = stat.name.replace(/\s*\(重击时\s*[×xX]\s*2\s*\)\s*$/, '');
   return { title, stats, footer: readFooter(lines.slice(lastStat + 1)) };
 }
 
