@@ -6,24 +6,24 @@
   <meta name="theme-color" content="#141719">
   <meta name="darkreader-lock">
   <title>呆萌猫战甲信息库 · 首页</title>
-  <link rel="icon" href="/images/tenno-cat-icon-v1.png">
+  <link rel="icon" href="/images/tenno-cat-icon-128.webp">
   <script src="/theme-palettes.js"></script>
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/style.css?v=20261204-1">
-  <link rel="stylesheet" href="/themes.css?v=20261204-1">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/themes.css">
   <link rel="stylesheet" href="/arbitration/time/reminders.css">
   <script defer src="/arbitration/time/reminders.js"></script>
-  <link rel="stylesheet" href="/shell.css?v=20261204-1">
-  <link rel="stylesheet" href="/home.css?v=20261204-4">
-  <script defer src="/world-cycles.js?v=20261204-1"></script>
+  <link rel="stylesheet" href="/shell.css?v=20261130-11">
+  <link rel="stylesheet" href="/home.css?v=20261208-22">
+  <script defer src="/world-cycles.js"></script>
   <script defer src="/home-weekly.js?v=20261130-20"></script>
   <script defer src="/static-world-state.js?v=20261130-22"></script>
-  <script defer src="/home.js?v=20261204-4"></script>
+  <script defer src="/home.js?v=20261201-1"></script>
   <script defer src="/home-sort.js?v=20261130-15"></script>
   <script defer src="/home-vendors.js?v=20261130-20"></script>
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/" aria-label="呆萌猫战甲信息库 首页"><img src="/images/tenno-cat-icon-v1.png" alt="战甲猫标识"><span>呆萌猫战甲信息库<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="主要导航"><a href="/" class="nav-active" aria-current="page">首页</a><a href="/rivens.html">裂罅工具</a><a href="/world.html">实时情报</a></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option></optgroup></select></label></header>
+  <header class="topbar"><a class="brand" href="/" aria-label="呆萌猫战甲信息库 首页"><img src="/images/tenno-cat-icon-128.webp" alt="战甲猫标识"><span>呆萌猫战甲信息库<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="主要导航"><a href="/" class="nav-active" aria-current="page">首页</a><a href="/rivens.html">裂罅工具</a><div class="intel-menu"><a href="/world.html">实时情报</a><button class="intel-menu-toggle" type="button" aria-label="展开实时情报快捷列表" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/world.html">仲裁</a><a href="/world.html?view=cycles">开放世界周期</a><a href="/world.html?view=fissures">虚空裂缝</a><a href="/world-summary.html">24 小时简表</a></div></div></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><option value="system">跟随系统</option><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option><option value="graphite">深灰</option></optgroup></select></label></header>
   <main class="arsenal-dashboard">
     <header class="dashboard-title">
       <h1>世界状态</h1>
@@ -57,6 +57,7 @@
             <div>
               <h3 id="dashboard-arbitration-title">正在读取排期…</h3>
               <p id="dashboard-arbitration-place"></p>
+
             </div>
             <div id="dashboard-arbitration-next" class="dashboard-arbitration-next"></div>
             <div class="dashboard-cycle-footer dashboard-arbitration-footer">
@@ -109,7 +110,7 @@
         </section>
       </div>
     </div>
-    <footer class="dashboard-footer"><a href="https://api.warframe.com/cdn/worldState.php">Digital Extremes 官方世界状态</a></footer>
+    <footer class="dashboard-footer">数据来源：<a href="https://oracle.browse.wf/worldState.min.json">browse.wf 世界状态镜像</a> · <a href="https://docs.tenno.tools/api/">Tenno Tools</a> · 仲裁排期与评级使用站内快照 · 开放世界周期使用站内周期资料。商人轮换参考 <a href="https://wiki.warframe.com/">WARFRAME Wiki</a>。</footer>
   </main>
 </body>
 </html>

@@ -22,6 +22,9 @@
     plum: { name: '绯夜', scheme: 'dark', inspiration: '绯夜 · 酒红表面与玫瑰色强调', colors: {
       bg:'#251A20', panel:'#35262D', side:'#2C2026', raised:'#463139', line:'#624951', control:'#B09AA0', text:'#F7EEF0', muted:'#DDC9CD', accent:'#F0BCC0', gold:'#EACB9C', 'button-text':'#351C23', 'button-hover':'#F8D6D6', hero:'#433039', 'slot-a':'#49343B', 'slot-b':'#382830', hover:'#533D43', error:'#FFBAC0', 'warning-bg':'#46382E', 'error-bg':'#502E35'
     }},
+    'graphite': { name: '深灰', scheme: 'dark', inspiration: '深灰 · 柔和石墨表面与低亮灰白文字', colors: {
+      bg:'#242424', panel:'#2D2D2D', side:'#292929', raised:'#363636', line:'#555555', control:'#A5A5A5', text:'#D6D6D6', muted:'#BFBFBF', accent:'#C8C8C8', gold:'#C8C8C8', 'button-text':'#262626', 'button-hover':'#D5D5D5', hero:'#323232', 'slot-a':'#393939', 'slot-b':'#303030', hover:'#3D3D3D', error:'#D2D2D2', 'warning-bg':'#363636', 'error-bg':'#3B3B3B'
+    }},
     'gray-dark': { name: '余烬', scheme: 'dark', inspiration: '余烬 · 暖炭表面与琥珀色强调', colors: {
       bg:'#201D1A', panel:'#302B26', side:'#27231F', raised:'#403831', line:'#615449', control:'#B0A296', text:'#F6F0E9', muted:'#D9CCC0', accent:'#EBC69B', gold:'#EACB9C', 'button-text':'#302117', 'button-hover':'#F4DFC1', hero:'#3E342D', 'slot-a':'#443A32', 'slot-b':'#332C26', hover:'#50443A', error:'#F1B3A9', 'warning-bg':'#423829', 'error-bg':'#4C302C'
     }}

@@ -7,23 +7,23 @@
   <meta name="darkreader-lock"><script src="/theme-palettes.js"></script><script src="/theme.js"></script>
   <title>仲裁时间表 · 呆萌猫战甲信息库</title>
   <meta name="description" content="查看当前、下一场和未来的 Warframe 仲裁任务，按节点评级识别任务并快速订阅本地开场提醒。">
-  <link rel="icon" type="image/png" href="/images/tenno-cat-icon-v1.png">
+  <link rel="icon" type="image/webp" href="/images/tenno-cat-icon-128.webp">
   <!-- Reversible local preview: remove this link and live-card-preview.css to restore the original cards. -->
   <!-- Roll back the timeline experiment by removing this section's CSS/JS/vendor links, timeline markup, progress bar, and timeline bridge hooks in time.js. -->
   <!-- Reversible precision-first timetable visual layer. -->
   <script src="/arbitration/time/reminders.js?v=20261003-3" defer></script>
   <script src="/arbitration/time/vendor/gsap.min.js?v=3.15.0" defer></script>
-  <script type="module" src="/arbitration/time/time.js?v=20261130-10"></script>
+  <script type="module" src="/arbitration/time/time.js?v=20261208-11"></script>
   <script type="module" src="/arbitration/time/timeline-preview.js?v=20261130-10"></script>
 
-<link rel="stylesheet" href="/arbitration-theme.css?v=20261204-2"><link rel="stylesheet" href="/shell.css?v=20261204-1">
-  <link rel="stylesheet" href="/world.css?v=20261204-3">
-  <script src="/world-cycles.js?v=20261204-1" defer></script>
+<link rel="stylesheet" href="/arbitration-theme.css?v=20261130-11"><link rel="stylesheet" href="/shell.css?v=20261130-11">
+  <link rel="stylesheet" href="/world.css">
+  <script src="/world-cycles.js" defer></script>
   <script src="/static-world-state.js?v=20261130-22" defer></script>
-  <script src="/world-state.js?v=20261204-2" defer></script></head>
+  <script src="/world-state.js?v=20261130-22" defer></script></head>
 <body class="arbitration-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
-  <div class="intel-header"><header class="topbar"><a class="brand" href="/" aria-label="呆萌猫战甲信息库 首页"><img src="/images/tenno-cat-icon-v1.png" alt="战甲猫标识"><span>呆萌猫战甲信息库<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="主要导航"><a href="/">首页</a><a href="/rivens.html">裂罅工具</a><a href="/world.html" class="nav-active" aria-current="page">实时情报</a></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option></optgroup></select></label></header>
+  <div class="intel-header"><header class="topbar"><a class="brand" href="/" aria-label="呆萌猫战甲信息库 首页"><img src="/images/tenno-cat-icon-128.webp" alt="战甲猫标识"><span>呆萌猫战甲信息库<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="主要导航"><a href="/">首页</a><a href="/rivens.html">裂罅工具</a><div class="intel-menu"><a href="/world.html" class="nav-active" aria-current="page">实时情报</a><button class="intel-menu-toggle" type="button" aria-label="展开实时情报快捷列表" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/world.html">仲裁</a><a href="/world.html?view=cycles">开放世界周期</a><a href="/world.html?view=fissures">虚空裂缝</a><a href="/world-summary.html">24 小时简表</a></div></div></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><option value="system">跟随系统</option><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option><option value="graphite">深灰</option></optgroup></select></label></header>
     <div class="intel-nav-frame"><nav class="intel-nav" aria-label="实时情报分页"><a href="/world.html" aria-current="page" data-intel="arbitration">仲裁</a><a href="/world.html?view=cycles" data-intel="cycles">开放世界周期</a><a href="/world.html?view=fissures" data-intel="fissures">虚空裂缝</a></nav></div>
   </div>
 
@@ -350,7 +350,6 @@
       </form>
     </dialog>
 
-  <p><a href="https://arbi.wfspeed.run/time/">时间表与评级来源 · WFSPEED</a></p>
     </div>
     <div id="world-state-content" class="world state-page" hidden>
       <section id="cycles" hidden><article class="cycle-card" id="cetus"><header><span class="cycle-location"></span><div class="cycle-footer"><h2 class="phase"></h2><time class="timer" aria-label="当前阶段倒计时"></time></div><progress max="1" aria-label="当前阶段进度"></progress></header><details open><summary>接下来两次切换</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section"><h3>钓鱼</h3><ul data-group="fish"><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong>喉鱼（Mawfish）</strong><span>加拉托赫特湖</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong>约格温（Yogwun）、库特-库特（Khut-Khut）</strong><span>内陆池塘</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong>塔洛（Tralok）</strong><span>海岸</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>诺格（Norg）</strong><span>大湖热点 · 诺格鱼饵</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>克苏尔（Cuthol）</strong><span>池塘热点 · 克苏尔鱼饵</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>盖拉佩德（Glappid）</strong><span>海岸热点 · 专用鱼饵</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>查克鳗（Charc Eel）</strong><span>湖泊</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>摩图斯肺鱼（Mortus Lungfish）</strong><span>内陆池塘，夜间更常见</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>古泊拉（Goopolla）</strong><span>海岸</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong>鲨客（Sharrac）、卡其那（Karkina）</strong><span>海岸热点 · 黄昏鱼饵</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>全时段</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong>阴暗鳐（Murkray）</strong><span>海岸热点 · 专用鱼饵</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">钓鱼资料</a></section>
@@ -390,8 +389,9 @@
   </template>
 </section>
 
-      <p id="fissure-sources" hidden><a href="https://api.warframe.com/cdn/worldState.php">官方世界状态</a> · <a href="https://docs.tenno.tools/api/">Tenno Tools 备用接口</a></p>
+      <p id="fissure-sources" hidden></p>
     </div>
+    <footer class="footnote"><details><summary>数据来源与设计参考</summary><p>仲裁排期、节点和默认评级使用站内快照；排期和节点资料来自 <a href="https://arbi.wf.wiki/">arbi.wf.wiki</a>，评级来自提供的评级图。仲裁页面参考旧版 arbi 网站设计，地图链接指向 <a href="https://arbi.wfspeed.run/">WFSPEED</a>。</p><p>虚空裂缝使用 <a href="https://oracle.browse.wf/worldState.min.json">browse.wf</a> 世界状态镜像，备用数据来自 <a href="https://docs.tenno.tools/api/">Tenno Tools</a>。开放世界周期使用站内资料；钓鱼和动物保育参考 <a href="https://wiki.warframe.com/w/Fishing">WARFRAME Wiki</a> 的钓鱼与<a href="https://wiki.warframe.com/w/Conservation">动物保育</a>资料。</p></details></footer>
   </main>
   <div id="map-availability-toast" class="map-availability-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 </body>

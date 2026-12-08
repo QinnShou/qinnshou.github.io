@@ -315,10 +315,20 @@
   function prepareImport(selected, stats) {
    if(stats.length<2||stats.length>4)return null;
    const pool=traitList(selected);
-   const aliases={'触发时间':'异常状态持续时间','触发持续时间':'异常状态持续时间'};
-   const key=label=>label.replace(/\s+/g,'').toLowerCase();
+   // International client strings and community/market aliases; provenance in RIVENS.md.
+   const aliases={
+    '触发时间':'异常状态持续时间','触发持续时间':'异常状态持续时间','秒连击持续时间':'连击持续时间',
+    '暴击率':'暴击几率','额外连击数几率':'额外连击几率','的几率获得额外连击数':'额外连击几率',
+    '的几率来获得连击数':'连击获取几率','重击准备速度':'重击蓄力速度','招架角度':'格挡角度',
+    '震地攻击伤害':'震地伤害','在重击时的近战伤害':'重击伤害',
+    '收起武器时弹匣每秒自动装填':'收起时装填弹匣',
+    '对奥罗金伤害':'对Orokin伤害','对科腐者伤害':'对Techrot伤害','对炽蛇军伤害':'对Scaldra伤害',
+    '对科普斯伤害':'对Corpus伤害','对克隆尼伤害':'对Grineer伤害','对感染者伤害':'对Infested伤害'
+   };
+   const key=label=>label.normalize('NFKC').replace(/\s+/g,'').replace(/^(对.+)的伤害$/i,'$1伤害').toLowerCase();
+   const normalizedAliases=new Map(Object.entries(aliases).map(([from,to])=>[key(from),key(to)]));
    const traits=stats.map(({name})=>pool.find(trait=>
-    trait.label.split('/').some(label=>key(label)===key(aliases[name]??name))));
+    trait.label.split('/').some(label=>key(label)===(normalizedAliases.get(key(name))??key(name)))));
    if(traits.some(trait=>!trait)||stats.some(stat=>!Number.isFinite(stat.value)))return null;
    const builds=[];
    for(const negative of [false,true]){

@@ -752,8 +752,8 @@ function visibleFutureEvents() {
   const mission = $("#mission-filter").value;
   const faction = $("#faction-filter").value;
   const mapOnly = Boolean($("#map-only-filter")?.checked);
-  return state.events.slice(state.currentIndex + 1).filter((event) => {
-    if (event.startsAt > end) return false;
+  const endIndex = end === Number.POSITIVE_INFINITY ? state.events.length : eventIndexAt(end) + 1;
+  return state.events.slice(state.currentIndex + 1, endIndex).filter((event) => {
     return matchesFilters(taskData(event), categories, query, planet, mission, faction, mapOnly);
   });
 }
@@ -835,7 +835,8 @@ function renderFutureList() {
   const now = Date.now() / 1000;
   const rangeEnd = state.rangeHours === 0 ? Number.POSITIVE_INFINITY : now + state.rangeHours * 3600;
   const nextEvent = state.currentIndex >= 0 ? state.events[state.currentIndex + 1] : null;
-  const withinKnownData = state.events.filter((event) => event.startsAt > now && event.startsAt <= rangeEnd).length;
+  const endIndex = rangeEnd === Number.POSITIVE_INFINITY ? state.events.length : eventIndexAt(rangeEnd) + 1;
+  const withinKnownData = Math.max(0, endIndex - (eventIndexAt(now) + 1));
   const rangeLabel = state.rangeHours === 0 ? "全部剩余轮次" : `未来 ${state.rangeHours === 2160 ? "90" : state.rangeHours === 8760 ? "365" : Math.round(state.rangeHours / 24)} 天`;
   const filteredSummary = all.length === withinKnownData ? `${withinKnownData} 场` : `共 ${withinKnownData} 场 · 筛选后 ${all.length} 场`;
   $("#future-summary").textContent = `${filteredSummary} · ${rangeLabel}`;

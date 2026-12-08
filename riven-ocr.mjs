@@ -124,15 +124,16 @@ function readFooter(items) {
   };
 }
 
-function readCard(items) {
+export function readCard(items) {
   const stats = [];
   const title = [];
   const lines = items.map(item => ({ ...item, text: item.text.trim().normalize('NFKC') }));
   let lastStat = -1;
   for (const [index, { text: line }] of lines.entries()) {
-    const match = valuePattern.exec(line);
+    const match = valuePattern.exec(line) ?? (/^收起武器时弹匣每秒自动装填\s*(\d[\d,.]*\s*%?)$/.test(line) ? /\d[\d,.]*\s*%?/.exec(line) : null);
     if (match) {
-      const name = line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '');
+      const prefix = line.slice(0, match.index).trim();
+      const name = prefix === '收起武器时弹匣每秒自动装填' ? prefix : line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '');
       const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
       stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
       lastStat = index;
@@ -140,7 +141,7 @@ function readCard(items) {
       stats.at(-1).name += line;
     } else if (!stats.length) title.push(line);
   }
-  for (const stat of stats) stat.name = stat.name.replace(/\s*\(重击时\s*[×xX]\s*2\s*\)\s*$/, '');
+  for (const stat of stats) stat.name = stat.name.replace(/\s*\((?:重击时\s*[×xX]\s*2|弓类武器效果加倍)\s*\)\s*$/, '');
   return { title, stats, footer: readFooter(lines.slice(lastStat + 1)) };
 }
 

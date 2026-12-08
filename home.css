@@ -301,9 +301,9 @@
 #dashboard-research .dashboard-group + .dashboard-group {padding-top:12px}
 .dashboard-weekly-hero {padding:16px;border-radius:8px;color:#fff;background-position:center;background-size:cover}
 .dashboard-weekly-hero h3 {color:#fff;text-shadow:0 1px 3px #000}
-.dashboard-weekly-hero.weekly-deep {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/laboratory.jpg')}
-.dashboard-weekly-hero.weekly-temporal {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/mall.png')}
-.dashboard-weekly-hero.weekly-icebind {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/icebind.png')}
+.dashboard-weekly-hero.weekly-deep {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/laboratory-optimized.webp')}
+.dashboard-weekly-hero.weekly-temporal {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/mall-optimized.webp')}
+.dashboard-weekly-hero.weekly-icebind {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/icebind-optimized.webp')}
 .dashboard-weekly-hero .dashboard-research-stages {margin:16px 0 0;gap:8px}
 .dashboard-weekly-hero .dashboard-research-stages li {border:0;background:#111a22b8;color:#fff;text-align:center}
 .dashboard-weekly-hero .dashboard-research-stages li::before {content:none}

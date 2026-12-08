@@ -283,3 +283,8 @@ body {transition:background-color .4s ease}
 #riven-ocr-ready[data-state="ready"]{background:light-dark(#287247,#71d499)}
 #riven-ocr-ready[data-state="busy"]{background:light-dark(#936200,#f5c456)}
 #riven-ocr-progress{width:min(130px,100%);height:6px;accent-color:light-dark(#936200,#f5c456)}
+
+/* Keep community recommendations distinct without bright blocks in graphite. */
+:root[data-theme="graphite"] .riven-attribute-card[data-community-positive],
+:root[data-theme="graphite"] .riven-attribute-card[data-community-positive]:enabled:hover {background:#514A3B;border-color:#82755A;color:#E5DCCB}
+:root[data-theme="graphite"] .riven-attribute-card[data-community-positive]:disabled {color:#D0C6B4}
