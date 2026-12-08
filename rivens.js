@@ -82,6 +82,6 @@
    return {success:true,message:message+(match.approximate?'武器名称有一个字缺失或识别不清，请核对。':'')+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+
     (build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'')};
   }
-  import('./riven-ocr.mjs').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
+  import('./riven-ocr.mjs?v=20261208-ocr-debug1').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}
 })();
