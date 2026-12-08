@@ -327,8 +327,18 @@
    };
    const key=label=>label.normalize('NFKC').replace(/\s+/g,'').replace(/^(对.+)的伤害$/i,'$1伤害').toLowerCase();
    const normalizedAliases=new Map(Object.entries(aliases).map(([from,to])=>[key(from),key(to)]));
-   const traits=stats.map(({name})=>pool.find(trait=>
-    trait.label.split('/').some(label=>key(label)===(normalizedAliases.get(key(name))??key(name)))));
+   let partial=false;
+   const traits=stats.map(({name})=>{
+    const text=normalizedAliases.get(key(name))??key(name);
+    const exact=pool.filter(trait=>trait.label.split('/').some(label=>key(label)===text));
+    if(exact.length)return exact.length===1?exact[0]:undefined;
+    if([...text].length<3)return;
+    const candidates=pool.filter(trait=>trait.label.split('/').some(label=>{
+     const target=key(label);
+     return [...target].length>=3&&(target.includes(text)||text.includes(target));
+    }));
+    if(candidates.length===1){partial=true;return candidates[0];}
+   });
    if(traits.some(trait=>!trait)||stats.some(stat=>!Number.isFinite(stat.value)))return null;
    const builds=[];
    for(const negative of [false,true]){
@@ -358,7 +368,9 @@
     }
     if(rolls.length===stats.length)builds.push({slots:next,rolls,error});
    }
-   return builds.sort((a,b)=>a.error-b.error)[0];
+   const build=builds.sort((a,b)=>a.error-b.error)[0];
+   if(build)build.partial=partial;
+   return build;
   }
 
   function applyImport(build,footer) {

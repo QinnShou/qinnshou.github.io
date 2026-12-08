@@ -60,8 +60,8 @@
    }
    builder.applyImport(build,footer);
    const message='已识别 '+weapon.zh+'，已填入 '+build.rolls.length+' 条属性。';
-   return {success:true,message:build.rolls.some(roll=>roll.approximate)
-    ? message+'部分品质按当前规则估算。' : message};
+   return {success:true,message:message+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+
+    (build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'')};
   }
   import('./riven-ocr.mjs').then(({enableRivenOcr})=>enableRivenOcr(importCard)).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}

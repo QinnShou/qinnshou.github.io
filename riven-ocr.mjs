@@ -133,7 +133,7 @@ export function readCard(items) {
     const match = valuePattern.exec(line) ?? (/^收起武器时弹匣每秒自动装填\s*(\d[\d,.]*\s*%?)$/.test(line) ? /\d[\d,.]*\s*%?/.exec(line) : null);
     if (match) {
       const prefix = line.slice(0, match.index).trim();
-      const name = prefix === '收起武器时弹匣每秒自动装填' ? prefix : line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '');
+      const name = prefix === '收起武器时弹匣每秒自动装填' ? prefix : line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '').replace(/^本(?=冰冻伤害)/, '');
       const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
       stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
       lastStat = index;
@@ -145,15 +145,37 @@ export function readCard(items) {
   return { title, stats, footer: readFooter(lines.slice(lastStat + 1)) };
 }
 
+export async function prepareOcrImage(image) {
+  const bitmap = await createImageBitmap(image);
+  try {
+    const scale = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1) return image;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    canvas.width = canvas.height = 0;
+    if (!blob) throw new Error('图片缩放失败');
+    return new File([blob], 'riven-ocr.jpg', { type: blob.type });
+  } finally {
+    bitmap.close();
+  }
+}
+
 export function enableRivenOcr(importCard) {
  void updateIndicator();
  async function recognize(image) {
   if (busy) return;
   busy = true;
+  let preparing = true;
   try {
+    setProgress('正在处理图片…');
+    const prepared = await prepareOcrImage(image);
+    preparing = false;
     engine ??= await loadEngine();
     setProgress('正在识别紫卡…');
-    const [card] = await engine.predict(image);
+    const [card] = await engine.predict(prepared);
     const parsed = readCard(card.items);
     const outcome = parsed.stats.length
       ? importCard(parsed)
@@ -161,7 +183,7 @@ export function enableRivenOcr(importCard) {
     setStatus(outcome.success ? 'ready' : 'error', outcome.message);
   } catch (error) {
     console.error(error);
-    setStatus('error', engine
+    setStatus('error', preparing ? '图片处理失败，请尝试其他图片。' : engine
       ? '识别失败，请重新粘贴或拖入截图。'
       : 'OCR 组件加载失败。若下载管理器拦截了请求，请暂停它对本页的接管后重试。');
   } finally {
