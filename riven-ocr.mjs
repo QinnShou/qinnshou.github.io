@@ -1,6 +1,7 @@
 const progress = document.getElementById('riven-ocr-progress');
 const indicator = document.getElementById('riven-ocr-ready');
 const availability = document.getElementById('riven-ocr-availability-text');
+const errorDetail = document.getElementById('riven-ocr-error-detail');
 const assets = [
   ['sdk.mjs', 10484212, 'text/javascript'],
   ['worker.js', 11341486, 'text/javascript'],
@@ -15,6 +16,8 @@ let busy = false;
 function setStatus(state, label) {
   indicator.dataset.state = state;
   availability.textContent = label;
+  errorDetail.hidden = true;
+  errorDetail.textContent = '';
 }
 
 function setProgress(label, value) {
@@ -42,7 +45,7 @@ async function updateIndicator() {
   const entries = await readAssets(await openCache());
   const cached = entries.every(entry => entry.cached);
   if (!busy) setStatus(cached ? 'ready' : 'missing',
-    cached ? 'PP-OCRv6T/WASM已加载' : '首次使用需要下载 OCR 组件（约 40.5 MB）');
+    engine ? 'OCR 已就绪' : cached ? 'OCR 组件已缓存，将在识别时启动' : '首次使用需要下载 OCR 组件（约 40.5 MB）');
 }
 
 async function loadEngine() {
@@ -54,9 +57,13 @@ async function loadEngine() {
   else setProgress('正在加载 OCR');
 
   let loaded = 0;
+  let stage = '读取 OCR 组件';
+  let code = 'OCR-CACHE';
   const urls = [];
   try {
     for (const { url, size, type, cached } of entries) {
+      stage = `${cached ? '读取缓存' : '下载组件'} ${new URL(url).pathname.split('/').pop()}`;
+      code = cached ? 'OCR-CACHE' : 'OCR-DOWNLOAD';
       let response = cached;
       if (!response) {
         const download = await fetch(url, { cache: 'no-store' });
@@ -79,7 +86,11 @@ async function loadEngine() {
     }
     setProgress('正在加载 OCR');
     const [sdk, worker, det, rec, mjs, wasm] = urls;
+    stage = '加载 OCR 脚本';
+    code = 'OCR-SCRIPT';
     const { PaddleOCR } = await import(sdk);
+    stage = '启动 OCR 引擎';
+    code = 'OCR-INIT';
     return await PaddleOCR.create({
       worker: { createWorker: () => new Worker(worker, { type: 'module' }) },
       textDetectionModelName: 'PP-OCRv6_tiny_det',
@@ -88,6 +99,10 @@ async function loadEngine() {
       textRecognitionModelAsset: { url: rec },
       ortOptions: { backend: 'wasm', numThreads: 1, wasmPaths: { mjs, wasm } },
     });
+  } catch (error) {
+    const failure = new Error(`${stage}：${error?.name || 'Error'}: ${error?.message || String(error)}`);
+    failure.code = code;
+    throw failure;
   } finally {
     urls.forEach(url => URL.revokeObjectURL(url));
   }
@@ -214,9 +229,11 @@ export function enableRivenOcr(importCard, onStart = () => {}) {
     setStatus(outcome.success ? 'ready' : 'error', outcome.message);
   } catch (error) {
     console.error(error);
-    setStatus('error', preparing ? '图片处理失败，请尝试其他图片。' : engine
-      ? '识别失败，请重新粘贴或拖入截图。'
-      : 'OCR 组件加载失败。若下载管理器拦截了请求，请暂停它对本页的接管后重试。');
+    const code = preparing ? 'OCR-IMAGE' : error?.code || (engine ? 'OCR-RECOGNIZE' : 'OCR-INIT');
+    const detail = String(error?.message || error).slice(0, 500);
+    setStatus('error', `${preparing ? '图片处理失败' : engine ? '识别失败' : 'OCR 组件启动失败'}（${code}）`);
+    errorDetail.textContent = detail;
+    errorDetail.hidden = false;
   } finally {
     progress.hidden = true;
     busy = false;

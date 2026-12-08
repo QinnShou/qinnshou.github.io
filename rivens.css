@@ -278,6 +278,7 @@ body {transition:background-color .4s ease}
 
 .riven-ocr-hint{margin:0}
 .riven-ocr-availability{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin:4px 0 0}
+#riven-ocr-error-detail{flex-basis:100%;padding-left:15px;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 #riven-ocr-ready{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
 #riven-ocr-ready:is([data-state="missing"],[data-state="error"]){background:light-dark(#a3353c,#ff858b)}
 #riven-ocr-ready[data-state="ready"]{background:light-dark(#287247,#71d499)}
