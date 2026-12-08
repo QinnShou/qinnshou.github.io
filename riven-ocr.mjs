@@ -94,6 +94,11 @@ async function loadEngine() {
 }
 
 const valuePattern = /(?:[+\-−]\s*\d[\d,.]*\s*%?|^[×xX]\s*\d[\d,.]*)/;
+const bounds = item => {
+  if (!item.poly?.length) return null;
+  const xs = item.poly.map(point => point[0]), ys = item.poly.map(point => point[1]);
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+};
 
 function readFooter(items) {
   const rankPattern = /^(?:段位|MR)\s*(\d{1,2})(?=\s|[⟲↻↺]|$)/i;
@@ -127,21 +132,46 @@ function readFooter(items) {
 export function readCard(items) {
   const stats = [];
   const title = [];
+  const titleItems = [];
   const lines = items.map(item => ({ ...item, text: item.text.trim().normalize('NFKC') }));
   let lastStat = -1;
+  let firstStat;
   for (const [index, { text: line }] of lines.entries()) {
+    const itemBox = bounds(lines[index]), firstBox = bounds(firstStat || {});
+    const inColumn = !firstBox || !itemBox || (itemBox.left + itemBox.right) / 2 >= firstBox.left - (firstBox.right - firstBox.left) * 0.5 && (itemBox.left + itemBox.right) / 2 <= firstBox.right + (firstBox.right - firstBox.left) * 0.5;
+    if (stats.length && inColumn && /^(?:段位|MR)\s*\d{1,2}(?=\s|[⟲↻↺]|$)/i.test(line)) break;
     const match = valuePattern.exec(line) ?? (/^收起武器时弹匣每秒自动装填\s*(\d[\d,.]*\s*%?)$/.test(line) ? /\d[\d,.]*\s*%?/.exec(line) : null);
     if (match) {
+      firstStat ??= lines[index];
       const prefix = line.slice(0, match.index).trim();
       const name = prefix === '收起武器时弹匣每秒自动装填' ? prefix : line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '').replace(/^本(?=冰冻伤害)/, '');
       const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
       stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
       lastStat = index;
-    } else if (stats.length && (/^\p{Script=Han}{1,3}$/u.test(line) || /^时\s*[×xX]\s*2\s*\)$/.test(line))) {
+    } else if (stats.length && inColumn && (/^\p{Script=Han}{1,3}$/u.test(line) || /^时\s*[×xX]\s*2\s*\)$/.test(line)) &&
+      (!itemBox || !bounds(lines[lastStat]) || itemBox.top - bounds(lines[lastStat]).bottom <= (bounds(lines[lastStat]).bottom - bounds(lines[lastStat]).top) * 1.5)) {
       stats.at(-1).name += line;
-    } else if (!stats.length) title.push(line);
+    } else if (!stats.length) { title.push(line); titleItems.push(lines[index]); }
   }
   for (const stat of stats) stat.name = stat.name.replace(/\s*\((?:重击时\s*[×xX]\s*2|弓类武器效果加倍)\s*\)\s*$/, '');
+  if (firstStat?.poly?.length && titleItems.some(item => item.poly?.length)) {
+    const xs = firstStat.poly.map(point => point[0]), ys = firstStat.poly.map(point => point[1]);
+    const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys);
+    const height = Math.max(...ys) - top;
+    const nearby = titleItems.filter(item => {
+      if (!item.poly?.length) return false;
+      const x = item.poly.map(point => point[0]), y = item.poly.map(point => point[1]);
+      const center = (Math.min(...x) + Math.max(...x)) / 2, bottom = Math.max(...y);
+      return center >= left && center <= right && bottom <= top && bottom >= top - height * 7;
+    });
+    title.splice(0, title.length, ...nearby.map(item => item.text));
+    for (let i = 0; i < nearby.length; i++) for (let j = i + 1; j < nearby.length; j++) {
+      const a = bounds(nearby[i]), b = bounds(nearby[j]);
+      const height = Math.max(a.bottom - a.top, b.bottom - b.top);
+      if (Math.abs(a.top - b.top) <= height * 0.5 && b.left >= a.right && b.left - a.right <= height * 1.5)
+        title.unshift(nearby[i].text + nearby[j].text);
+    }
+  }
   return { title, stats, footer: readFooter(lines.slice(lastStat + 1)) };
 }
 
@@ -163,11 +193,12 @@ export async function prepareOcrImage(image) {
   }
 }
 
-export function enableRivenOcr(importCard) {
+export function enableRivenOcr(importCard, onStart = () => {}) {
  void updateIndicator();
  async function recognize(image) {
   if (busy) return;
   busy = true;
+  onStart();
   let preparing = true;
   try {
     setProgress('正在处理图片…');

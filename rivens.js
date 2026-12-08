@@ -16,7 +16,7 @@
    if(primeId)hiddenVersions.set(weapon.id,primeId);
   }
   const selectableWeapons=data.weapons.filter(weapon=>!hiddenVersions.has(weapon.id));
-  let pinyinIndex={};
+  let pinyinIndex={},pendingImport=null;
   $('riven-variant').insertAdjacentHTML('beforeend',Object.entries(globalThis.RivenBuilder.variantNames).map(([id,label])=>`<option value="${id}">${esc(label)}</option>`).join(''));
   $('riven-family').insertAdjacentHTML('beforeend',Object.entries(data.families).map(([k,f])=>`<option value="${esc(k)}">${esc(f.label)}</option>`).join(''));
 
@@ -32,24 +32,43 @@
   }
   function filter(preferred){
    const query=$('riven-search').value.trim().toLowerCase(),family=$('riven-family').value,variant=$('riven-variant').value;
-   const weapons=selectableWeapons.filter(w=>(!family||w.family===family)&&(!variant||globalThis.RivenBuilder.variant(w.name)===variant)&&(!query||(w.zh+' '+w.name).toLowerCase().includes(query)||(pinyinIndex[w.zh]||[]).some(value=>value.includes(query.replace(/[\s'’-]/g,'')))));
+   const weapons=selectableWeapons.filter(w=>(!family||w.family===family)&&(!variant||globalThis.RivenBuilder.variant(w.name)===variant)&&(pendingImport?.candidates?pendingImport.candidates.has(w.id):(!query||(w.zh+' '+w.name).toLowerCase().includes(query)||(pinyinIndex[w.zh]||[]).some(value=>value.includes(query.replace(/[\s'’-]/g,''))))));
    $('riven-weapon').innerHTML=weapons.map(w=>`<option value="${esc(w.id)}">${esc(w.zh)} · ${esc(w.name)}</option>`).join('');
-   const keep=weapons.some(w=>w.id===preferred);
+   const keep=!pendingImport&&weapons.some(w=>w.id===preferred);
    if(keep)$('riven-weapon').value=preferred;
    else if(current)$('riven-weapon').insertAdjacentHTML('afterbegin','<option value="" disabled selected>请点击搜索结果确认武器</option>');
    $('riven-status').textContent=`${weapons.length} / ${selectableWeapons.length} 把可选武器 · 满级紫卡 · 统一 1.2 倍率 · 本地离线数据`;
-   if(keep||!current)render();else $('riven-status').textContent+=' · 点击结果确认切换';
+   if(pendingImport)$('riven-status').textContent=`请选择武器以应用已识别属性 · ${weapons.length} 个结果`;
+   if(keep||!current&&!pendingImport)render();else $('riven-status').textContent+=' · 点击结果确认切换';
   }
-  $('riven-search').addEventListener('input',()=>filter(current?.id));$('riven-family').addEventListener('change',()=>filter(current?.id));$('riven-variant').addEventListener('change',()=>filter(current?.id));$('riven-weapon').addEventListener('change',()=>{render();if(current&&$('riven-search').value.trim()){ $('riven-weapon-sidebar').classList.add('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded','false'); }});$('riven-weapon-toggle').addEventListener('click',()=>{const collapsed=$('riven-weapon-sidebar').classList.toggle('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded',String(!collapsed));});$('trait-search').addEventListener('input',render);
+  $('riven-search').addEventListener('input',()=>{if(pendingImport)pendingImport.candidates=null;filter(current?.id)});$('riven-family').addEventListener('change',()=>{if(pendingImport)pendingImport.candidates=null;filter(current?.id)});$('riven-variant').addEventListener('change',()=>{if(pendingImport)pendingImport.candidates=null;filter(current?.id)});$('riven-weapon').addEventListener('change',()=>{
+   if(pendingImport){
+    const chosen=selectableWeapons.find(w=>w.id===$('riven-weapon').value);
+    const build=chosen&&builder.prepareImport(chosen,pendingImport.stats);
+    if(!build){$('riven-ocr-ready').dataset.state='error';$('riven-ocr-availability-text').textContent='该武器无法匹配已识别的属性，请选择其他武器或重新识别。';$('riven-status').textContent='该武器无法匹配属性，请选择其他武器或重新识别。';return;}
+    const footer=pendingImport.footer;pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');render();builder.applyImport(build,footer);
+    $('riven-ocr-ready').dataset.state='ready';$('riven-ocr-availability-text').textContent='已选择 '+chosen.zh+'，已填入 '+build.rolls.length+' 条属性。'+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+(build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'');
+   }else render();
+   if(current&&$('riven-search').value.trim()){ $('riven-weapon-sidebar').classList.add('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded','false'); }
+  });$('riven-weapon-toggle').addEventListener('click',()=>{const collapsed=$('riven-weapon-sidebar').classList.toggle('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded',String(!collapsed));});$('trait-search').addEventListener('input',render);
   $('riven-version').textContent=`规则核对：${data.checked} / ${data.version} · WFCD ${data.audit.wfcdCommit.slice(0,12)} (${data.audit.wfcdCommittedAt}) · 普通基数快照 2026-10-22 · 融合基表 ${data.audit.fusion.baselineDate} · 资格表快照 ${data.audit.community.snapshotDate}（网站更新 ${data.audit.community.websiteUpdated}） · 基数 SHA256：${data.sourceSha256}`;
   fetch('/riven-pinyin.json').then(response=>response.ok?response.json():{}).then(index=>{pinyinIndex=index;if($('riven-search').value.trim())filter(current?.id);}).catch(()=>{});
   const selected=new URL(location.href).searchParams.get('weapon');filter(hiddenVersions.get(selected)||selected||selectableWeapons.find(w=>w.name==='Torid')?.id);
   function importCard({title,stats,footer}){
-   const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/[\s·]/g,'');
-   const lines=title.map(normalize);
-   const names=data.weapons.flatMap(weapon=>[weapon.zh,weapon.name].map(name=>({weapon,name:normalize(name)})));
-   const match=names.filter(({name})=>lines.some(line=>line.startsWith(name))).sort((a,b)=>b.name.length-a.name.length)[0];
-   if(!match)return {message:'未能确认截图中的武器，请粘贴包含完整卡名的截图。'};
+   const match=globalThis.RivenBuilder.matchOcrWeapon(title,data.weapons);
+   if(!match){
+    const fragment=title.map(line=>line.normalize('NFKC').match(/^\s*([\p{Script=Han}·]{2,})/u)?.[1]||'').sort((a,b)=>b.length-a.length)[0]||'';
+    const candidates=globalThis.RivenBuilder.ocrWeaponCandidates(title,data.weapons);
+    const ids=new Set(candidates.map(w=>hiddenVersions.get(w.id)||w.id));
+    pendingImport={stats,footer,candidates:ids.size?ids:null};
+    $('riven-search').value=fragment;
+    $('riven-family').value='';$('riven-variant').value='';
+    $('riven-weapon-sidebar').classList.remove('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded','true');
+    $('riven-status').classList.remove('riven-status-visually-hidden');
+    if(!ids.size)$('riven-search').value='';
+    filter();$('riven-weapon').focus({preventScroll:true});$('riven-weapon-sidebar').scrollIntoView({block:'nearest'});
+    return {success:true,message:ids.size?'武器名称不完整，请在武器选择中确认；属性已保留。':'未能确定武器，请在武器选择中搜索并确认；属性已保留。'};
+   }
    const id=hiddenVersions.get(match.weapon.id)||match.weapon.id;
    const weapon=current?.id===id?current:selectableWeapons.find(item=>item.id===id);
    const build=weapon&&builder.prepareImport(weapon,stats);
@@ -60,9 +79,9 @@
    }
    builder.applyImport(build,footer);
    const message='已识别 '+weapon.zh+'，已填入 '+build.rolls.length+' 条属性。';
-   return {success:true,message:message+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+
+   return {success:true,message:message+(match.approximate?'武器名称有一个字缺失或识别不清，请核对。':'')+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+
     (build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'')};
   }
-  import('./riven-ocr.mjs').then(({enableRivenOcr})=>enableRivenOcr(importCard)).catch(console.error);
+  import('./riven-ocr.mjs').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}
 })();

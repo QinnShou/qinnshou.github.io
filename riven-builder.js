@@ -2,6 +2,38 @@
  const R=typeof module!=='undefined'&&module.exports?require('./riven-rules.js'):scope.RivenRules;
  const variantNames={normal:'普通',prime:'Prime',prisma:'Prisma',wraith:'Wraith',vandal:'Vandal',kuva:'Kuva',tenet:'Tenet',coda:'Coda',dex:'Dex',mk1:'MK1',mara:'Mara',syndicate:'集团'};
  function variant(name){for(const key of ['prime','prisma','wraith','vandal','kuva','tenet','coda','dex','mk1','mara'])if(new RegExp('(?:^|[ -])'+key+'(?:$|[ -])','i').test(name))return key;return /\b(Synoid|Sancti|Rakta|Vaykor|Telos|Secura)\b/i.test(name)?'syndicate':'normal';}
+ function matchOcrWeapon(title,weapons){
+  const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/[\s·]/g,'');
+  const lines=title.map(normalize);
+  const names=weapons.flatMap(weapon=>[weapon.zh,weapon.name].map(name=>({weapon,name:normalize(name)})));
+  const exact=names.filter(({name})=>name&&lines.some(line=>line.startsWith(name))).sort((a,b)=>b.name.length-a.name.length);
+  if(exact.length){
+   const matches=exact.filter(item=>item.name.length===exact[0].name.length);
+   return new Set(matches.map(item=>item.weapon.id)).size===1?{weapon:matches[0].weapon,approximate:false}:null;
+  }
+  const candidates=weapons.filter(weapon=>{
+   const name=normalize(weapon.zh), chars=Array.from(name);
+   return /^[\p{Script=Han}]{4,}$/u.test(name)&&lines.some(line=>{
+    const visible=Array.from(line.match(/^\p{Script=Han}+/u)?.[0]||'');
+    if(visible.length===chars.length)return visible.filter((char,index)=>char!==chars[index]).length===1;
+    if(visible.length===chars.length-1)return chars.some((_,index)=>chars.filter((_,i)=>i!==index).join('')===visible.join(''));
+    return false;
+   });
+  });
+  return candidates.length===1?{weapon:candidates[0],approximate:true}:null;
+ }
+ function ocrWeaponCandidates(title,weapons){
+  const fragments=title.map(line=>line.normalize('NFKC').match(/^\s*([\p{Script=Han}·]{2,})/u)?.[1]?.replace(/·/g,'')).filter(Boolean);
+  if(!fragments.length)return [];
+  const fragment=fragments.reduce((a,b)=>b.length>a.length?b:a);
+  return weapons.filter(weapon=>{
+   const name=weapon.zh.replace(/[\s·]/g,'');
+   if(name.includes(fragment))return true;
+   if(fragment.length>=3&&name.length===fragment.length+1&&Array.from(name).some((_,index)=>Array.from(name).filter((_,i)=>i!==index).join('')===fragment))return true;
+   if(fragment.length<4||name.length!==fragment.length)return false;
+   return Array.from(name).filter((char,index)=>char!==Array.from(fragment)[index]).length===1;
+  });
+ }
  // Affixes from the bundled WFSim Riven stat tables.
  const affixes={
  "splice:弹药效率": [
@@ -701,5 +733,5 @@
   }
   return {setWeapon,prepareImport,applyImport};
  }
- const api={readyFusions,fusionHints,communityExpression,communityPriorities,variant,variantNames,layoutFor,eligible,extremes,insert,create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else scope.RivenBuilder=api;
+ const api={readyFusions,fusionHints,communityExpression,communityPriorities,variant,variantNames,matchOcrWeapon,ocrWeaponCandidates,layoutFor,eligible,extremes,insert,create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else scope.RivenBuilder=api;
 })(globalThis);
