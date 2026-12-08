@@ -576,7 +576,7 @@
     previewDetails={
      weapon:weapon.id,polarity:polarities[Math.floor(Math.random()*3)],
      rank:importedFooter?.rank??(8+Math.floor(Math.random()*9)),
-     rolls:importedFooter?.rolls??(9+Math.floor(Math.random()*91)),
+     rolls:importedFooter?.rolls??(importedFooter ? '?' : 9+Math.floor(Math.random()*91)),
     };
    }
    const chosen=slots.map((trait,index)=>trait?{trait,index}:null).filter(Boolean);

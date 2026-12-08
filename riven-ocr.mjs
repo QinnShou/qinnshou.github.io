@@ -115,32 +115,53 @@ const bounds = item => {
   return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 };
 
-function readFooter(items) {
+function readFooter(items, firstStat) {
   const rankPattern = /^(?:段位|MR)\s*(\d{1,2})(?=\s|[⟲↻↺]|$)/i;
   const rollPattern = /^(?:循环(?:次数)?\s*[：:]?|[⟲↻↺○〇Oo])\s*(\d+)\s*次?$/;
-  const rankItem = items.find(({ text }) => rankPattern.test(text));
+  const statBox = bounds(firstStat || {});
+  const rankItem = items.find(item => {
+    if (!rankPattern.test(item.text)) return false;
+    const box = bounds(item);
+    if (!statBox || !box) return true;
+    const center = (box.left + box.right) / 2, width = statBox.right - statBox.left;
+    return center >= statBox.left - width * 0.5 && center <= statBox.right + width * 0.5;
+  });
   const rankMatch = rankItem?.text.match(rankPattern);
   const rank = Number(rankMatch?.[1]);
   const inlineCount = rankMatch ? rankItem.text.slice(rankMatch[0].length).trim() : '';
-  const labeledRolls = [inlineCount, ...items.map(item => item.text)]
+  const rankBox = bounds(rankItem || {});
+  const row = rankBox ? items.filter(item => {
+    const box = bounds(item);
+    if (!box) return false;
+    const middle = (rankBox.top + rankBox.bottom) / 2;
+    const width = rankBox.right - rankBox.left;
+    return box.top <= middle && box.bottom >= middle && box.left >= rankBox.left && box.left <= rankBox.right + width * 6;
+  }) : (statBox ? [] : items);
+  const labeledRolls = [inlineCount, ...row.map(item => item.text)]
     .map(text => text?.match(rollPattern)?.[1]).find(value => value !== undefined);
 
   let rolls = Number(labeledRolls ?? inlineCount.match(/^\d+$/)?.[0]);
+  let rollsUncertain = false;
   // Tiny sometimes reads the circular arrow as a leading zero.
   // A bare number is only treated as the count when it lines up with the rank.
   if (!Number.isSafeInteger(rolls) && rankItem?.poly?.length) {
     const xs = rankItem.poly.map(point => point[0]);
     const ys = rankItem.poly.map(point => point[1]);
     const middle = (Math.min(...ys) + Math.max(...ys)) / 2;
-    const counts = items.filter(({ text, poly }) => /^\d+$/.test(text) && poly?.length &&
+    const counts = row.filter(({ text, poly }) => /^\d+$/.test(text) && poly?.length &&
       Math.min(...poly.map(point => point[0])) > Math.max(...xs) &&
       Math.min(...poly.map(point => point[1])) <= middle &&
       Math.max(...poly.map(point => point[1])) >= middle);
-    if (counts.length === 1) rolls = Number(counts[0].text);
+    if (counts.length === 1) {
+      const count = counts[0];
+      if (/^[1-9]\d{2,}$/.test(count.text) && Number.isFinite(count.score) && count.score < 0.9) rollsUncertain = true;
+      else rolls = Number(count.text);
+    }
   }
   return {
     rank: rank >= 8 && rank <= 16 ? rank : undefined,
     rolls: Number.isSafeInteger(rolls) && rolls >= 0 ? rolls : undefined,
+    ...(rollsUncertain ? { rollsUncertain: true } : {}),
   };
 }
 
@@ -177,7 +198,8 @@ export function readCard(items) {
       if (!item.poly?.length) return false;
       const x = item.poly.map(point => point[0]), y = item.poly.map(point => point[1]);
       const center = (Math.min(...x) + Math.max(...x)) / 2, bottom = Math.max(...y);
-      return center >= left && center <= right && bottom <= top && bottom >= top - height * 7;
+      const middleY = (Math.min(...y) + bottom) / 2;
+      return center >= left && center <= right && middleY < top && bottom <= top + height * 0.6 && bottom >= top - height * 7;
     });
     title.splice(0, title.length, ...nearby.map(item => item.text));
     for (let i = 0; i < nearby.length; i++) for (let j = i + 1; j < nearby.length; j++) {
@@ -187,7 +209,7 @@ export function readCard(items) {
         title.unshift(nearby[i].text + nearby[j].text);
     }
   }
-  return { title, stats, footer: readFooter(lines.slice(lastStat + 1)) };
+  return { title, stats, footer: readFooter(lines.slice(lastStat + 1), firstStat) };
 }
 
 export async function prepareOcrImage(image) {

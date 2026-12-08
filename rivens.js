@@ -47,7 +47,7 @@
     const build=chosen&&builder.prepareImport(chosen,pendingImport.stats);
     if(!build){$('riven-ocr-ready').dataset.state='error';$('riven-ocr-availability-text').textContent='该武器无法匹配已识别的属性，请选择其他武器或重新识别。';$('riven-status').textContent='该武器无法匹配属性，请选择其他武器或重新识别。';return;}
     const footer=pendingImport.footer;pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');render();builder.applyImport(build,footer);
-    $('riven-ocr-ready').dataset.state='ready';$('riven-ocr-availability-text').textContent='已选择 '+chosen.zh+'，已填入 '+build.rolls.length+' 条属性。'+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+(build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'');
+    $('riven-ocr-ready').dataset.state='ready';$('riven-ocr-availability-text').textContent='已选择 '+chosen.zh+'，已填入 '+build.rolls.length+' 条属性。'+(footer?.rollsUncertain?'循环次数识别不确定，请核对。':'')+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+(build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'');
    }else render();
    if(current&&$('riven-search').value.trim()){ $('riven-weapon-sidebar').classList.add('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded','false'); }
   });$('riven-weapon-toggle').addEventListener('click',()=>{const collapsed=$('riven-weapon-sidebar').classList.toggle('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded',String(!collapsed));});$('trait-search').addEventListener('input',render);
@@ -79,9 +79,9 @@
    }
    builder.applyImport(build,footer);
    const message='已识别 '+weapon.zh+'，已填入 '+build.rolls.length+' 条属性。';
-   return {success:true,message:message+(match.approximate?'武器名称有一个字缺失或识别不清，请核对。':'')+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+
+   return {success:true,message:message+(footer?.rollsUncertain?'循环次数识别不确定，请核对。':'')+(match.approximate?'武器名称有一个字缺失或识别不清，请核对。':'')+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+
     (build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'')};
   }
-  import('./riven-ocr.mjs?v=20261208-ocr-debug1').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
+  import('./riven-ocr.mjs?v=20261209-riven-ocr1').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}
 })();
