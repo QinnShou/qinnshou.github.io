@@ -2,9 +2,13 @@ const progress = document.getElementById('riven-ocr-progress');
 const indicator = document.getElementById('riven-ocr-ready');
 const availability = document.getElementById('riven-ocr-availability-text');
 const errorDetail = document.getElementById('riven-ocr-error-detail');
+// The static builder replaces this marker with a shared payload and two script slices.
+const splitScripts = [["shared-75fa0aa0c8d9347a.bin",10154696,"application/octet-stream","shared"],["sdk-f3511b7419c16343.bin",329516,"text/javascript",152682],["worker-cc5ff81a2c9de7d9.bin",1186790,"text/javascript",354021]];
 const assets = [
+  ...(splitScripts || [
   ['sdk.mjs', 10484212, 'text/javascript'],
   ['worker.js', 11341486, 'text/javascript'],
+  ]),
   ['det-model.txt', 1792000, 'application/octet-stream'],
   ['rec-model.txt', 4526080, 'application/octet-stream'],
   ['ort-wasm-simd-threaded.mjs', 24274, 'text/javascript'],
@@ -30,14 +34,14 @@ function setProgress(label, value) {
 const openCache = () => globalThis.caches?.open('tenno-riven-ocr-0.4.2-v1').catch(() => null);
 
 function readAssets(cache) {
-  return Promise.all(assets.map(async ([name, size, type]) => {
+  return Promise.all(assets.map(async ([name, size, type, offset]) => {
     const url = new URL(`./ocr-v6-tiny/${name}`, import.meta.url).href;
     const cached = await cache?.match(url).catch(() => undefined);
     if (cached && Number(cached.headers.get('Content-Length')) !== size) {
       await cache.delete(url).catch(() => {});
-      return { url, size, type };
+      return { url, size, type, offset };
     }
-    return { url, size, type, cached };
+    return { url, size, type, cached, offset };
   }));
 }
 
@@ -45,7 +49,8 @@ async function updateIndicator() {
   const entries = await readAssets(await openCache());
   const cached = entries.every(entry => entry.cached);
   if (!busy) setStatus(cached ? 'ready' : 'missing',
-    engine ? 'OCR 已就绪' : cached ? 'OCR 组件已缓存，将在识别时启动' : '首次使用需要下载 OCR 组件（约 40.5 MB）');
+    engine ? 'OCR 已就绪' : cached ? 'OCR 组件已缓存，将在识别时启动' :
+      '首次使用需要下载 OCR 组件（约 ' + (entries.reduce((sum,e)=>sum+(e.cached ? 0 : e.size),0)/1e6).toFixed(1) + ' MB）');
 }
 
 async function loadEngine() {
@@ -61,7 +66,8 @@ async function loadEngine() {
   let code = 'OCR-CACHE';
   const urls = [];
   try {
-    for (const { url, size, type, cached } of entries) {
+    let shared;
+    for (const { url, size, type, cached, offset } of entries) {
       stage = `${cached ? '读取缓存' : '下载组件'} ${new URL(url).pathname.split('/').pop()}`;
       code = cached ? 'OCR-CACHE' : 'OCR-DOWNLOAD';
       let response = cached;
@@ -82,7 +88,15 @@ async function loadEngine() {
         });
         await cache?.put(url, response.clone()).catch(() => {});
       }
-      urls.push(URL.createObjectURL(await response.blob()));
+      let blob = await response.blob();
+      if (offset === 'shared') {
+        shared = blob;
+        continue;
+      }
+      if (Number.isInteger(offset)) {
+        blob = new Blob([blob.slice(0, offset), shared, blob.slice(offset)], { type });
+      }
+      urls.push(URL.createObjectURL(blob));
     }
     setProgress('正在加载 OCR');
     const [sdk, worker, det, rec, mjs, wasm] = urls;

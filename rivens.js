@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id),R=globalThis.RivenRules;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  try{
-  const response=await fetch('/riven-data.json');if(!response.ok)throw Error('紫卡数据读取失败');const data=await response.json();let current;const builder=globalThis.RivenBuilder.create(data);
+  const response=await fetch('/riven-data.json?v=20261218');if(!response.ok)throw Error('紫卡数据读取失败');const data=await response.json();let current;const builder=globalThis.RivenBuilder.create(data);
   const primeByBase=new Map();
   for(const weapon of data.weapons){
    if(/ Prime$/i.test(weapon.name)){
@@ -51,9 +51,9 @@
    }else render();
    if(current&&$('riven-search').value.trim()){ $('riven-weapon-sidebar').classList.add('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded','false'); }
   });$('riven-weapon-toggle').addEventListener('click',()=>{const collapsed=$('riven-weapon-sidebar').classList.toggle('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded',String(!collapsed));});$('trait-search').addEventListener('input',render);
-  $('riven-version').textContent=`规则核对：${data.checked} / ${data.version} · WFCD ${data.audit.wfcdCommit.slice(0,12)} (${data.audit.wfcdCommittedAt}) · 普通基数快照 2026-10-22 · 融合基表 ${data.audit.fusion.baselineDate} · 资格表快照 ${data.audit.community.snapshotDate}（网站更新 ${data.audit.community.websiteUpdated}） · 基数 SHA256：${data.sourceSha256}`;
-  fetch('/riven-pinyin.json').then(response=>response.ok?response.json():{}).then(index=>{pinyinIndex=index;if($('riven-search').value.trim())filter(current?.id);}).catch(()=>{});
-  const selected=new URL(location.href).searchParams.get('weapon');filter(hiddenVersions.get(selected)||selected||selectableWeapons.find(w=>w.name==='Torid')?.id);
+  $('riven-version').textContent=`规则核对：${data.checked} / ${data.version} · WFCD ${data.audit.wfcdCommit.slice(0,12)} (${data.audit.wfcdCommittedAt}) · 新增武器 WFCD ${data.audit.tauCommit.slice(0,12)} · 物理伤害已更新至 Tau · 原始基数快照 2026-10-22 · 融合基表 ${data.audit.fusion.baselineDate} · 资格表快照 ${data.audit.community.snapshotDate}（核对日期 ${data.audit.community.retrieved}） · 基数 SHA256：${data.sourceSha256}`;
+  fetch('/riven-pinyin.json?v=20261218').then(response=>response.ok?response.json():{}).then(index=>{pinyinIndex=index;if($('riven-search').value.trim())filter(current?.id);}).catch(()=>{});
+  const selected=new URL(location.href).searchParams.get('weapon')?.replace('/TnDoppelgangerGrimoire','/TnGrimoire');filter(hiddenVersions.get(selected)||selected||selectableWeapons.find(w=>w.name==='Torid')?.id);
   function importCard({title,stats,footer}){
    const match=globalThis.RivenBuilder.matchOcrWeapon(title,data.weapons);
    if(!match){
@@ -82,6 +82,6 @@
    return {success:true,message:message+(footer?.rollsUncertain?'循环次数识别不确定，请核对。':'')+(match.approximate?'武器名称有一个字缺失或识别不清，请核对。':'')+(build.partial?'部分属性根据文字片段匹配，请核对。':'')+
     (build.rolls.some(roll=>roll.approximate)?'部分品质按当前规则估算。':'')};
   }
-  import('./riven-ocr.mjs?v=20261209-riven-ocr1').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
+  import('./riven-ocr.mjs?v=20261218-split').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
  }catch(error){$('riven-status').textContent='加载失败：'+error.message;}
 })();

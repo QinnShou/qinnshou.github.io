@@ -313,10 +313,20 @@
 .dashboard-weekly-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .dashboard-weekly-heading .dashboard-alert-check {font-size:13px}
 .dashboard-vendor-weapons {border-top:1px solid var(--line)}
-.dashboard-vendor-weapons > a {display:inline-block;margin:2px 0 6px;color:var(--accent);font-size:13px}
-.dashboard-vendor-weapon-row {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
-.dashboard-vendor-weapon-row input {width:116px;min-width:0;padding:5px 7px;background:var(--panel);color:var(--text);border:1px solid var(--control);border-radius:4px}
-.dashboard-vendor-weapon-row label {font-size:13px}
+#dashboard-circuit > p, #dashboard-teshin .rotation-focus {text-wrap:balance}
+#dashboard-teshin {border-top:1px solid var(--line);padding-bottom:0}
+.dashboard-rotation h3 {margin:0;font-size:16px}
+.dashboard-rotation p {margin:4px 0;line-height:1.65;text-wrap:pretty}
+.dashboard-rotation summary {cursor:pointer;color:var(--accent);padding:5px 0;font-size:13px}
+.dashboard-rotation .dashboard-row {justify-content:flex-start;font-size:13px}
+.dashboard-rotation time {color:var(--muted);font-variant-numeric:tabular-nums}
+.dashboard-rotation .rotation-focus {color:var(--accent);font-weight:600}
+.dashboard-vendor-weapons a {color:var(--accent);font-size:13px}
+.dashboard-rotation .rotation-names {display:flex;flex-wrap:wrap;gap:2px 16px;line-height:1.7}
+.dashboard-rotation .rotation-names > span {white-space:nowrap}
+.dashboard-rotation .rotation-names [lang=en] {font-size:13px;color:var(--muted)}
+#dashboard-circuit .dashboard-rotation > .dashboard-weekly-note {display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+#dashboard-circuit .dashboard-row {align-items:baseline}
 .dashboard-reminder {position:fixed;right:20px;bottom:20px;z-index:50;width:min(380px,calc(100vw - 32px));max-height:min(55vh,440px);overflow:auto;padding:14px 16px;border:1px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px #0005}
 .dashboard-reminder[hidden] {display:none}
 .dashboard-reminder > strong {display:block;margin-bottom:8px;font-size:15px}

@@ -11,6 +11,7 @@
     ['weekly', root.querySelector('section[aria-labelledby="dashboard-weekly-title"]'), '本周任务'],
     ['dispatch', document.getElementById('dashboard-dispatch-fold'), '每日与每周'],
     ['market', root.querySelector('section[aria-labelledby="dashboard-market-title"]'), '商人'],
+    ['rotations', root.querySelector('section[aria-labelledby="dashboard-rotation-title"]'), '武器与战甲轮换'],
     ['news', document.getElementById('dashboard-news-section'), '官方公告']
   ];
   const key = 'tenno-dashboard-order-v1';
@@ -18,6 +19,7 @@
   try { const value = JSON.parse(localStorage.getItem(key)); if (Array.isArray(value)) saved = value; } catch {}
   if (saved.includes('live') && !saved.includes('fissures')) saved.splice(saved.indexOf('live') + 1, 0, 'fissures');
   const rank = new Map(saved.map((id, index) => [id, index]));
+  if (rank.has('market') && !rank.has('rotations')) rank.set('rotations', rank.get('market') + 0.5);
   items.sort((a, b) => (rank.get(a[0]) ?? 100) - (rank.get(b[0]) ?? 100));
   const grid = document.createElement('div');
   grid.className = 'dashboard-sort-grid';

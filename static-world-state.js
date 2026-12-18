@@ -97,10 +97,6 @@ function normalizeOverview(world, now = Date.now()/1000) {
     trader:trader ? {...window(trader),place:location(trader.Node),stock:list(trader.Manifest).length} : null,
     deal:deal ? {...window(deal),name:itemName(deal.StoreItem),price:deal.SalePrice,original:deal.OriginalPrice,
       stock:Math.max(0,deal.AmountTotal-deal.AmountSold)} : null,
-    nightwave:list(world.SeasonInfo?.ActiveChallenges).filter(active).map(row => {
-      const key='/Lotus/Language/NightwaveChallenges/Challenge_'+row.Challenge?.split('/').at(-1)+'_Name';
-      return {...window(row),name:locale[key],daily:row.Daily===true,elite:row.Elite===true};
-    }).filter(row => row.name),
     news:list(world.Events).flatMap(row => {
       const messages=list(row.Messages);
       const zh=messages.find(m => m.LanguageCode==='zh');
@@ -116,7 +112,7 @@ function normalizeOverview(world, now = Date.now()/1000) {
 
   let dictionaries;
   const mirror='https://oracle.browse.wf/worldState.min.json';
-  const supplement='https://api.tenno.tools/worldstate/pc/challenges,invasions';
+  const supplement='https://api.tenno.tools/worldstate/pc/invasions';
   async function request(url) {
     const response=await fetch(url,{signal:AbortSignal.timeout(10000)});
     if (!response.ok) throw Error('HTTP '+response.status);
@@ -135,9 +131,7 @@ function normalizeOverview(world, now = Date.now()/1000) {
       dictionaries=undefined;
       throw error;
     });
-    const [main,dict,extra]=await Promise.all([
-      request(mirror),dictionaries,request(supplement).then(result => result.data).catch(() => null)
-    ]);
+    const [main,dict]=await Promise.all([request(mirror),dictionaries]);
     ({nodes,locale,items}=dict);
     const time=Date.parse(main.response.headers.get('Last-Modified'))/1000;
     const now=Date.now()/1000;
@@ -145,14 +139,19 @@ function normalizeOverview(world, now = Date.now()/1000) {
       throw Error('Invalid or stale world-state mirror');
     }
     const result=normalizeOverview({...main.data,Time:time},now);
-    if (!Array.isArray(main.data.Invasions)) result.invasions=extra?.invasions?.data?.filter(row => !row.completed).map(row => ({
-      id:row.id,start:row.start,
-      place:locationLabel(row.location),attacker:row.factionAttacker,defender:row.factionDefender,
-      attackRewards:rewardPairs(row.rewardsAttacker),defendRewards:rewardPairs(row.rewardsDefender)
-    })) ?? null;
-    result.nightwave=extra?.challenges?.data?.flatMap(season => season.challenges || [])
-      .filter(row => row.start<=now && now<row.end)
-      .map(row => ({name:row.description,start:row.start,end:row.end,daily:row.daily,elite:!row.daily && row.xpAmount>=7000})) ?? null;
+    if (!Array.isArray(main.data.Invasions)) {
+      result.invasions=null;
+      // The fissure page never needs this request.
+      result.loadInvasions=async () => {
+        const {data}=await request(supplement);
+        if (!Array.isArray(data?.invasions?.data)) throw Error('Invalid invasion data');
+        return data.invasions.data.filter(row => !row.completed).map(row => ({
+          id:row.id,start:row.start,
+          place:locationLabel(row.location),attacker:row.factionAttacker,defender:row.factionDefender,
+          attackRewards:rewardPairs(row.rewardsAttacker),defendRewards:rewardPairs(row.rewardsDefender)
+        }));
+      };
+    }
     return result;
   };
 })();

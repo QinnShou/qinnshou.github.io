@@ -703,7 +703,7 @@
   $('riven-fusion-options').addEventListener('input',event=>{if(event.target.dataset.fusionMaterial!==undefined)changeFusionMaterial(event);});
   $('riven-fusion-options').addEventListener('click',event=>{const button=event.target.closest('[data-fusion-polarity]');if(button&&!button.disabled)changeFusionMaterial({target:button});});
   $('riven-attribute-kind').addEventListener('change',paintLibrary);
-  fetch('/riven-community.json').then(r=>r.ok?r.json():null).then(result=>{
+  fetch('/riven-community.json?v=20261218').then(r=>r.ok?r.json():null).then(result=>{
    communityLoaded=true;
    community=result?.entries&&result?.byWeapon?result:null;
    if(weapon){
@@ -715,7 +715,7 @@
    awaitingRecommendation=false;
   }).catch(()=>{communityLoaded=true;awaitingRecommendation=false;if(weapon)paintCommunity();});
   fetch('/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();paintFusionPlanner();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
-  fetch('/assets.json').then(r=>r.ok?r.json():{}).then(map=>{assets=map;if(weapon)paintWeapon();}).catch(()=>{});
+  fetch('/assets.json?v=20261218').then(r=>r.ok?r.json():{}).then(map=>{assets=map;if(weapon)paintWeapon();}).catch(()=>{});
   function paintWeapon(){const art=assets[weapon.id];$('riven-weapon-art').hidden=!art;if(art)$('riven-weapon-art').src=art;$('riven-weapon-title').textContent=weapon.zh;$('riven-weapon-en').textContent=weapon.name;$('riven-variant-label').textContent=variantNames[variant(weapon.name)];}
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){

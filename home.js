@@ -272,6 +272,29 @@
       return group(mode,node('span','',events.length+' 项开放'),rows,'当前无任务');
     }));
   }
+  function renderInvasions(data, failed=false) {
+    if (!data.invasions) {
+      $('operations').replaceChildren(empty(failed ? '入侵数据暂不可用' : '正在读取入侵…'));
+      return;
+    }
+    const invasions=(data.invasions || []).map(task => row(place(task.place),
+      [task.attacker+' '+rewards(task.attackRewards),task.defender+' '+rewards(task.defendRewards)].join('  /  ')));
+    $('operations').replaceChildren(node('div','dashboard-group',invasions.length ? invasions : [empty('当前无入侵')]));
+  }
+  async function supplementInvasions(data) {
+    try {
+      const rows=await data.loadInvasions();
+      if (snapshot!==data) return;
+      data.invasions=rows;
+    } catch {
+      if (snapshot!==data) return;
+      renderInvasions(data,true);
+      if (data.invasions) $('operations').prepend(empty('入侵同步失败，暂时显示上次结果'));
+      return;
+    }
+    renderInvasions(data);
+    renderAlerts(data.alerts,now());
+  }
   function renderOfficial(data, time) {
     const chain=(title,event) => group(title,event && endTime(event.end),event ?
       event.maps.map((task,i) => row((i+1)+'. '+missionName(task.type),[place(task.place),task.modifier].filter(Boolean).join(' · '))) : [],
@@ -280,9 +303,7 @@
       chain('每日突击'+(data.sortie?.boss ? ' · '+data.sortie.boss : ''),data.sortie),
       chain('执刑官猎杀'+(data.archon?.boss ? ' · '+data.archon.boss : ''),data.archon));
 
-    const invasions=(data.invasions || []).map(task => row(place(task.place),
-      [task.attacker+' '+rewards(task.attackRewards),task.defender+' '+rewards(task.defendRewards)].join('  /  ')));
-    $('operations').replaceChildren(node('div','dashboard-group',invasions.length ? invasions : [empty(data.invasions ? '当前无入侵' : '数据暂不可用')]));
+    renderInvasions(data);
 
     const {trader,deal}=data;
     $('market').replaceChildren(
@@ -304,9 +325,11 @@
     $('refresh').disabled=true;
     try {
       const data=await loadPublishedWorldState();
+      if (data.loadInvasions) data.invasions=snapshot?.invasions ?? null;
       renderOfficial(data,now());
       dashboardWeekly.render(data.conquests);
       snapshot=data;
+      if (data.loadInvasions) void supplementInvasions(data);
       $('status').textContent='官方镜像 · '+clock(data.time)+' 北京时间';
     } catch {
       dashboardWeekly.render(snapshot?.conquests);

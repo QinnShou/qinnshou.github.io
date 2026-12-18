@@ -22,21 +22,30 @@
     shops.forEach((shop,index)=>{
       const rotation = indices[index];
       const weapons = shop.id === 'tenet' ? tenet : sets[(rotation%2+2)%2];
-      const group = document.createElement('section');group.className='dashboard-group dashboard-vendor-weapons';
-      const heading=document.createElement('h3');heading.textContent=shop.name;
-      const deadline=document.createElement('p');deadline.className='dashboard-weekly-note';deadline.textContent='换货 · '+format.format(shop.start+(rotation+1)*duration)+' 北京时间';
-      const note=document.createElement('p');note.className='dashboard-weekly-note';note.textContent='元素及数值需从游戏或社区核对，可在此记录。';
-      const link=document.createElement('a');link.href=shop.url;link.target='_blank';link.rel='noopener';link.textContent='查看社区轮换';
-      group.append(heading,deadline,note,link);
-      const key='tenno-vendor-'+shop.id+'-'+rotation;
-      let values={};try {values=JSON.parse(localStorage.getItem(key))||{}} catch {}
-      for(const [zh,en] of weapons){
-        const row=document.createElement('div');row.className='dashboard-vendor-weapon-row';
-        const label=document.createElement('label');label.textContent=zh;label.title=en;
-        const input=document.createElement('input');input.type='text';input.maxLength=30;input.placeholder='元素 / %';input.setAttribute('aria-label',zh+'元素和百分比');input.value=typeof values[en]==='string'?values[en]:'';
-        input.addEventListener('input',()=>{values[en]=input.value;try{localStorage.setItem(key,JSON.stringify(values))}catch{note.textContent='浏览器未保存本轮记录。'}});
-        row.append(label,input);group.append(row);
+      const group = document.createElement('section');
+      group.className = 'dashboard-group dashboard-rotation dashboard-vendor-weapons';
+      const head = document.createElement('div');
+      head.className = 'dashboard-group-head';
+      const heading = document.createElement('h3');
+      heading.textContent = shop.name;
+      const link = document.createElement('a');
+      link.href = shop.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = '查看社区轮换';
+      head.append(heading, link);
+      const list = document.createElement('p');
+      list.className = 'rotation-names';
+      for (const [zh,en] of weapons) {
+        const item = document.createElement('span');
+        item.textContent = zh;
+        item.title = en;
+        list.append(item);
       }
+      const deadline = document.createElement('p');
+      deadline.className = 'dashboard-weekly-note';
+      deadline.textContent = '换货 · 北京时间 ' + format.format(shop.start + (rotation + 1) * duration);
+      group.append(head, list, deadline);
       container.append(group);
     });
   }

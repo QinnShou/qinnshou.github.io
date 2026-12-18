@@ -2,3 +2,5 @@
 *.mjs text eol=lf
 *-model.txt -text
 *.wasm -text
+
+*.bin -text
