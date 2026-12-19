@@ -51,6 +51,8 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
 .wildlife ul {margin:0}
 .wildlife-section ul li:last-child {border-bottom:0}
 .wildlife li strong {overflow-wrap:anywhere}
+.wildlife li .wildlife-name {display:inline-block;max-width:100%;color:inherit}
+.wildlife .wildlife-name [lang=en] {color:inherit;font-size:.9em;font-weight:400}
 .wildlife-row-meta {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
 .wildlife .wildlife-badge {
   padding:1px 6px;border-radius:4px;background:var(--warning-bg);color:var(--gold);font-size:11px;font-weight:650;
@@ -169,3 +171,5 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
   .intel-nav-frame .intel-nav a {padding-inline:9px}
   .intel-main {padding-top:18px}
 }
+#cycles .wildlife-name:target {color:var(--accent);outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
+#cycles .wildlife-section:target {border-color:var(--accent)}

@@ -4,8 +4,8 @@ const worldCycles = (() => {
   const vallis = {start:1542131224,length:1600,dayStart:800,dayEnd:1200};
   const zones = [
     {id:'cetus', title:'希图斯', region:'夜灵平原', rule:plains, active:['白昼','day','#ffe3ab'], inactive:['夜晚','night','#bdd5ff']},
-    {id:'deimos', title:'殁世幽都', region:'魔胎之境', rule:plains, active:['Fass','fass','#ffc4ae'], inactive:['Vome','vome','#afe5eb']},
-    {id:'venus', title:'福尔图娜', region:'奥布山谷', rule:vallis, active:['温暖','warm','#ffd7af'], inactive:['寒冷','cold','#c7e6ff']}
+    {id:'venus', title:'福尔图娜', region:'奥布山谷', rule:vallis, active:['温暖','warm','#ffd7af'], inactive:['寒冷','cold','#c7e6ff']},
+    {id:'deimos', title:'殁世幽都', region:'魔胎之境', rule:plains, active:['Fass','fass','#ffc4ae'], inactive:['Vome','vome','#afe5eb']}
   ];
   function phaseAt(now, {rule, active, inactive}) {
     const {start,length,dayStart,dayEnd} = rule;

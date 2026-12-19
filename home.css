@@ -88,7 +88,31 @@
   color:#fff;
 }
 .dashboard-art:hover {border-color:var(--control)}
-.arsenal-dashboard a.dashboard-cycle:hover {text-decoration:none}
+.dashboard-cycle {container-type:inline-size}
+@container (max-width:315px) {
+  .cycle-top:has(a:nth-child(7)) .cycle-divider {display:none}
+  .cycle-top:has(a:nth-child(7)) .cycle-zone-link {line-height:1.35}
+  .cycle-top:has(a:nth-child(7)) .cycle-region {display:block}
+  .cycle-top .cycle-wildlife a {width:clamp(20px,calc((100cqw - 58px) / 8),24px)}
+}
+.cycle-top {display:flex;align-items:flex-start;justify-content:space-between;gap:4px;line-height:24px}
+.cycle-zone-link {font-size:13px;white-space:nowrap}
+.cycle-zone-link::after {content:"";position:absolute;inset:0}
+.cycle-wildlife {position:relative;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 0;pointer-events:none}
+.cycle-wildlife a {display:grid;place-items:center;width:24px;height:24px;font-size:18px;pointer-events:auto;text-shadow:0 1px 3px #000}
+.arsenal-dashboard .cycle-top a {color:white;text-decoration:none}
+.cycle-wildlife a:is(:hover,:focus-visible) {background:#07111ebf;border-radius:5px}
+.dashboard-cycle:has(.cycle-wildlife a:is(:hover,:focus-visible)) .cycle-earth-time {display:none}
+.cycle-wildlife-tip {
+  position:fixed;z-index:101;pointer-events:none;box-sizing:border-box;max-width:min(350px,calc(100vw - 16px));
+  background:#101c26;color:#f3f6fa;border:1px solid #52626f;border-radius:8px;padding:10px 13px;
+  white-space:pre-line;font-size:13px;line-height:1.55;box-shadow:0 4px 14px #0004;
+}
+.cycle-wildlife-tip::first-line {font-weight:700;color:#c1dfff}
+@media (min-width:541px) and (max-width:960px) {
+  .dashboard-cycles {grid-template-columns:1fr}
+  .dashboard-cycles .dashboard-cycle {min-height:118px}
+}
 .dashboard-cycle {
   min-height:clamp(174px,15vw,230px);
   padding:17px 19px;

@@ -199,7 +199,19 @@
   }
   for (const [id,name] of Object.entries(tiers)) $('tier').add(new Option(name,id));
   $('tier').addEventListener('change',render);
-  window.addEventListener('popstate', showView);
+  function locateWildlife() {
+    if (view !== 'cycles' || !location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target?.matches('#cycles .wildlife-name, #cycles .wildlife-section, .cycle-card')) return;
+    const details = target.closest('details');
+    if (details) details.open = true;
+    requestAnimationFrame(() => {
+      const offset = document.querySelector('.intel-header').getBoundingClientRect().bottom + 12;
+      window.scrollBy(0, target.getBoundingClientRect().top - offset);
+    });
+  }
+  window.addEventListener('popstate', () => { showView(); locateWildlife(); });
+  window.addEventListener('load', locateWildlife);
   showView();
   setInterval(render,1000);
 })();

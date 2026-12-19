@@ -68,11 +68,14 @@
     const progress=node('progress');
     progress.max=1;
     progress.setAttribute('aria-label',zone.title+'当前阶段进度');
-    const card=node('a','dashboard-cycle dashboard-art',[
-      node('span','dashboard-art-label',zone.title+' · '+zone.region),
+    const title=node('a','cycle-zone-link',[zone.title,node('span','cycle-divider',' · '),node('span','cycle-region',zone.region)]);
+    title.href='/world.html?view=cycles#'+zone.id;
+    const wildlife=node('div','cycle-wildlife');
+    const card=node('article','dashboard-cycle dashboard-art',[
+      node('div','cycle-top',[title,wildlife]),
       node('div','',[node('div','dashboard-cycle-footer',[phase,time]),progress])
     ]);
-    card.href='/world.html?view=cycles#'+zone.id;
+    cycleWildlife.attach(zone,card,wildlife);
     $('cycles').append(card);
     return {zone,card,phase,time,progress,updateEarthTime:worldCycles.addEarthTimeHint(card)};
   });
@@ -354,6 +357,7 @@
         card.style.setProperty('--dashboard-art','url("/images/cycles/'+zone.id+'-'+state.art+'.jpg")');
         card.style.setProperty('--cycle-tint',state.tint);
         phase.textContent=state.name;
+        cycleWildlife.update(card,state.name);
       }
       timer.textContent=countdown(state.remaining);
       timer.dateTime=new Date((time+state.remaining)*1000).toISOString();
