@@ -12,10 +12,13 @@
   ];
   const format = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const setIndex = rotation => ((rotation % sets.length) + sets.length) % sets.length;
+  function shortNames(zh, en) {
+    return [zh.replace(/^(信条|终幕)·/, ''), en.replace(/\b(Tenet|Coda) /, '')];
+  }
   function roster(weapons) {
     const list = document.createElement('p');
     list.className = 'rotation-names';
-    list.append(...window.rotationItems(weapons, en => en));
+    list.append(...window.rotationItems(weapons, en => en, shortNames));
     return list;
   }
   const timers = [];
