@@ -312,7 +312,6 @@
 .dashboard-research-fold {border-top:0}
 .dashboard-weekly-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .dashboard-weekly-heading .dashboard-alert-check {font-size:13px}
-.dashboard-vendor-weapons {border-top:1px solid var(--line)}
 #dashboard-circuit > p, #dashboard-teshin .rotation-focus {text-wrap:balance}
 #dashboard-teshin {border-top:1px solid var(--line);padding-bottom:0}
 .dashboard-rotation h3 {margin:0;font-size:16px}
@@ -323,10 +322,67 @@
 .dashboard-rotation .rotation-focus {color:var(--accent);font-weight:600}
 .dashboard-vendor-weapons a {color:var(--accent);font-size:13px}
 .dashboard-rotation .rotation-names {display:flex;flex-wrap:wrap;gap:2px 16px;line-height:1.7}
-.dashboard-rotation .rotation-names > span {white-space:nowrap}
-.dashboard-rotation .rotation-names [lang=en] {font-size:13px;color:var(--muted)}
+.dashboard-rotation .rotation-names button {
+  appearance:none;background:none;border:0;padding:0;margin:0;min-width:0;
+  color:#fff;font:inherit;text-shadow:inherit;text-align:left;
+  white-space:normal;overflow-wrap:anywhere;cursor:help;
+}
+.dashboard-rotation .rotation-names button[data-heat=high] {color:#ffda45}
+.dashboard-rotation .rotation-names button[data-heat=medium] {color:#fff0aa}
+.dashboard-rotation .rotation-names button [lang=en] {font-size:13px;color:inherit}
+.dashboard-rotation .rotation-names button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.rotation-usage-tip {
+  position:fixed;z-index:1000;pointer-events:none;width:max-content;max-width:calc(100vw - 16px);
+  box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #52626f;
+  background:#101c26;color:#fff;white-space:pre-line;font-size:13px;line-height:1.65;
+  font-variant-numeric:tabular-nums;box-shadow:0 4px 14px #0004;
+}
+.rotation-usage-tip::first-line {color:#c1d2df}
 #dashboard-circuit .dashboard-rotation > .dashboard-weekly-note {display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 #dashboard-circuit .dashboard-row {align-items:baseline}
+/* https://www.warframe.com/the-duviri-paradox and https://www.warframe.com/news/the-deadlock-protocol */
+[data-rotation="steel"] {--scene:url('/images/weekly/steel.webp');--tint:#61483f}
+[data-rotation="circuit"] {--scene:url('/images/weekly/circuit.webp');--tint:#33595d}
+[data-rotation="tenet"] {--scene:url('/images/weekly/corpus.webp');--tint:#354d68}
+[data-rotation="coda"] {--scene:url('/images/weekly/mall-optimized.webp');--tint:#385448}
+.dashboard-rotation.dashboard-group[data-rotation] {
+  margin-top:10px;
+  padding:14px 16px;
+  border:0;
+  border-radius:8px;
+  position:relative;
+  isolation:isolate;
+  background:var(--tint);
+  text-shadow:0 1px 4px #000;
+  color:#fff;
+  --muted:#e1eaf0;
+  --accent:#fff;
+  --line:#ffffff38;
+}
+.dashboard-rotation[data-rotation]::before {
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:var(--scene) center/cover;
+  filter:grayscale(65%) contrast(.74);
+  opacity:.56;
+}
+.dashboard-rotation[data-rotation]::after {
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(90deg,#101820d9,#10182055);
+}
+.dashboard-rotation[data-rotation] h3 {color:inherit;text-wrap:balance}
+.dashboard-rotation[data-rotation] .dashboard-group-head {margin-bottom:8px}
+.dashboard-vendor-weapons > .dashboard-weekly-note {margin:8px 0 4px}
+.dashboard-vendor-weapons details p {font-size:13px}
+.dashboard-vendor-weapons details .dashboard-row {border-top:1px solid var(--line)}
+.dashboard-rotation[data-rotation] :is(a,summary):focus-visible {outline:2px solid white;outline-offset:2px}
+.dashboard-rotation[data-rotation] :is(a,summary):hover {text-decoration:underline;text-underline-offset:3px}
+.dashboard-rotation[data-rotation] details[open] > div {
+  margin:4px -16px -14px;
+  padding:4px 16px;
+  background:#101c26;
+  border-radius:0 0 8px 8px;
+}
+#dashboard-circuit .rotation-names {min-width:0}
 .dashboard-reminder {position:fixed;right:20px;bottom:20px;z-index:50;width:min(380px,calc(100vw - 32px));max-height:min(55vh,440px);overflow:auto;padding:14px 16px;border:1px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px #0005}
 .dashboard-reminder[hidden] {display:none}
 .dashboard-reminder > strong {display:block;margin-bottom:8px;font-size:15px}

@@ -52,30 +52,28 @@
   function roster(items) {
     const list = element('span', '', 'rotation-names');
     for (const [zh, en] of items) {
-      const item = element('span', zh + ' ');
-      const english = element('span', en);
-      english.lang = 'en';
-      item.append(english);
-      list.append(item);
+      list.append(window.rotationItem(zh, en));
     }
     return list;
   }
-  function rotation(parent, title, list, hint, display = roster) {
+  function rotation(parent, title, list, hint, theme, display = roster) {
     const section = element('div', '', 'dashboard-rotation dashboard-group');
+    if (theme) section.dataset.rotation = theme;
     const head = element('div', '', 'dashboard-group-head');
     const current = element('p');
     const next = element('p', '', 'dashboard-weekly-note');
     const details = element('details');
     const rows = element('div');
     head.append(element('h3', title), element('span', hint));
-    details.append(element('summary', '查看未来 ' + (list.length - 1) + ' 周排期'), rows);
+    const weeks = parent === circuit ? 8 : list.length - 1;
+    details.append(element('summary', '查看未来 ' + weeks + ' 周排期'), rows);
     section.append(head, current, next, details);
     parent.append(section);
     return i => {
       current.replaceChildren(display(at(list, i)));
       next.replaceChildren('下周 · ', display(at(list, i + 1)));
       rows.replaceChildren();
-      for (let offset = 1; offset < list.length; offset++) {
+      for (let offset = 1; offset <= weeks; offset++) {
         const time = element('time', date.format(start(i + offset)));
         time.dateTime = new Date(start(i + offset)).toISOString();
         const row = element('div', '', 'dashboard-row');
@@ -88,9 +86,9 @@
   const shop = document.getElementById('dashboard-teshin');
   const reset = element('p', '', 'dashboard-weekly-note');
   circuit.append(reset);
-  const renderWeapons = rotation(circuit, '灵化武器 · 钢铁回廊', weapons, '五选二');
-  const renderFrames = rotation(circuit, '战甲 · 普通回廊', frames, '三选一');
-  const renderShop = rotation(shop, '泰辛 · 每周特供', offers, '钢铁之路荣誉',
+  const renderFrames = rotation(circuit, '普通回廊战甲', frames, '三选一', 'circuit');
+  const renderWeapons = rotation(circuit, '钢铁回廊灵化武器', weapons, '五选二', 'steel');
+  const renderShop = rotation(shop, '泰辛 · 每周特供', offers, '钢铁之路荣誉', null,
     ([name, price]) => name + ' · ' + price + ' 钢铁精华');
   const countdown = element('p', '', 'dashboard-weekly-note rotation-focus');
   shop.querySelector('details').before(countdown);
