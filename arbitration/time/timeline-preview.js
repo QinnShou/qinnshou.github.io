@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const {t,isEn,locale,term}=globalThis.WFWorldLocale;
+  const {t,isEn,timeZone,formatter,localClock,springDaylight,term}=globalThis.WFWorldLocale;
 
   const STORAGE = {
     visibleTiers: "wfspeed-arbitration-timeline-visible-tiers-v2",
@@ -25,16 +25,15 @@
     "中断": "断", "叛逃": "逃", "虚空覆涌": "覆", "虚空洪流": "洪", "虚空决战": "决",
     "元素转换": "转", "INFESTED 资源回收": "资"
   };
-  const TIME_ZONE = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   const CELL_WIDTH = 48;
-  const clockFormatter = new Intl.DateTimeFormat(locale, { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  const datePartsFormatter = new Intl.DateTimeFormat("zh-CN", { timeZone: TIME_ZONE, year: "numeric", month: "numeric", day: "numeric", weekday: "short" });
-  const fullDateFormatter = new Intl.DateTimeFormat(locale, { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit", weekday: "long" });
+  const datePartsFormatter = new Intl.DateTimeFormat("zh-CN", { timeZone, year: "numeric", month: "numeric", day: "numeric", weekday: "short" });
+  const fullDateFormatter = formatter({ year: "numeric", month: "2-digit", day: "2-digit", weekday: "long" });
   const get = (selector) => document.querySelector(selector);
   const stage = get("#timeline-stage");
   const track = get("#timeline-track");
   const lane = get("#timeline-lane");
   const scale = get("#timeline-scale");
+  if (scale) scale.title = t("昼夜配色为示意：本地时间 06:00 日出，18:00 日落。","Illustrative daylight: sunrise 06:00 and sunset 18:00 local time.");
   const inspector = get("#timeline-inspector");
   const inspectorContent = get("#timeline-inspector-content");
   const inspectorArt = get("#timeline-inspector-art");
@@ -83,7 +82,7 @@
   }
 
   function timestampLabel(timestamp) {
-    return fullDateFormatter.format(new Date(timestamp * 1000)) + " " + clockFormatter.format(new Date(timestamp * 1000));
+    return fullDateFormatter.format(new Date(timestamp * 1000)) + " " + localClock.format(new Date(timestamp * 1000));
   }
 
   function dateLabel(timestamp) {
@@ -148,7 +147,7 @@
   }
 
   function timeLabel(timestamp) {
-    return clockFormatter.format(new Date(timestamp * 1000));
+    return localClock.format(new Date(timestamp * 1000));
   }
 
   function currentIndexAt(timestamp) {
@@ -261,30 +260,12 @@
     }
   }
 
-  function solarTimes(day) {
-    // NOAA fractional-year approximation, Shanghai (31.23° N, 121.47° E).
-    const year = new Date(day * 1000).getUTCFullYear();
-    const yearStart = Date.UTC(year, 0, 1) / 1000;
-    const days = (Date.UTC(year + 1, 0, 1) / 1000 - yearStart) / 86400;
-    const angle = 2 * Math.PI * (day - yearStart) / (86400 * days);
-    const equation = 229.18 * (0.000075 + 0.001868 * Math.cos(angle) - 0.032077 * Math.sin(angle)
-      - 0.014615 * Math.cos(2 * angle) - 0.040849 * Math.sin(2 * angle));
-    const declination = 0.006918 - 0.399912 * Math.cos(angle) + 0.070257 * Math.sin(angle)
-      - 0.006758 * Math.cos(2 * angle) + 0.000907 * Math.sin(2 * angle)
-      - 0.002697 * Math.cos(3 * angle) + 0.00148 * Math.sin(3 * angle);
-    const radians = Math.PI / 180;
-    const latitude = 31.23 * radians;
-    const hourAngle = Math.acos(Math.cos(90.833 * radians) / (Math.cos(latitude) * Math.cos(declination))
-      - Math.tan(latitude) * Math.tan(declination)) / radians;
-    const noon = day + (720 - 4 * 121.47 - equation) * 60;
-    return { noon, rise: noon - hourAngle * 240, set: noon + hourAngle * 240 };
-  }
-
   function drawDaylight(start, end) {
-    const day = Math.floor((focusTs + 28800) / 86400) * 86400;
     const stops = [];
-    for (let date = day - 2 * 86400; date <= day + Math.ceil((end - start) / 86400) * 86400; date += 86400) {
-      const { rise, set } = solarTimes(date);
+    // Sample by local calendar day; adding 86,400 seconds would drift across DST.
+    for (let offset = -2; offset <= Math.ceil((end - start) / 86400) + 2; offset++) {
+      const daylight = springDaylight(start * 1000, offset);
+      const rise = daylight.rise / 1000, set = daylight.set / 1000;
       stops.push(
         [rise - 14400, "#6d00d9"],
         [rise - 5400, "#a53186"],

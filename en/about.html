@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><!--locale-head--><link rel="alternate" hreflang="zh-CN" href="/about.html"><link rel="alternate" hreflang="en" href="/en/about.html"><link rel="stylesheet" href="/i18n.css"><script src="/i18n.js?v=shared-nav-1"></script><!--/locale-head-->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#141719">
+  <meta name="darkreader-lock">
+  <meta name="description" content="Credits, visual direction and data sources for Damer Database.">
+  <title>About · Damer Database</title>
+  <link rel="icon" type="image/webp" href="/images/tenno-cat-icon-128.webp">
+  <script src="/theme-palettes.js?v=20261219-en-audit"></script>
+  <script src="/theme.js?v=20261219-en-audit"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/themes.css?v=20261219-en-audit">
+  <link rel="stylesheet" href="/shell.css?v=20261130-11">
+  <link rel="stylesheet" href="/about.css?v=about-portraits-2">
+<!--site-chrome-css--><link rel="stylesheet" href="/site-chrome.css?v=1"><!--/site-chrome-css--></head>
+<body>
+  <header class="topbar site-topbar"><a class="brand" href="/en/" aria-label="Damer Database Home"><img src="/images/tenno-cat-icon-128.webp" alt="Tenno cat logo"><span>Damer Database<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="Main navigation"><a href="/en/">Home</a><a href="/en/rivens.html">Riven Tools</a><div class="intel-menu"><a href="/en/world.html">Live Intel</a><button class="intel-menu-toggle" type="button" aria-label="Show Live Intel links" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/en/world.html">Arbitrations</a><a href="/en/world.html?view=cycles">Open World Cycles</a><a href="/en/world.html?view=fissures">Void Fissures</a><a href="/en/world-summary.html">24-Hour Schedule</a></div></div><a href="/en/about.html" class="nav-active" aria-current="page">About</a></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">Theme</span><select id="theme-select" aria-label="Choose a theme"><option value="system">System</option><optgroup label="Light"><option value="light">Warm Paper</option><option value="sand">Glacier Lake</option><option value="glacier">Iris</option><option value="gray-light">Light Gray</option></optgroup><optgroup label="Dark"><option value="dark">Deep Sea</option><option value="midnight">Moss</option><option value="plum">Crimson Night</option><option value="gray-dark">Ember</option><option value="graphite">Graphite</option></optgroup></select></label><!--locale-switch--><a class="language-switch" data-language-switch referrerpolicy="same-origin" href="/about.html" lang="zh-CN" hreflang="zh-CN" aria-label="切换到简体中文">中文</a><!--/locale-switch--></header>
+  <main class="about-page">
+    <div class="about-hero">
+      <div class="about-hero-copy">
+        <h1>Damer Database</h1>
+        <p>Arbitrations, rotations, and Riven tools, all in one place before you launch a mission.</p>
+      </div>
+      <div class="about-mark" aria-hidden="true">
+        <svg viewBox="0 0 220 220" fill="none" focusable="false"><circle cx="110" cy="110" r="90"/><circle cx="110" cy="110" r="72" stroke-dasharray="2 8"/><path d="M110 7v23m0 160v23M7 110h23m160 0h23M46 46l13 13m102 102 13 13m0-128-13 13M59 161l-13 13"/><circle class="about-mark-node" cx="174" cy="46" r="4"/></svg>
+        <img src="/images/tenno-cat-icon-128.webp" width="128" height="128" alt="">
+      </div>
+    </div>
+    <dl class="about-credits about-portrait-credits">
+      <div class="about-credit about-credit-creator">
+        <dt>Site Concept / Art Direction</dt>
+        <dd class="about-portrait"><img src="/images/about/qinnshou.webp" width="720" height="820" alt="QinnShou’s purple Warframe with its wings spread."></dd>
+        <dd><a href="https://github.com/QinnShou">QinnShou</a></dd><dd class="about-credit-note">Gamer, educator, and performer.</dd>
+      </div>
+      <div class="about-credit about-credit-cat">
+        <dt>Chief Nap Officer</dt>
+        <dd class="about-portrait"><img src="/images/about/damer.webp" width="720" height="540" alt="Damer, a black-and-white cat lounging on a cat tree."></dd>
+        <dd>Damer</dd><dd class="about-credit-note">The cutest little goof in our family.</dd>
+      </div>
+      <div class="about-credit about-credit-ai">
+        <dt>Engineering / Data Integration</dt>
+        <dd class="about-portrait"><img src="/images/about/chatgpt-mini-pet.webp" width="192" height="208" alt="Koudainiang’s white-and-purple ChatGPT mini pet."></dd>
+        <dd>OpenAI ChatGPT Dot <span>&amp;</span> Astra</dd><dd class="about-credit-note">My AI sidekick at home, helping me bring my coding dreams to life.</dd>
+      </div>
+    </dl>
+    <div class="about-drawers">
+<details class="about-drawer" id="about-sources"><summary><span>All Data Sources</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></summary><div class="about-drawer-body"><p class="about-note">This list distinguishes official sources, community mirrors, and estimates calculated by this site. Snapshots may have different dates or lag behind game updates.</p>      <section class="about-source" aria-labelledby="source-01">
+
+        <div><h3 id="source-01">Live Intel</h3>
+          <p>Missions, alerts, fissures, vendors, announcements, and the weekly Archimedea schedule originate in Digital Extremes’ World State. The site reads it via the browse.wf community mirror and uses Tenno Tools for some invasions and fissures. News keeps the publisher’s original wording.</p>
+          <ul class="about-links"><li><a href="https://api.warframe.com/cdn/worldState.php">Digital Extremes World State</a></li><li><a href="https://oracle.browse.wf/worldState.min.json">browse.wf mirror</a></li><li><a href="https://docs.tenno.tools/api/">Tenno Tools</a></li></ul>
+        </div>
+      </section>
+      <section class="about-source" aria-labelledby="source-02">
+
+        <div><h3 id="source-02">Item Names &amp; Official References</h3>
+          <p>Item, Mod and mission names use game-authored text where available, drawn from Digital Extremes’ Public Export and third-party extractions of the game’s language files. WFCD supplements item and Star Chart node data. Official patch notes and drop tables are the references for updates and drop rates.</p>
+          <ul class="about-links"><li><a href="https://github.com/calamity-inc/warframe-public-export">Public Export mirror</a></li><li><a href="https://github.com/calamity-inc/warframe-languages-bin-data">Game-language archive</a></li><li><a href="https://github.com/WFCD/warframe-items">WFCD Warframe Items</a></li><li><a href="https://github.com/WFCD/warframe-worldstate-data">WFCD Worldstate Data</a></li><li><a href="https://www.warframe.com/en/patch-notes/pc">Official patch notes</a></li><li><a href="https://www.warframe.com/droptables">Official drop tables</a></li></ul>
+        </div>
+      </section>
+      <section class="about-source" aria-labelledby="source-03">
+
+        <div><h3 id="source-03">Arbitrations, Cycles &amp; Rotations</h3>
+          <p>The Arbitration timetable uses public schedule and node snapshots from arbi.wf.wiki. Ratings are independent, and the 24-hour table uses a separate snapshot. Open-world, Circuit, and vendor rotations include estimates computed by the site. Fishing and conservation reference the WARFRAME Wiki; equipment usage comes from Digital Extremes’ 2025 data.</p>
+          <p>The Arbitration timetable takes design cues from the older arbi site. Its ratings reference a separately compiled chart.</p><p>Arbitration timeline adapted from the original <a href="https://wfspeed.run/" target="_blank" rel="noopener noreferrer">wfspeed.run</a> site. Thanks to its original creators.</p><ul class="about-links"><li><a href="https://arbi.wf.wiki/data/arbys.schedule.v2.json">Arbitration schedule</a></li><li><a href="https://arbi.wf.wiki/data/arbys.nodes.zh.json">Arbitration nodes</a></li><li><a href="https://wiki.warframe.com/">WARFRAME Wiki</a></li><li><a href="https://warframerelics.com/incarnon-rotation">Incarnon rotation reference</a></li><li><a href="https://www-static.warframe.com/repos/WarframeUsageData2025.json">Official 2025 equipment usage</a></li><li><a href="https://arbi.wf.wiki/">Original Arbitration Site</a></li><li><a href="https://wiki.warframe.com/w/Fishing">Fishing Guide</a></li><li><a href="https://wiki.warframe.com/w/Conservation">Conservation Guide</a></li></ul>
+        </div>
+      </section>
+      <section class="about-source" aria-labelledby="source-04">
+
+        <div><h3 id="source-04">Riven Tools &amp; Community Research</h3>
+          <p>Riven Fusion and standardized multipliers follow official patch notes. Some base values use historical Overframe snapshots, weapon-specific eligibility and Fusion data reference arbi.guide, and affix names reference WFSim. Tau and disposition changes reference official notes. Community picks reflect player preferences rather than official advice or usage statistics.</p>
+          <p>Riven stats and disposition comparisons use snapshots from different dates. Not every value or eligibility rule has been verified in-game.</p><ul class="about-links"><li><a href="https://www.warframe.com/en/patch-notes/pc/44-1-0">Riven Splicing notes</a></li><li><a href="https://www.warframe.com/en/patch-notes/pc/44-1-3">Shared multiplier notes</a></li><li><a href="https://overframe.gg/">Overframe</a></li><li><a href="https://arbi.guide/rivens/">arbi.guide Riven research</a></li><li><a href="https://github.com/magenie33/wfsim">WFSim</a></li><li><a href="https://www.warframe.com/en/patch-notes/pc/45-0-0">Tau Patch Notes</a></li><li><a href="https://docs.google.com/spreadsheets/d/1OQGKpWXeoPaN0Cy7mTvVZMRcwvZXgIC3EO1AIRAkwDg">Community recommendations</a></li><li><a href="https://github.com/WFCD/warframe-items/commit/b5675952bf3da5bc0c568d6ce388830d7979c09a">WFCD Snapshot: September 14, 2026</a></li><li><a href="https://forums.warframe.com/topic/1523355-september-2026-riven-dispositions/">September 2026 Disposition Changes</a></li><li><a href="https://forums.warframe.com/topic/1524071-%E3%80%8Anarin-%E7%9A%84%E5%86%B0%E5%88%83%E3%80%8B%E2%94%80%E2%94%80%E6%9B%B4%E6%96%B0-44/">Official Chinese Patch Notes</a></li></ul>
+        </div>
+      </section>
+      <section class="about-source" aria-labelledby="source-05">
+
+        <div><h3 id="source-05">Game Art &amp; Credits</h3>
+          <p>Weapon images, Mod art and Riven frames are game assets, some accessed through public resources from WFCD or Overframe. QinnShou’s design credit covers the site’s visual direction, layout and color choices, not the original game art. Warframe, game assets and related marks belong to their respective rights holders. This site is not affiliated with Digital Extremes.</p>
+          <ul class="about-links"><li><a href="/images/riven-ui/README.md">Riven frame asset credits</a></li><li><a href="/images/riven-damage/sources.json">Damage Icon Sources</a></li><li><a href="/wfcd-license.txt">WFCD license</a></li></ul>
+        </div>
+      </section></div></details>
+<details class="about-drawer" id="about-changelog"><summary><span>What’s New</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></summary><div class="about-drawer-body"><p class="about-note">These version numbers are milestones for this site, separate from Warframe’s game updates.</p><ol class="about-changes"><li><div class="about-version-meta"><span>v1.2.0</span><time datetime="2026-12-19">2026-12-19</time></div><div><h3>Local Time &amp; a New About Page</h3><p>Mission times follow your browser’s time zone in both languages. The Arbitration guide marks local dawn at 06:00 and dusk at 18:00. Added credits, sources, and a feedback link.</p></div></li><li><div class="about-version-meta"><span>v1.1.0</span><time datetime="2026-12-19">2026-12-19</time></div><div><h3>Chinese &amp; English Edition</h3><p>Launched the English interface, favoring official game terms and keeping the original wording of live announcements.</p></div></li><li><div class="about-version-meta"><span>v1.0.0</span><time datetime="2026-12-18">2026-12-18</time></div><div><h3>Tau &amp; Dashboard Refresh</h3><p>Updated Tau Riven data, added weekly missions and rotations to the dashboard, and improved loading by sharing OCR assets.</p></div></li><li><div class="about-version-meta"><span>v0.3.0</span><time datetime="2026-12-04">2026-12-04</time></div><div><h3>Riven Image Recognition</h3><p>Added in-browser OCR for Riven images and unified mission card styles.</p></div></li><li><div class="about-version-meta"><span>v0.2.0</span><time datetime="2026-11-24">2026-11-24</time></div><div><h3>Riven Calculator</h3><p>Published a static Riven calculator for checking stat values and ranges.</p></div></li><li><div class="about-version-meta"><span>v0.1.0</span><time datetime="2026-11-22">2026-11-22</time></div><div><h3>World State Dashboard</h3><p>Launched the first home dashboard for live game information.</p></div></li></ol></div></details>
+<details class="about-drawer" id="about-qinnshou"><summary><span>About QinnShou</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></summary><div class="about-drawer-body"><p>QinnShou created and maintains the site, deciding what it covers and shaping its layout, palette, and visual direction.</p><p><a href="https://github.com/QinnShou">GitHub Profile</a></p></div></details>
+<details class="about-drawer" id="about-contact"><summary><span>Want a feature or need to get in touch?</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></summary><div class="about-drawer-body"><p>Use this site’s GitHub repository to suggest a feature, report a bug, or reach QinnShou. Issues are public, so leave out personal contact details or other private information.</p><a class="about-issue" href="https://github.com/QinnShou/qinnshou.github.io/issues/new"><span>Open a GitHub Issue</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></a></div></details>
+    </div>
+    <footer class="about-footer">An unofficial Warframe fan project.</footer>
+  <!--site-source-footer--><footer class="site-source-footer"><a href="/en/about.html#about-sources">Data Sources &amp; Design References</a></footer><!--/site-source-footer--></main>
+</body>
+</html>

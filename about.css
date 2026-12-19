@@ -1,0 +1,77 @@
+
+.about-page {width:min(1050px,100%);margin-inline:auto;padding:clamp(22px,4.4vw,62px) clamp(18px,4vw,48px) 40px}
+.about-hero {position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(125px,18vw,174px);align-items:center;min-height:clamp(164px,21vw,220px);gap:14px;padding:clamp(20px,4.2vw,48px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(115deg,var(--hero,var(--panel)) 38%,color-mix(in srgb,var(--accent) 12%,var(--panel)))}
+.about-hero h1 {font-size:clamp(1.8rem,4.6vw,3.7rem);font-weight:720;line-height:1.06;letter-spacing:-.035em;margin:0 0 13px;text-wrap:balance}
+.about-hero p {font-size:clamp(.9rem,1.65vw,1.1rem);color:var(--muted);line-height:1.6;max-width:48ch;margin:0;text-wrap:pretty}
+.about-mark {position:relative;display:grid;place-items:center;aspect-ratio:1;color:var(--accent);pointer-events:none}
+.about-mark svg {position:absolute;width:100%;height:100%;stroke:currentColor;stroke-width:1.25;opacity:.68}
+.about-mark-node {fill:currentColor}
+.about-mark img {width:51%;height:auto;border-radius:15%;filter:drop-shadow(0 5px 9px color-mix(in srgb,var(--accent) 26%,transparent))}
+.about-credits {display:grid;grid-template-columns:.9fr 1.4fr;gap:clamp(12px,3vw,32px);margin:0;padding:clamp(24px,3.7vw,42px) 0 clamp(22px,3.7vw,38px)}
+.about-credits>div {min-width:0}
+.about-credits>div+div {border-inline-start:1px solid var(--line);padding-inline-start:clamp(13px,3vw,32px)}
+.about-credits dt {color:var(--muted);font-size:.84rem;margin:0 0 7px;font-weight:650}
+.about-credits dd {margin:0;color:var(--text);font-size:clamp(1.28rem,3vw,2.38rem);letter-spacing:-.025em;line-height:1.14;font-weight:690;overflow-wrap:anywhere}
+.about-credits dd span {color:var(--accent)}
+.about-credits dd.about-credit-note {margin-top:8px;font-size:.82rem;line-height:1.45;letter-spacing:0;font-weight:450;color:var(--muted)}
+.about-credits dd a {text-decoration:none}
+.about-drawers {border-block:1px solid var(--line)}
+.about-drawer+ .about-drawer {border-top:1px solid var(--line)}
+.about-drawer summary {cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:60px;padding:12px clamp(8px,2vw,18px);font-size:clamp(1rem,2.2vw,1.2rem);font-weight:650;line-height:1.3;text-wrap:balance}
+.about-drawer summary::-webkit-details-marker {display:none}
+.about-drawer summary:hover,.about-drawer[open] summary {background:var(--panel)}
+.about-drawer summary svg,.about-issue svg {width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;fill:none}
+.about-drawer summary svg {color:var(--accent)}
+.about-drawer[open] summary svg {transform:rotate(45deg)}
+.about-drawer-body {padding:13px clamp(8px,2vw,18px) 22px}
+.about-drawer-body p {color:var(--muted);line-height:1.66;max-width:72ch;margin:0 0 12px}
+.about-drawer-body p:last-child {margin-bottom:0}
+.about-source {border-top:1px solid var(--line);padding:17px 0}
+.about-source:last-child {padding-bottom:0}
+.about-source h3,.about-changes h3 {font-size:1rem;margin:0 0 6px}
+.about-links {display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;padding:0;margin:0}
+.about-page a {color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.22em}
+.about-page a:hover {text-decoration:underline}
+.about-page a:focus-visible,.about-drawer summary:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.about-changes {list-style:none;padding:0;margin:0}
+.about-changes li {display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:13px 0}
+.about-changes li:last-child {padding-bottom:0}
+.about-version-meta {display:grid;align-content:start;gap:3px;font-variant-numeric:tabular-nums;font-size:.81rem;line-height:1.4;color:var(--muted)}
+.about-version-meta span {color:var(--accent);font-weight:650;font-size:.9rem}
+.about-issue {display:inline-flex;gap:10px;align-items:center;min-height:42px;padding:8px 12px;border:1px solid var(--control);border-radius:6px;text-decoration:none;font-weight:650}
+.about-issue svg {width:15px;height:15px}
+.about-footer {padding-top:18px;font-size:.82rem;color:var(--muted)}
+@media(max-width:570px){
+  .about-hero {grid-template-columns:minmax(0,1fr) 86px;min-height:148px}
+  .about-credits {grid-template-columns:minmax(0,1fr);gap:16px}
+  .about-credits>div+div {border-inline-start:0;border-top:1px solid var(--line);padding:15px 0 0}
+  .about-credits dd {font-size:clamp(1.27rem,5.3vw,1.8rem)}
+  .about-changes li {grid-template-columns:1fr;gap:5px}
+  .about-version-meta {display:flex;gap:9px;align-items:center}
+}
+@media(max-width:360px){.topbar nav{gap:7px}.topbar nav>a,.topbar nav .intel-menu>a{padding-inline:2px;font-size:12px}}
+
+
+/* Gallery portraits keep the original images intact; the browser frames them for each layout. */
+.about-portrait-credits {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.about-portrait-credits .about-credit {display:flex;flex-direction:column}
+.about-portrait-credits>div+div {border:0;padding:0}
+.about-portrait-credits dd.about-portrait {order:-1;width:100%;aspect-ratio:1.52;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--panel);margin:0 0 13px}
+.about-portrait img {display:block;width:100%;height:100%;object-fit:cover}
+.about-credit-creator .about-portrait img {object-position:50% 4%}
+.about-credit-cat .about-portrait img {object-position:59% 38%}
+.about-credit-ai .about-portrait {background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel) 75%)}
+.about-credit-ai .about-portrait img {object-fit:contain;padding:1.4%;filter:drop-shadow(0 4px 6px color-mix(in srgb,#000 32%,transparent))}
+.about-portrait-credits dd:not(.about-credit-note):not(.about-portrait) {font-size:clamp(1.2rem,2.4vw,1.88rem)}
+.about-portrait-credits .about-credit-ai dd:not(.about-credit-note):not(.about-portrait) {font-size:clamp(1.05rem,2vw,1.6rem);line-height:1.18;text-wrap:balance}
+.about-portrait-credits dd.about-credit-note {font-size:.82rem}
+@media(max-width:620px) {
+  .about-portrait-credits {grid-template-columns:1fr;gap:0}
+  .about-portrait-credits .about-credit {display:grid;grid-template-columns:clamp(88px,27vw,118px) minmax(0,1fr);column-gap:14px;align-content:center;align-items:start;padding:13px 0}
+  .about-portrait-credits>div+div {border-top:1px solid var(--line)}
+  .about-portrait-credits dd.about-portrait {grid-column:1;grid-row:1/span 3;aspect-ratio:1.15;margin:0;align-self:center}
+  .about-portrait-credits dt,.about-portrait-credits dd {grid-column:2}
+  .about-portrait-credits dt {margin-bottom:3px}
+  .about-portrait-credits dd.about-credit-note {margin-top:3px}
+}
+

@@ -57,6 +57,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const openSources = () => {
+      if (location.hash !== '#about-sources') return;
+      const sources = document.getElementById('about-sources');
+      if (sources?.tagName === 'DETAILS') sources.open = true;
+    };
+    openSources();
+    globalThis.addEventListener?.('hashchange', openSources);
     for (const link of document.querySelectorAll('[data-language-switch]')) {
       const update = () => { link.href = pathFor(location.href, !isEn); };
       update();

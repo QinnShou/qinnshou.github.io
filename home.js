@@ -1,10 +1,7 @@
 (() => {
-  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
+  const {t, isEn, locale, href, term, zoneTime, localDateTime, offsetAt, timeLeft} = globalThis.WFWorldLocale;
   const $ = id => document.getElementById('dashboard-'+id);
-  const beijing = new Intl.DateTimeFormat(locale,{
-    timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-  });
-  const clock = seconds => beijing.format(seconds*1000);
+  const clock = seconds => localDateTime.format(seconds*1000);
   const now = () => Date.now()/1000;
   const missions = {
     Assault:'强袭',Assassination:'刺杀',Capture:'捕获',Defense:'防御',Disruption:'中断',Excavation:'挖掘',
@@ -334,7 +331,7 @@
       dashboardWeekly.render(data.conquests);
       snapshot=data;
       if (data.loadInvasions) void supplementInvasions(data);
-      $('status').textContent=t('官方镜像','Official feed mirror')+' · '+clock(data.time)+' '+zoneTime;
+      $('status').textContent=t('官方镜像','Official feed mirror')+' · '+clock(data.time)+' · '+zoneTime+' ('+offsetAt(data.time*1000)+')';
     } catch {
       dashboardWeekly.render(snapshot?.conquests);
       $('status').textContent=snapshot ? t('同步失败 · 保留 ','Sync failed · Showing data from ')+clock(snapshot.time)+t(' 的数据','') : t("官方数据暂不可用 · 每分钟重试","Official data unavailable. Retrying every minute.");

@@ -1,0 +1,50 @@
+
+/* One nav skin, loaded after page-specific CSS. */
+header.topbar.site-topbar {
+  box-sizing:border-box; width:100%; min-height:80px; height:auto;
+  display:flex; align-items:center; flex-wrap:nowrap; gap:clamp(10px,2.4vw,40px);
+  padding:0 clamp(16px,3.1vw,40px); background:var(--side,var(--panel));
+  border-bottom:1px solid var(--line); color:var(--text);
+  font: 14px/1.3 "Segoe UI","Microsoft YaHei",sans-serif;
+}
+header.topbar.site-topbar a {text-decoration:none}
+header.topbar.site-topbar .brand {display:flex;align-items:center;flex:none;gap:11px;color:var(--text);font:750 17px/1.14 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:.055em}
+header.topbar.site-topbar .brand img {display:block;width:38px;height:38px;object-fit:cover;border-radius:8px}
+header.topbar.site-topbar .brand small {display:block;color:var(--muted);font:450 9px/1.2 "Segoe UI",sans-serif;letter-spacing:.16em;margin-top:5px}
+html[lang="en"] header.topbar.site-topbar .brand small {display:none}
+header.topbar.site-topbar nav {display:flex;align-self:stretch;align-items:stretch;margin:0;padding:0;gap:clamp(8px,1.35vw,24px);height:auto;width:auto;order:0}
+header.topbar.site-topbar nav > a,header.topbar.site-topbar nav .intel-menu > a {display:inline-flex;position:relative;align-items:center;color:var(--muted);padding-inline:4px;font:500 13px/1.2 "Segoe UI","Microsoft YaHei",sans-serif;white-space:nowrap}
+header.topbar.site-topbar nav .nav-active,header.topbar.site-topbar nav a:hover {color:var(--accent)}
+header.topbar.site-topbar nav .nav-active::after {content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--accent)}
+header.topbar.site-topbar .intel-menu {height:auto;display:inline-flex;align-items:stretch}
+header.topbar.site-topbar .intel-menu-toggle {align-self:center}
+header.topbar.site-topbar .intel-menu-list {border:1px solid var(--line);background:var(--panel);padding:5px}
+header.topbar.site-topbar .intel-menu-list a {font:500 13px/1.3 "Segoe UI","Microsoft YaHei",sans-serif}
+header.topbar.site-topbar .theme-picker {margin-left:auto;display:flex;align-items:center;gap:7px;border:1px solid var(--control,var(--line));border-radius:6px;background:var(--panel);padding:5px 7px;white-space:nowrap;min-width:0;color:var(--text)}
+header.topbar.site-topbar .theme-picker select {font:500 12px/1.3 "Segoe UI","Microsoft YaHei",sans-serif;max-width:100px;margin:0;border:0;background:none;color:var(--text);padding:4px 2px}
+header.topbar.site-topbar .theme-label {font-size:12px}
+header.topbar.site-topbar .language-switch {display:inline-grid;place-items:center;flex:none;min-height:28px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font:500 12px/1.15 "Segoe UI","Microsoft YaHei",sans-serif}
+header.topbar.site-topbar :is(a,button,select):focus-visible,.site-source-footer a:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+header.topbar.site-topbar .language-switch:hover,.site-source-footer a:hover {border-color:var(--accent);color:var(--accent)}
+.site-source-footer {margin-block:24px 0;padding:15px 0 6px;border-top:1px solid var(--line)}
+body>.site-source-footer {padding-inline:16px}
+.site-source-footer a {display:inline-flex;align-items:center;min-height:36px;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);font:600 13px/1.3 "Segoe UI","Microsoft YaHei",sans-serif;text-decoration:none}
+#about-sources {scroll-margin-top:115px}
+@media(max-width:760px) {
+  header.topbar.site-topbar {flex-wrap:wrap;min-height:0;gap:6px 11px;padding:8px 16px 0}
+  header.topbar.site-topbar .brand {font-size:13px;letter-spacing:.035em;gap:7px}
+  header.topbar.site-topbar .brand img {width:31px;height:31px}
+  header.topbar.site-topbar .brand small {font-size:8px;margin-top:3px}
+  header.topbar.site-topbar nav {order:3;width:100%;height:32px;gap:clamp(7px,2vw,16px)}
+  header.topbar.site-topbar .theme-label {display:none}
+  header.topbar.site-topbar .theme-picker select {max-width:77px}
+}
+@media(max-width:370px) {
+  header.topbar.site-topbar {gap:6px 6px;padding-inline:9px}
+  header.topbar.site-topbar .brand {font-size:12px;gap:5px}
+  header.topbar.site-topbar .theme-picker {gap:3px;padding-inline:3px}
+  header.topbar.site-topbar .theme-picker select {max-width:60px}
+  header.topbar.site-topbar .language-switch {padding-inline:6px}
+  header.topbar.site-topbar nav > a,header.topbar.site-topbar nav .intel-menu > a {font-size:12px;padding-inline:2px}
+}
+

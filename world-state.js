@@ -1,11 +1,10 @@
 (() => {
-  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
+  const {t, isEn, locale, href, term, zoneTime, localDateTime, offsetAt, timeLeft} = globalThis.WFWorldLocale;
   const $ = id => document.getElementById(id);
   const titles = {arbitration:t("仲裁时间表","Arbitration Schedule"), cycles:t("开放世界周期","Open World Cycles"), fissures:t("虚空遗物任务表","Void Fissures")};
   const cycleHints = new Map();
   let view, refreshTimer;
-  const clock = new Intl.DateTimeFormat(locale,{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  const format = seconds => clock.format(seconds * 1000);
+  const format = seconds => localDateTime.format(seconds * 1000);
   const tiers = {Lith:'古纪',Meso:'前纪',Neo:'中纪',Axi:'后纪',Omnia:'全能',Requiem:'安魂'};
   const tierOrder = new Map(Object.keys(tiers).map((tier, index) => [tier, index]));
   const missions = {Assault:'强袭',Capture:'捕获',Defense:'防御',Disruption:'中断',Excavation:'挖掘',Exterminate:'歼灭',Extermination:'歼灭',Hive:'清巢',Interception:'拦截','Mobile Defense':'移动防御',Rescue:'救援',Sabotage:'破坏',Spy:'间谍',Survival:'生存',Skirmish:'前哨战',Volatile:'爆发',Alchemy:'炼金','Void Cascade':'虚空覆涌','Void Flood':'虚空洪流','Void Armageddon':'虚空决战',Defection:'叛逃','Infested Salvage':'资源回收'};
@@ -146,7 +145,7 @@
       if(signal.aborted)return;
       events=data.events.sort((a,b) => (tierOrder.get(a.tier) ?? tierOrder.size) - (tierOrder.get(b.tier) ?? tierOrder.size) || a.end - b.end);
       loaded=true;
-      $('feed').textContent=data.source+' · '+format(data.time)+' '+zoneTime;
+      $('feed').textContent=data.source+' · '+format(data.time)+' · '+zoneTime+' ('+offsetAt(data.time*1000)+')';
     } catch {
       if (signal.aborted) return;
       $('feed').textContent=loaded?t("同步失败，继续显示上次取得且仍在开放的任务。","Sync failed. Showing missions from the previous sync that are still active."):t("暂时无法获取任务，每分钟自动重试。","Mission data unavailable. Retrying every minute.");
@@ -167,7 +166,6 @@
     $('world-state-content').hidden = $('world-state-tools').hidden = arbitration;
     $('cycles').hidden = view !== 'cycles';
     $('fissures').hidden = $('tier-filter').hidden = view !== 'fissures';
-    $('fissure-sources').hidden = view !== 'fissures';
     $('page-title').textContent = titles[view];
     document.title = titles[view] + t(" · 呆萌猫战甲信息库"," · Damer Database");
     for (const link of links) {
@@ -177,7 +175,7 @@
     if (arbitration) {
       window.dispatchEvent(new Event('resize'));
     } else if(view==='cycles') {
-      $('feed').textContent=t("本地周期计算 · 北京时间","Locally calculated cycles · UTC+8");
+      $('feed').textContent=t("本地周期计算","Locally calculated cycles")+" · "+zoneTime;
     } else {
       $('feed').textContent = t("正在同步世界状态…","Syncing world state…");
       activeRequest = new AbortController();

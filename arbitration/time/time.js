@@ -1,4 +1,4 @@
-const {t,isEn,locale,term,zoneTime}=globalThis.WFWorldLocale;
+const {t,isEn,term,zoneTime,localClock,offsetAt}=globalThis.WFWorldLocale;
 const DATA_FILES = {
   schedule: "/arbitration/time/data/arbys.schedule.v2.json",
   nodes: "/arbitration/time/data/arbys.nodes.zh.json",
@@ -10,8 +10,6 @@ const STORAGE = {
   lastNotice: "wfspeed-arbitration-last-notice-v1",
   ratingOverrides: "arsenal-arbitration-grades-v1"
 };
-const TIME_ZONE = "Asia/Shanghai";
-const CLOCK_FORMAT = new Intl.DateTimeFormat(locale, { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const GRADE = {
   S: { label: "SS", category: "s", className: "grade-s" },
   A: { label: "S", category: "a", className: "grade-a" },
@@ -120,7 +118,7 @@ function getRatingOverrides() {
 }
 
 function localTime(timestamp) {
-  return CLOCK_FORMAT.format(new Date(timestamp * 1000));
+  return localClock.format(new Date(timestamp * 1000));
 }
 
 function recommendationFor(nodeKey) {
@@ -231,7 +229,7 @@ function renderLiveCard(prefix, event, countdownTargetAt) {
 function updateClock() {
   const now = new Date();
   $("#clock-now").dateTime = now.toISOString();
-  $("#clock-now").textContent = CLOCK_FORMAT.format(now) + " " + zoneTime;
+  $("#clock-now").textContent = localClock.format(now) + " · " + zoneTime + " (" + offsetAt(now.getTime()) + ")";
   const nowSeconds = Math.floor(now.getTime() / 1000);
   const currentIndex = eventIndexAt(nowSeconds);
   if (currentIndex < 0 || !state.events[currentIndex + 1]) {
@@ -340,7 +338,7 @@ async function loadData() {
     state.sourceMeta = meta;
     const savedLabels = Object.entries(GRADE).map(([tier, grade]) => [tier, grade.label])
       .map(([tier, label]) => `${label}：${state.ratingCounts[tier]}`).join(" · ");
-    $("#schedule-status").textContent = t(`资料已载入 · ${state.sourceMeta.capturedAt} · 北京时间`,`Schedule snapshot · ${state.sourceMeta.capturedAt} · UTC+8`);
+    $("#schedule-status").textContent = t(`资料已载入 · ${state.sourceMeta.capturedAt}`,`Schedule snapshot · ${state.sourceMeta.capturedAt}`);
     $("#schedule-status").title = t(`节点评级数量：${savedLabels}`,`Nodes by rating: ${savedLabels}`);
     $(".status-lamp").className = "status-lamp";
     updateClock();

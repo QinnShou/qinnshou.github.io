@@ -1,10 +1,6 @@
 {
-const {t,isEn,locale,term} = globalThis.WFWorldLocale;
+const {t,isEn,localDateTime,term} = globalThis.WFWorldLocale;
 const hour = 3600;
-const displayTime = new Intl.DateTimeFormat(locale, {
-  timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-});
 
 const grades = {
   S: ['SS', '≥12'], A: ['S', '≥11'], B: ['A', '≥10'],
@@ -63,7 +59,7 @@ async function loadSchedule() {
       if (filter.value === 'top' && !['S', 'A', 'B'].includes(selected)) continue;
       const row = body.insertRow();
       if (!offset) row.className = 'current';
-      const label = displayTime.format(time * 1000) + (offset ? '' : t(" · 当前"," · Now"));
+      const label = localDateTime.format(time * 1000) + (offset ? '' : t(" · 当前"," · Now"));
       const record=mainNodes?.nodes?.[node];
       const fields=nodes[node] ? (isEn ? [term(nodes[node][0]),term(nodes[node][1]),record?.nameEn || fallbackNodeName(nodes[node][2]),factionAliasesEn[nodes[node][3]] || term(nodes[node][3])] : nodes[node]) : ['—', t("暂无排期","No schedule"), node || '—', '—'];
       for (const value of [label, ...fields]) {

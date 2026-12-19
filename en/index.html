@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><!--locale-head--><link rel="alternate" hreflang="zh-CN" href="/"><link rel="alternate" hreflang="en" href="/en/"><link rel="stylesheet" href="/i18n.css"><script src="/i18n.js?v=2"></script><script src="/world-locale.js"></script><!--/locale-head-->
+  <meta charset="utf-8"><!--locale-head--><link rel="alternate" hreflang="zh-CN" href="/"><link rel="alternate" hreflang="en" href="/en/"><link rel="stylesheet" href="/i18n.css"><script src="/i18n.js?v=shared-nav-1"></script><script src="/world-locale.js?v=local-time-1"></script><!--/locale-head-->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141719">
   <meta name="darkreader-lock">
@@ -19,15 +19,15 @@
   <script defer src="/home-weekly.js?v=20261219-i18n1"></script>
   <script defer src="/static-world-state.js?v=20261219-i18n1"></script>
   <script defer src="/cycle-wildlife.js?v=20261219-i18n1"></script>
-  <script defer src="/home.js?v=20261219-i18n1"></script>
+  <script defer src="/home.js?v=local-time-1"></script>
   <script defer src="/home-sort.js?v=20261219-en-audit"></script>
   <script defer src="/rotation-stats.js?v=2025-1"></script>
   <script defer src="/rotation-item.js?v=20261219-i18n1"></script>
-  <script defer src="/home-rotations.js?v=20261219-i18n1"></script>
-  <script defer src="/home-vendors.js?v=20261219-i18n1"></script>
-</head>
+  <script defer src="/home-rotations.js?v=local-time-1"></script>
+  <script defer src="/home-vendors.js?v=local-time-1"></script>
+<!--site-chrome-css--><link rel="stylesheet" href="/site-chrome.css?v=1"><!--/site-chrome-css--></head>
 <body>
-  <header class="topbar"><a class="brand" href="/en/" aria-label="Damer Database Home"><img src="/images/tenno-cat-icon-128.webp" alt="Tenno cat logo"><span>Damer Database<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="Main navigation"><a href="/en/" class="nav-active" aria-current="page">Home</a><a href="/en/rivens.html">Riven Tools</a><div class="intel-menu"><a href="/en/world.html">Live Intel</a><button class="intel-menu-toggle" type="button" aria-label="Show Live Intel links" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/en/world.html">Arbitrations</a><a href="/en/world.html?view=cycles">Open World Cycles</a><a href="/en/world.html?view=fissures">Void Fissures</a><a href="/en/world-summary.html">24-Hour Schedule</a></div></div></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">Theme</span><select id="theme-select" aria-label="Choose a theme"><option value="system">System</option><optgroup label="Light"><option value="light">Warm Paper</option><option value="sand">Glacier Lake</option><option value="glacier">Iris</option><option value="gray-light">Light Gray</option></optgroup><optgroup label="Dark"><option value="dark">Deep Sea</option><option value="midnight">Moss</option><option value="plum">Crimson Night</option><option value="gray-dark">Ember</option><option value="graphite">Graphite</option></optgroup></select></label><!--locale-switch--><a class="language-switch" data-language-switch referrerpolicy="same-origin" href="/" lang="zh-CN" hreflang="zh-CN" aria-label="切换到简体中文">中文</a><!--/locale-switch--></header>
+  <header class="topbar site-topbar"><a class="brand" href="/en/" aria-label="Damer Database Home"><img src="/images/tenno-cat-icon-128.webp" alt="Tenno cat logo"><span>Damer Database<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="Main navigation"><a href="/en/" class="nav-active" aria-current="page">Home</a><a href="/en/rivens.html">Riven Tools</a><div class="intel-menu"><a href="/en/world.html">Live Intel</a><button class="intel-menu-toggle" type="button" aria-label="Show Live Intel links" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/en/world.html">Arbitrations</a><a href="/en/world.html?view=cycles">Open World Cycles</a><a href="/en/world.html?view=fissures">Void Fissures</a><a href="/en/world-summary.html">24-Hour Schedule</a></div></div><a href="/en/about.html">About</a></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">Theme</span><select id="theme-select" aria-label="Choose a theme"><option value="system">System</option><optgroup label="Light"><option value="light">Warm Paper</option><option value="sand">Glacier Lake</option><option value="glacier">Iris</option><option value="gray-light">Light Gray</option></optgroup><optgroup label="Dark"><option value="dark">Deep Sea</option><option value="midnight">Moss</option><option value="plum">Crimson Night</option><option value="gray-dark">Ember</option><option value="graphite">Graphite</option></optgroup></select></label><!--locale-switch--><a class="language-switch" data-language-switch referrerpolicy="same-origin" href="/" lang="zh-CN" hreflang="zh-CN" aria-label="切换到简体中文">中文</a><!--/locale-switch--></header>
   <main class="arsenal-dashboard">
     <header class="dashboard-title">
       <h1>World State</h1>
@@ -56,7 +56,7 @@
     <div class="dashboard-layout">
       <div class="dashboard-column">
         <section aria-labelledby="dashboard-live-title">
-          <div class="dashboard-section-heading"><h2 id="dashboard-live-title">Live Missions</h2></div>
+          <div class="dashboard-section-heading"><h2 id="dashboard-live-title">Current Arbitration</h2></div>
           <a class="dashboard-arbitration dashboard-art" href="/en/world.html">
             <div>
               <h3 id="dashboard-arbitration-title">Loading schedule…</h3>
@@ -120,7 +120,7 @@
         </section>
       </div>
     </div>
-    <footer class="dashboard-footer">Sources:<a href="https://oracle.browse.wf/worldState.min.json">browse.wf World State mirror</a> · <a href="https://docs.tenno.tools/api/">Tenno Tools</a> · Arbitration schedules and ratings use local snapshots. Open World cycles use local cycle data. For vendor rotations, see the <a href="https://wiki.warframe.com/">WARFRAME Wiki</a>。</footer>
-  </main>
+    
+  <!--site-source-footer--><footer class="site-source-footer"><a href="/en/about.html#about-sources">Data Sources &amp; Design References</a></footer><!--/site-source-footer--></main>
 </body>
 </html>

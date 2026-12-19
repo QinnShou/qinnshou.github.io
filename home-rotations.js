@@ -1,5 +1,5 @@
 (() => {
-  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
+  const {t, isEn, locale, href, term, zoneTime, localDate, localDateTime, timeLeft} = globalThis.WFWorldLocale;
   // Monday 00:00 UTC. Circuit groups anchored to DE's EndlessXpSchedule on 2026-12-14.
   // https://warframerelics.com/incarnon-rotation
   // https://warframe.today/steel-path-guide/
@@ -35,7 +35,6 @@
     [umbra,150], ['50,000 赤毒',55], ['组合枪裂罅 MOD',75],
     ['福马 × 3',75], ['Zaw 裂罅 MOD',75]
   ];
-  const date = new Intl.DateTimeFormat(locale, {timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit'});
   const at = (list, i) => list[((i % list.length) + list.length) % list.length];
   function remaining(ms) {
     const minutes = Math.ceil(ms / 60000);
@@ -79,7 +78,7 @@
       next.replaceChildren(t("下周 · ","Next week · "), display(at(list, i + 1)));
       rows.replaceChildren();
       for (let offset = 1; offset <= weeks; offset++) {
-        const time = element('time', date.format(start(i + offset)));
+        const time = element('time', localDate.format(start(i + offset)));
         time.dateTime = new Date(start(i + offset)).toISOString();
         const row = element('div', '', 'dashboard-row');
         row.append(time, display(at(list, i + offset)));
@@ -109,11 +108,11 @@
       previous = i;
     }
     const end = start(i + 1);
-    reset.textContent = (isEn ? 'Expected reset: '+date.format(end)+' 08:00 (UTC+8) · ' : '预计北京时间 ' + date.format(end) + ' 08:00 刷新 · 剩余 ') + remaining(end - now);
+    reset.textContent = t('预计刷新：','Expected reset: ')+localDateTime.format(end)+' ('+zoneTime+')'+t(' · 剩余 ',' · ') + remaining(end - now);
     const offset = offers.findIndex((_, n) => at(offers, i + n)[0] === umbra);
     countdown.textContent = offset === 0
       ? t("暗影福马本周在售 · 剩余 ","Umbra Forma available this week · ") + remaining(end - now)
-      : t("暗影福马预计 ","Umbra Forma expected ") + date.format(start(i + offset)) + t(" 上架 · 还有 "," · in ") + remaining(start(i + offset) - now);
+      : t("暗影福马预计 ","Umbra Forma expected ") + localDate.format(start(i + offset)) + t(" 上架 · 还有 "," · in ") + remaining(start(i + offset) - now);
   }
   update();
   setInterval(update, 30000);

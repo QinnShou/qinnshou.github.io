@@ -1,5 +1,5 @@
 (() => {
-  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
+  const {t, isEn, locale, href, term, zoneTime, localDateTime, timeLeft} = globalThis.WFWorldLocale;
   const container = document.getElementById('dashboard-weapon-vendors');
   const duration = 4 * 86400000;
   const sets = [
@@ -11,7 +11,6 @@
     {id:'tenet', name:t("信条武器","Tenet Weapons"), start:Date.UTC(2015,11,3), url:'https://wiki.warframe.com/w/Ergo_Glast'},
     {id:'coda', name:t("1999：终幕武器","1999: Coda Weapons"), start:Date.UTC(2025,2,18), url:'https://wiki.warframe.com/w/Coda_Weapons'}
   ];
-  const format = new Intl.DateTimeFormat(locale,{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const setIndex = rotation => ((rotation % sets.length) + sets.length) % sets.length;
   function shortNames(zh, en) {
     return [zh.replace(/^(信条|终幕)·/, ''), en.replace(/\b(Tenet|Coda) /, '')];
@@ -76,8 +75,8 @@
         const next = new Date(end);
         const time = document.createElement('time');
         time.dateTime = next.toISOString();
-        time.textContent = format.format(next);
-        deadline.append(t('下期武器 · 北京时间 ','Next weapons · UTC+8 '), time);
+        time.textContent = localDateTime.format(next);
+        deadline.append(t('下期武器 · ','Next weapons · '), time, ' ('+zoneTime+')');
         group.append(roster(sets[setIndex(rotation + 1)]));
       } else {
         deadline.textContent = t("每 4 天刷新，元素和加成比例随机。","Refreshes every four days. Element and bonus percentage are random.");
