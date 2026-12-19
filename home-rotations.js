@@ -49,11 +49,15 @@
     return el;
   }
   const start = i => epoch + i * week;
-  function roster(items) {
+  // Prime selection is handled by the Riven page. Keep non-Prime upgrades explicit.
+  const upgrades = {
+    Dera: 'Dera Vandal', Obex: 'Prisma Obex', Gammacor: 'Synoid Gammacor',
+    Angstrum: 'Prisma Angstrum', Gorgon: 'Prisma Gorgon',
+    Furax: 'Furax Wraith', Magistar: 'Sancti Magistar'
+  };
+  function roster(items, weaponsOnly = false) {
     const list = element('span', '', 'rotation-names');
-    for (const [zh, en] of items) {
-      list.append(window.rotationItem(zh, en));
-    }
+    list.append(...window.rotationItems(items, weaponsOnly ? en => upgrades[en] || en : undefined));
     return list;
   }
   function rotation(parent, title, list, hint, theme, display = roster) {
@@ -87,7 +91,7 @@
   const reset = element('p', '', 'dashboard-weekly-note');
   circuit.append(reset);
   const renderFrames = rotation(circuit, '普通回廊战甲', frames, '三选一', 'circuit');
-  const renderWeapons = rotation(circuit, '钢铁回廊灵化武器', weapons, '五选二', 'steel');
+  const renderWeapons = rotation(circuit, '钢铁回廊灵化武器', weapons, '五选二', 'steel', items => roster(items, true));
   const renderShop = rotation(shop, '泰辛 · 每周特供', offers, '钢铁之路荣誉', null,
     ([name, price]) => name + ' · ' + price + ' 钢铁精华');
   const countdown = element('p', '', 'dashboard-weekly-note rotation-focus');

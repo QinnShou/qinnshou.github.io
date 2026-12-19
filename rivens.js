@@ -53,7 +53,9 @@
   });$('riven-weapon-toggle').addEventListener('click',()=>{const collapsed=$('riven-weapon-sidebar').classList.toggle('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded',String(!collapsed));});$('trait-search').addEventListener('input',render);
   $('riven-version').textContent=`规则核对：${data.checked} / ${data.version} · WFCD ${data.audit.wfcdCommit.slice(0,12)} (${data.audit.wfcdCommittedAt}) · 新增武器 WFCD ${data.audit.tauCommit.slice(0,12)} · 物理伤害已更新至 Tau · 原始基数快照 2026-10-22 · 融合基表 ${data.audit.fusion.baselineDate} · 资格表快照 ${data.audit.community.snapshotDate}（核对日期 ${data.audit.community.retrieved}） · 基数 SHA256：${data.sourceSha256}`;
   fetch('/riven-pinyin.json?v=20261218').then(response=>response.ok?response.json():{}).then(index=>{pinyinIndex=index;if($('riven-search').value.trim())filter(current?.id);}).catch(()=>{});
-  const selected=new URL(location.href).searchParams.get('weapon')?.replace('/TnDoppelgangerGrimoire','/TnGrimoire');filter(hiddenVersions.get(selected)||selected||selectableWeapons.find(w=>w.name==='Torid')?.id);
+  const selected=new URL(location.href).searchParams.get('weapon')?.replace('/TnDoppelgangerGrimoire','/TnGrimoire');
+  const requested=data.weapons.find(w=>w.name===selected)?.id||selected;
+  filter(hiddenVersions.get(requested)||requested||selectableWeapons.find(w=>w.name==='Torid')?.id);
   function importCard({title,stats,footer}){
    const match=globalThis.RivenBuilder.matchOcrWeapon(title,data.weapons);
    if(!match){

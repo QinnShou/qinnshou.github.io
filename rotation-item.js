@@ -32,9 +32,25 @@
   function describe([name, group, percent, rank, total]) {
     return name + '  ' + percent.toFixed(3) + '% · ' + group + ' ' + rank + '/' + total;
   }
-  window.rotationItem = function (zh, en) {
-    const item = document.createElement('button');
-    item.type = 'button';
+  window.rotationItems = function (items, weaponFor) {
+    const usage = name => stats.get(name)?.[2] ?? -1;
+    const sorted = [...items].sort((a, b) => usage(b[1]) - usage(a[1]));
+    const rates = [...new Set(sorted.map(([, name]) => usage(name)).filter(rate => rate >= 0))];
+    return sorted.map(([zh, en]) => {
+      const item = rotationItem(zh, en, weaponFor?.(en));
+      const rank = rates.indexOf(usage(en));
+      if (rank >= 0) {
+        const weight = 1 - rank / Math.max(1, rates.length - 1);
+        item.style.setProperty('--usage-weight', (100 * weight).toFixed(2) + '%');
+      }
+      return item;
+    });
+  };
+
+  function rotationItem(zh, en, weaponName) {
+    const item = document.createElement(weaponName ? 'a' : 'button');
+    if (weaponName) item.href = '/rivens.html?weapon=' + encodeURIComponent(weaponName);
+    else item.type = 'button';
     const english = document.createElement('span');
     english.lang = 'en';
     english.textContent = en;
@@ -42,18 +58,16 @@
     const row = stats.get(en);
     const lines = ['2025 官方使用率 · 全段位', row ? describe(row) : en + ' · 暂无数据'];
     if (row) {
-      const fraction = row[3] / row[4];
-      if (fraction <= 0.3) item.dataset.heat = fraction <= 0.1 ? 'high' : 'medium';
       const prime = stats.get(en + ' Prime');
       if (prime) lines.push(describe(prime));
     }
     item.dataset.usage = lines.join('\n');
-    item.setAttribute('aria-label', zh + '，' + lines.join('，'));
+    item.setAttribute('aria-label', zh + (weaponName ? '，查看裂罅推荐，' : '，') + lines.join('，'));
     item.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(item); });
     item.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && active === item) hide(); });
     item.addEventListener('focus', () => show(item));
-    item.addEventListener('click', () => show(item));
+    if (!weaponName) item.addEventListener('click', () => show(item));
     item.addEventListener('blur', () => { if (active === item) hide(); });
     return item;
-  };
+  }
 })();

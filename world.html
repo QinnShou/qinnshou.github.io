@@ -14,7 +14,7 @@
   <script src="/arbitration/time/reminders.js?v=20261003-3" defer></script>
   <script src="/arbitration/time/vendor/gsap.min.js?v=3.15.0" defer></script>
   <script type="module" src="/arbitration/time/time.js?v=20261208-11"></script>
-  <script type="module" src="/arbitration/time/timeline-preview.js?v=20261130-10"></script>
+  <script type="module" src="/arbitration/time/timeline-preview.js?v=20261219-1"></script>
 
 <link rel="stylesheet" href="/arbitration-theme.css?v=20261130-11"><link rel="stylesheet" href="/shell.css?v=20261130-11">
   <link rel="stylesheet" href="/world.css">
@@ -86,25 +86,8 @@
       <section id="rotation-timeline" class="rotation-panel panel" aria-labelledby="rotation-title" aria-describedby="rotation-help">
         <div class="rotation-heading">
           <h2 id="rotation-title">仲裁时间轴</h2>
-          <div class="timeline-readout" aria-live="polite">
-            <span id="timeline-cursor-label" class="timeline-cursor-label"><i aria-hidden="true"></i>现在</span>
-            <time id="timeline-cursor-time">--:--</time>
-            <span class="timeline-readout-divider" aria-hidden="true"></span>
-            <span id="timeline-range-label">跟随现在</span>
-          </div>
           <div class="rotation-controls">
-            <form id="timeline-date-form" class="timeline-date-jump" aria-label="按客户端日期跳转时间轴">
-              <label for="timeline-date">跳转日期</label>
-              <div class="timeline-date-control">
-                <input id="timeline-date" name="date" type="date" aria-describedby="timeline-date-help">
-                <button id="timeline-date-submit" class="timeline-date-submit" type="submit" disabled>跳转</button>
-              </div>
-              <span id="timeline-date-help" class="visually-hidden">按客户端时区 · 以当日 12:00 定位</span>
-            </form>
             <button id="timeline-now" class="timeline-now-button" type="button" hidden>返回现在</button>
-            <button id="timeline-collapse" class="timeline-collapse" type="button" aria-expanded="true" aria-controls="timeline-content">
-              <span>收起</span><span class="timeline-chevron" aria-hidden="true"></span>
-            </button>
           </div>
         </div>
         <p id="rotation-help" class="rotation-help">仲裁任务每小时轮换，排期按当前设备时区显示。</p>
@@ -120,7 +103,6 @@
             <div id="timeline-selection-marker" class="timeline-selection-marker" aria-hidden="true"><i></i></div>
             <div id="timeline-loading" class="timeline-loading">正在读取本地轮换数据…</div>
           </div>
-          <p id="timeline-daylight-caption" class="timeline-daylight-caption"></p>
 
           <section class="timeline-grade-legend" aria-labelledby="timeline-grade-title">
             <div class="timeline-grade-heading">
@@ -130,9 +112,9 @@
               </div>
             </div>
             <ul id="timeline-grade-options" class="timeline-grade-options" aria-label="切换时间轴中各评级任务的显示状态">
-              <li><button class="timeline-grade-chip timeline-rarity-red" type="button" data-timeline-tier="red" aria-pressed="true"><i aria-hidden="true"></i><span>SS / S</span><small data-tier-count>—</small></button></li>
-              <li><button class="timeline-grade-chip timeline-rarity-yellow" type="button" data-timeline-tier="yellow" aria-pressed="true"><i aria-hidden="true"></i><span>A / B</span><small data-tier-count>—</small></button></li>
-              <li><button class="timeline-grade-chip timeline-rarity-gold" type="button" data-timeline-tier="gold" aria-pressed="true"><i aria-hidden="true"></i><span>C / # / ?</span><small data-tier-count>—</small></button></li>
+              <li><button class="timeline-grade-chip timeline-rarity-red" type="button" data-timeline-tier="red" aria-pressed="true"><i aria-hidden="true"></i><span>S</span><small data-tier-count>—</small></button></li>
+              <li><button class="timeline-grade-chip timeline-rarity-yellow" type="button" data-timeline-tier="yellow" aria-pressed="true"><i aria-hidden="true"></i><span>A</span><small data-tier-count>—</small></button></li>
+              <li><button class="timeline-grade-chip timeline-rarity-gold" type="button" data-timeline-tier="gold" aria-pressed="true"><i aria-hidden="true"></i><span>B</span><small data-tier-count>—</small></button></li>
             </ul>
           </section>
 
@@ -142,7 +124,7 @@
               <span class="timeline-inspector-hint">正在读取任务详情…</span>
             </div>
           </section>
-          <p id="timeline-source-note" class="timeline-source-note">效率为默认评级的分组参考值。隐藏场次会保留时间位置。</p>
+          <p id="timeline-source-note" class="timeline-source-note">平均生息效率沿用节点原始参考值。隐藏场次会保留时间位置。</p>
           <div id="timeline-announcer" class="visually-hidden" aria-live="polite"></div>
         </div>
       </section>

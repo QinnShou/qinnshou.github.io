@@ -2,16 +2,15 @@
   "use strict";
 
   const STORAGE = {
-    collapsed: "wfspeed-arbitration-timeline-collapsed-v1",
     visibleTiers: "wfspeed-arbitration-timeline-visible-tiers-v2",
     ratings: "wfspeed-arbitration-rating-overrides-v1",
     subscriptions: "wfspeed-arbitration-subscriptions-v1"
   };
   const EFFICIENCY = { S: "12+ VE/min", A: "11+ VE/min", B: "10+ VE/min", C: "9+ VE/min", D: "<9 VE/min", Special: "打法特殊", unrated: "暂无生息效率的参考值" };
-  const GRADE_LABELS = { S: "SS", A: "S", B: "A", C: "B", D: "C", Special: "#", unrated: "?" };
   const TIER_ORDER = ["red", "yellow", "gold"];
-  const GROUP_LABELS = { red: "SS / S", yellow: "A / B", gold: "C / # / ?" };
+  const GROUP_LABELS = { red: "S", yellow: "A", gold: "B" };
   const TIER_GROUPS = { S: "red", A: "red", B: "yellow", C: "yellow", D: "gold", Special: "gold", unrated: "gold" };
+  const GRADE_LABELS = Object.fromEntries(Object.entries(TIER_GROUPS).map(([tier, group]) => [tier, GROUP_LABELS[group]]));
   const GRADE_CLASSES = Object.fromEntries(Object.entries(TIER_GROUPS).map(([tier, group]) => [tier, "timeline-rarity-" + group]));
   const DEFAULT_VISIBLE_TIERS = { gold: true, yellow: true, red: true };
   const FACTION_NAMES = { FC_CORPUS: "科普斯", FC_GRINEER: "克隆尼", FC_INFESTATION: "感染者", FC_OROKIN: "奥罗金", FC_MITW: "低语者" };
@@ -35,16 +34,10 @@
   const track = get("#timeline-track");
   const lane = get("#timeline-lane");
   const scale = get("#timeline-scale");
-  const panel = get("#rotation-timeline");
-  const content = get("#timeline-content");
   const inspector = get("#timeline-inspector");
   const inspectorContent = get("#timeline-inspector-content");
   const inspectorArt = get("#timeline-inspector-art");
   const nowAction = get("#timeline-now");
-  const collapseAction = get("#timeline-collapse");
-  const dateForm = get("#timeline-date-form");
-  const dateInput = get("#timeline-date");
-  const dateSubmit = get("#timeline-date-submit");
   const gradeLegend = get("#timeline-grade-options");
   const gradeStatus = get("#timeline-grade-status");
   const announcer = get("#timeline-announcer");
@@ -102,34 +95,8 @@
     return parts.year + "-" + parts.month + "-" + parts.day;
   }
 
-  function dateInputValue(timestamp) {
-    const parts = Object.fromEntries(datePartsFormatter.formatToParts(new Date(timestamp * 1000)).map((part) => [part.type, part.value]));
-    return [parts.year.padStart(4, "0"), parts.month.padStart(2, "0"), parts.day.padStart(2, "0")].join("-");
-  }
-
   function announceTimeline(message) {
     if (announcer) announcer.textContent = message;
-  }
-
-  function updateDateSubmitState() {
-    if (!dateInput || !dateSubmit) return;
-    const value = dateInput.value;
-    dateSubmit.disabled = !value || (dateInput.min && value < dateInput.min) || (dateInput.max && value > dateInput.max);
-  }
-
-  function syncDateInput() {
-    if (!dateInput || document.activeElement === dateInput || !Number.isFinite(focusTs)) return;
-    const value = dateInputValue(focusTs);
-    if (dateInput.value !== value) dateInput.value = value;
-    updateDateSubmitState();
-  }
-
-  function initializeDateRange() {
-    if (!model?.events?.length || !dateInput) return;
-    dateInput.min = dateInputValue(model.events[0].startsAt);
-    dateInput.max = dateInputValue(model.events[model.events.length - 1].startsAt);
-    syncDateInput();
-    updateDateSubmitState();
   }
 
   function renderGradeLegend(start, end) {
@@ -236,17 +203,6 @@
     return element;
   }
 
-  function setBrowseLabel() {
-    const label = get("#timeline-cursor-label");
-    const time = get("#timeline-cursor-time");
-    label.classList.toggle("is-browsing", !followingNow);
-    label.lastChild.textContent = followingNow ? "现在" : "浏览位置";
-    time.textContent = timeLabel(focusTs);
-    time.dateTime = new Date(focusTs * 1000).toISOString();
-    nowAction.hidden = followingNow;
-    syncDateInput();
-  }
-
   function windowStart(timestamp) {
     return (Math.floor(timestamp / 3600) - 1) * 3600;
   }
@@ -264,7 +220,7 @@
 
   function updateSelectionMarker(timestamp = Date.now() / 1000) {
     const task = eventByKey(hoveredKey);
-    if (!task || !selectionMarker || content.hidden) {
+    if (!task || !selectionMarker) {
       selectionMarker.hidden = true;
       return;
     }
@@ -340,9 +296,6 @@
     }
     const gradient = stops.map(([time, color]) => color + " " + ((time - start) / (end - start) * 100).toFixed(3) + "%");
     scale.style.backgroundImage = "linear-gradient(90deg in srgb, " + gradient.join(", ") + ")";
-    const { rise, set } = solarTimes(day);
-    get("#timeline-daylight-caption").textContent = "上海昼夜参考 · 日出 " + timeLabel(rise)
-      + " · 日落 " + timeLabel(set) + " · " + TIME_ZONE;
     return stops;
   }
 
@@ -432,8 +385,7 @@
     drawScale(start, end);
     drawEvents(start, end);
     renderGradeLegend(start, end);
-    get("#timeline-range-label").textContent = visibleHours + " 小时 · " + (followingNow ? "跟随现在" : "临时浏览");
-    setBrowseLabel();
+    nowAction.hidden = followingNow;
     updateActualMarker(now);
     updateSelectionMarker(now);
     get("#timeline-loading").hidden = true;
@@ -442,8 +394,7 @@
     lastRenderedHour = period;
     updateLiveProgress(now);
     renderInspector();
-    if (options.animate === "date") animateDateJump();
-    else if (options.animate === "selection") animateTaskSelection(hoveredKey);
+    if (options.animate === "selection") animateTaskSelection(hoveredKey);
     if (options.focusTaskKey) focusTaskButton(options.focusTaskKey);
     else if (activeEventKey) focusTaskButton(activeEventKey);
     else if (stageWasFocused) stage.focus({ preventScroll: true });
@@ -470,18 +421,6 @@
       gsap.fromTo(selectionMarker,
         { opacity: .28, scaleY: .96 },
         { opacity: .72, scaleY: 1, duration: .2, ease: "power1.out", clearProps: "opacity,transform" });
-    }
-    animateInspectorReveal(gsap);
-  }
-
-  function animateDateJump() {
-    const gsap = getMotionGsap();
-    if (!gsap) return;
-    const marker = get("#timeline-inspection-marker i");
-    if (marker) {
-      gsap.fromTo(marker,
-        { scale: .9, opacity: .72 },
-        { scale: 1, opacity: 1, duration: .22, ease: "power1.out", clearProps: "opacity,transform" });
     }
     animateInspectorReveal(gsap);
   }
@@ -537,9 +476,9 @@
     inspectorContent.append(addInspectorBlock("当前评级", gradeRow, defaultInfo));
 
     const efficiency = makeElement("strong", "timeline-task-name timeline-efficiency-value", EFFICIENCY[task.defaultTier] || EFFICIENCY.unrated);
-    const efficiencyLabel = task.defaultTier === "Special" ? "任务模式" : "平均生息效率参考";
-    const efficiencyNote = task.defaultTier === "Special" ? "熟练时可能达到 SS 级别时效" : task.defaultTier === "unrated" ? "节点尚无默认评级" :
-      "按默认 " + GRADE_LABELS[task.defaultTier] + " 级分组；手动评级不改变参考值";
+    const efficiencyLabel = "平均生息效率参考";
+    const efficiencyNote = task.defaultTier === "Special" ? "效率取决于具体打法" : task.defaultTier === "unrated" ? "暂无节点数据" :
+      "手动调整评级不会改变参考值";
     inspectorContent.append(addInspectorBlock(efficiencyLabel, efficiency, efficiencyNote));
     inspector.classList.remove(...TIER_ORDER.map(group => "timeline-rarity-" + group));
     inspector.classList.add(GRADE_CLASSES[task.currentTier] || GRADE_CLASSES.unrated);
@@ -661,37 +600,6 @@
       return;
     }
     announceTimeline(direction < 0 ? "已到排程起点。" : "已到排程末尾。");
-  }
-
-  function jumpToDate() {
-    if (!model?.events?.length || !dateInput?.value) return;
-    const chosen = Date.parse(dateInput.value + "T12:00:00") / 1000;
-    if (!Number.isFinite(chosen)) {
-      announceTimeline("日期无效，请重新选择。");
-      return;
-    }
-    const first = model.events[0].startsAt;
-    const last = model.events[model.events.length - 1].startsAt + 3599;
-    focusTs = Math.min(last, Math.max(first, chosen));
-    followingNow = false;
-    hoveredKey = "";
-    track.style.transform = "";
-    renderTimeline({ animate: "date" });
-    stage.focus({ preventScroll: true });
-    const dateText = fullDateFormatter.format(new Date(focusTs * 1000));
-    announceTimeline("时间轴已跳转至 " + dateText + " 中午附近，当前窗口共 " + visibleHours + " 小时。");
-  }
-
-  function setCollapsed(collapsed, persist) {
-    content.hidden = collapsed;
-    dateForm.hidden = collapsed;
-    get(".timeline-readout").hidden = collapsed;
-    nowAction.hidden = collapsed || followingNow;
-    panel.classList.toggle("timeline-is-collapsed", collapsed);
-    collapseAction.setAttribute("aria-expanded", collapsed ? "false" : "true");
-    collapseAction.querySelector("span").textContent = collapsed ? "展开" : "收起";
-    if (persist) safeWrite(STORAGE.collapsed, collapsed);
-    if (!collapsed) renderTimeline();
   }
 
   function install() {
@@ -836,17 +744,6 @@
       }
     });
     nowAction.addEventListener("click", centerOnNow);
-    dateInput.addEventListener("input", updateDateSubmitState);
-    dateInput.addEventListener("change", updateDateSubmitState);
-    dateForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (dateSubmit.disabled) {
-        dateInput.reportValidity();
-        return;
-      }
-      jumpToDate();
-    });
-    collapseAction.addEventListener("click", () => setCollapsed(!content.hidden, true));
     gradeLegend.addEventListener("click", (event) => {
       const button = event.target instanceof Element ? event.target.closest("[data-timeline-tier]") : null;
       if (!button) return;
@@ -862,7 +759,6 @@
     window.addEventListener("wfspeed:arbitration-data", (event) => {
       model = event.detail;
       if (!model?.events?.length) return;
-      initializeDateRange();
       if (followingNow) focusTs = Date.now() / 1000;
       get("#timeline-loading").hidden = true;
       renderTimeline();
@@ -899,7 +795,6 @@
     observer.observe(get(".live-grid"), { childList: true, subtree: true, characterData: true });
 
     visibleTiers = normalizeVisibleTiers(safeRead(STORAGE.visibleTiers, DEFAULT_VISIBLE_TIERS));
-    setCollapsed(safeRead(STORAGE.collapsed, false) === true, false);
     get("#timeline-loading").hidden = false;
     window.setInterval(() => {
       if (!model || document.hidden) return;
@@ -910,7 +805,6 @@
             renderTimeline();
           } else {
           focusTs = Date.now() / 1000;
-          setBrowseLabel();
           updateActualMarker(focusTs);
         }
       } else {
