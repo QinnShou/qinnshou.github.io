@@ -88,3 +88,5 @@
 :root[data-theme] .slot .slot-remove{position:absolute;z-index:3;right:5px;bottom:5px;width:28px;height:28px;padding:0;font-size:17px;border:0;background:transparent;color:var(--muted)}
 :root[data-theme] .slot.has-art .slot-remove{color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
 :root[data-theme] .slot .slot-lock:hover,:root[data-theme] .slot .slot-remove:hover{transform:scale(1.12)}
+
+:root:lang(en) .mod-card.installed::after {content:"Installed"}

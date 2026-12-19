@@ -1,4 +1,5 @@
 const worldCycles = (() => {
+  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
   // The same offline anchors drive the landing page and the detailed cycle view.
   const plains = {start:1509371722,length:8998.8748,dayStart:2249.7187,dayEnd:8248.9686};
   const vallis = {start:1542131224,length:1600,dayStart:800,dayEnd:1200};
@@ -32,7 +33,7 @@ const worldCycles = (() => {
     let timer, phase;
     function update(next) {
       phase = next;
-      if (!hint.hidden) hint.textContent = '我猜这里是类似地球时间 ' + earthTime(phase);
+      if (!hint.hidden) hint.textContent = t("我猜这里是类似地球时间 ","Estimated local time ") + earthTime(phase);
     }
     card.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><!--locale-head--><link rel="alternate" hreflang="zh-CN" href="/world.html"><link rel="alternate" hreflang="en" href="/en/world.html"><link rel="stylesheet" href="/i18n.css"><script src="/i18n.js?v=2"></script><script src="/world-locale.js"></script><!--/locale-head-->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="darkreader-lock"><script src="/theme-palettes.js?v=20261219-en-audit"></script><script src="/theme.js?v=20261219-en-audit"></script>
+  <title>Arbitrations · Damer Database</title>
+  <meta name="description" content="See current and upcoming Warframe Arbitrations, check node ratings, and set local start reminders.">
+  <link rel="icon" type="image/webp" href="/images/tenno-cat-icon-128.webp">
+  <!-- Reversible local preview: remove this link and live-card-preview.css to restore the original cards. -->
+  <!-- Roll back the timeline experiment by removing this section's CSS/JS/vendor links, timeline markup, progress bar, and timeline bridge hooks in time.js. -->
+  <!-- Reversible precision-first timetable visual layer. -->
+  <script src="/arbitration/time/reminders.js?v=20261219-i18n1" defer></script>
+  <script src="/arbitration/time/vendor/gsap.min.js?v=3.15.0" defer></script>
+  <script type="module" src="/arbitration/time/time.js?v=20261219-i18n1"></script>
+  <script type="module" src="/arbitration/time/timeline-preview.js?v=20261219-i18n1"></script>
+
+<link rel="stylesheet" href="/arbitration-theme.css?v=20261130-11"><link rel="stylesheet" href="/shell.css?v=20261130-11">
+  <link rel="stylesheet" href="/world.css?v=20261219-en-audit">
+  <script src="/world-cycles.js?v=20261219-i18n1" defer></script>
+  <script src="/static-world-state.js?v=20261219-i18n1" defer></script>
+  <script src="/world-state.js?v=20261219-i18n1" defer></script></head>
+<body class="arbitration-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="intel-header"><header class="topbar"><a class="brand" href="/en/" aria-label="Damer Database Home"><img src="/images/tenno-cat-icon-128.webp" alt="Tenno cat logo"><span>Damer Database<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="Main navigation"><a href="/en/">Home</a><a href="/en/rivens.html">Riven Tools</a><div class="intel-menu"><a href="/en/world.html" class="nav-active" aria-current="page">Live Intel</a><button class="intel-menu-toggle" type="button" aria-label="Show Live Intel links" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/en/world.html">Arbitrations</a><a href="/en/world.html?view=cycles">Open World Cycles</a><a href="/en/world.html?view=fissures">Void Fissures</a><a href="/en/world-summary.html">24-Hour Schedule</a></div></div></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">Theme</span><select id="theme-select" aria-label="Choose a theme"><option value="system">System</option><optgroup label="Light"><option value="light">Warm Paper</option><option value="sand">Glacier Lake</option><option value="glacier">Iris</option><option value="gray-light">Light Gray</option></optgroup><optgroup label="Dark"><option value="dark">Deep Sea</option><option value="midnight">Moss</option><option value="plum">Crimson Night</option><option value="gray-dark">Ember</option><option value="graphite">Graphite</option></optgroup></select></label><!--locale-switch--><a class="language-switch" data-language-switch referrerpolicy="same-origin" href="/world.html" lang="zh-CN" hreflang="zh-CN" aria-label="切换到简体中文">中文</a><!--/locale-switch--></header>
+    <div class="intel-nav-frame"><nav class="intel-nav" aria-label="Live Intel tabs"><a href="/en/world.html" aria-current="page" data-intel="arbitration">Arbitrations</a><a href="/en/world.html?view=cycles" data-intel="cycles">Open World Cycles</a><a href="/en/world.html?view=fissures" data-intel="fissures">Void Fissures</a></nav></div>
+  </div>
+
+  <main id="main" class="intel-main">
+    <header class="intel-heading">
+      <h1 id="page-title">Arbitration Schedule</h1>
+      <div id="arbitration-tools" class="intel-heading-tools">
+        <a class="intel-control" href="/en/world-summary.html">24-Hour Schedule</a>
+        <div class="schedule-status" aria-live="polite">
+        <span class="status-lamp" aria-hidden="true"></span>
+        <span id="schedule-status">Loading schedule…</span>
+        <time id="clock-now"></time>
+      </div>
+      </div>
+      <div id="world-state-tools" class="intel-heading-tools" hidden>
+        <label id="tier-filter" hidden>Relic Era
+          <select id="tier" class="intel-control"><option value="">All</option></select>
+        </label>
+        <span id="feed" role="status"></span>
+      </div>
+    </header>
+    <div id="arbitration" class="time-shell">
+
+      <div id="schedule-error" class="notice error schedule-load-error" role="alert" hidden>
+        <span id="schedule-error-message">Could not load the schedule.</span>
+        <button id="schedule-retry" class="schedule-retry-button" type="button">Try again</button>
+      </div>
+    <section id="schedule-panel" aria-label="Arbitration Schedule">
+
+      <section class="live-grid" aria-label="Current and next Arbitration missions">
+        <article class="live-card live-current">
+          <div class="mission-hero">
+            <div class="mission-art" aria-hidden="true" hidden></div>
+            <div id="current-task" class="mission-heading">Loading missions</div>
+            <div class="mission-bottom">
+              <div><span class="mission-state">Live now · <small id="current-feed">Saved Schedule</small></span><div id="current-grade" class="mission-grade"></div></div>
+              <div class="mission-timing"><span id="current-countdown" aria-label="Current Arbitration countdown">--:--</span></div>
+            </div>
+            <div class="live-progress" role="progressbar" aria-label="Current Arbitration time progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="current-progress-fill"></span></div>
+          </div>
+        </article>
+        <article class="live-card live-next">
+          <div class="mission-hero">
+            <div class="mission-art" aria-hidden="true" hidden></div>
+            <div id="next-task" class="mission-heading">Loading missions</div>
+            <div class="mission-bottom">
+              <div><div class="mission-next-actions"><span class="mission-state">Up Next</span></div><div id="next-grade" class="mission-grade"></div></div>
+              <div class="mission-timing">Start Time <time id="next-start">--:--</time></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="rotation-timeline" class="rotation-panel panel" aria-labelledby="rotation-title">
+        <div class="rotation-heading">
+          <h2 id="rotation-title">Arbitration Timeline</h2>
+          <div class="rotation-controls">
+            <button id="timeline-now" class="timeline-now-button" type="button" hidden>Back to Now</button>
+          </div>
+        </div>
+
+        <div id="timeline-content" class="rotation-content">
+          <div id="timeline-stage" class="timeline-stage" role="group" aria-label="Arbitration timeline scale" aria-keyshortcuts="ArrowLeft ArrowRight a d ArrowUp ArrowDown Home Enter Space Escape" tabindex="0">
+            <div id="timeline-track" class="timeline-track">
+              <div id="timeline-scale" class="timeline-scale" aria-hidden="true"></div>
+              <div id="timeline-lane" class="timeline-lane" role="group" aria-label="Arbitration rotation"></div>
+            </div>
+            <div id="timeline-inspection-marker" class="timeline-inspection-marker" aria-hidden="true"><i></i></div>
+            <div id="timeline-actual-marker" class="timeline-actual-marker" aria-hidden="true"><i></i></div>
+            <div id="timeline-selection-marker" class="timeline-selection-marker" aria-hidden="true"><i></i></div>
+            <div id="timeline-loading" class="timeline-loading">Loading saved rotation data…</div>
+          </div>
+
+          <section class="timeline-grade-legend" aria-labelledby="timeline-grade-title">
+            <div class="timeline-grade-heading">
+              <div class="timeline-grade-heading-copy">
+                <h3 id="timeline-grade-title">Filter by Rating</h3>
+                <span id="timeline-grade-status" aria-live="polite">Missions in View</span>
+              </div>
+            </div>
+            <ul id="timeline-grade-options" class="timeline-grade-options" aria-label="Show or hide missions by rating on the timeline">
+              <li><button class="timeline-grade-chip timeline-rarity-red" type="button" data-timeline-tier="red" aria-pressed="true"><i aria-hidden="true"></i><span>S</span><small data-tier-count>—</small></button></li>
+              <li><button class="timeline-grade-chip timeline-rarity-yellow" type="button" data-timeline-tier="yellow" aria-pressed="true"><i aria-hidden="true"></i><span>A</span><small data-tier-count>—</small></button></li>
+              <li><button class="timeline-grade-chip timeline-rarity-gold" type="button" data-timeline-tier="gold" aria-pressed="true"><i aria-hidden="true"></i><span>B</span><small data-tier-count>—</small></button></li>
+            </ul>
+          </section>
+
+          <section id="timeline-inspector" class="timeline-inspector" aria-label="Mission details">
+            <div id="timeline-inspector-art" class="mission-art" aria-hidden="true" hidden></div>
+            <div id="timeline-inspector-content" class="timeline-inspector-content">
+              <span class="timeline-inspector-hint">Loading mission details…</span>
+            </div>
+          </section>
+          <p id="timeline-source-note" class="timeline-source-note">Arbitration timeline adapted from the original <a href="https://wfspeed.run/" target="_blank" rel="noopener noreferrer">wfspeed.run</a> site. Thanks to its original creators.</p>
+          <div id="timeline-announcer" class="visually-hidden" aria-live="polite"></div>
+        </div>
+      </section>
+
+    </section>
+
+    </div>
+    <div id="world-state-content" class="world state-page" hidden>
+      <section id="cycles" hidden><article class="cycle-card" id="cetus"><header><span class="cycle-location"></span><div class="cycle-footer"><h2 class="phase"></h2><time class="timer" aria-label="Time left in current phase"></time></div><progress max="1" aria-label="Current phase progress"></progress></header><details open><summary>Next Two Phase Changes</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section" id="cetus-fish"><h3>Fishing</h3><ul data-group="fish"><li data-phase="白昼"><div class="wildlife-row-meta"><small>Day</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Mawfish </span></strong><span>Gara Toht Lake</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>Day</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐡</span> Yogwun </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Khut-Khut </span></strong><span>Inland ponds</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>Day</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Tralok </span></strong><span>Coast</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>Night</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐡</span> Norg </span></strong><span>Lake hotspots · Norg Bait</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>Night</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Cuthol </span></strong><span>Pond hotspots · Cuthol Bait</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>Night</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦐</span> Glappid </span></strong><span>Coastal hotspots · Glappid Bait</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Charc Eel </span></strong><span>Lakes</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Mortus Lungfish </span></strong><span>Inland ponds; more common at night</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Goopolla </span></strong><span>Coast</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦈</span> Sharrac </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦀</span> Karkina </span></strong><span>Coastal hotspots · Twilight Bait</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>Any time</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Murkray </span></strong><span>Coastal hotspots · Glappid Bait</span></li></ul><details class="off-season" hidden><summary>Available in Other Phases</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">Fishing Guide</a></section>
+<section class="wildlife-section"><h3>Conservation</h3><ul data-group="animals"><li data-phase="夜晚"><div class="wildlife-row-meta"><small>Night</small></div><strong><span class="wildlife-name" id="cetus-vasca-kavat"><span class="wildlife-species-icon" aria-hidden="true">🐈</span> Vasca Kavat </span></strong><span>Look for roaming packs on the Plains of Eidolon.</span></li><li data-phase="地表巡查"><div class="wildlife-row-meta"><small>Surface patrol</small></div><strong><span class="wildlife-name" id="cetus-kuaka"><span class="wildlife-species-icon" aria-hidden="true">🐀</span> Kuaka </span>, <span class="wildlife-name" id="cetus-condroc"><span class="wildlife-species-icon" aria-hidden="true">🦅</span> Condroc </span></strong><span>Start in the grass outside the Cetus gate. Check the ground and low skies.</span></li><li data-phase="循迹诱捕" data-priority="1"><div class="wildlife-row-meta"><small>Track and call</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> High Standing</span></div><strong><span class="wildlife-name" id="cetus-mergoo"><span class="wildlife-species-icon" aria-hidden="true">🐦</span> Mergoo </span></strong><span>Equip the Mergoo Echo-Lure, head to a trail marker, and follow the tracks. Look up once you reach the call point.</span><span class="wildlife-reward">Up to 3,600 Standing for a perfect capture</span></li></ul><details class="off-season" hidden><summary>Available in Other Phases</summary><ul data-group="animals-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Conservation">Conservation Guide</a></section><p class="wildlife-note">Check these habitats when patrolling. Equip the relevant Echo-Lure to show trail start points, and use the Tranq Rifle to capture animals.</p></div></article>
+<article class="cycle-card" id="venus"><header><span class="cycle-location"></span><div class="cycle-footer"><h2 class="phase"></h2><time class="timer" aria-label="Time left in current phase"></time></div><progress max="1" aria-label="Current phase progress"></progress></header><details open><summary>Next Two Phase Changes</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section" id="venus-fish"><h3>Fishing</h3><ul data-group="fish"><li data-phase="温暖"><div class="wildlife-row-meta"><small>Warm</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Echowinder </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Kriller </span></strong><span>Large coolant lake west of Fortuna</span></li><li data-phase="温暖" data-priority="1"><div class="wildlife-row-meta"><small>Warm</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Longwinder </span></strong><span>Lake hotspots · Longwinder Bait</span></li><li data-phase="温暖"><div class="wildlife-row-meta"><small>Warm</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐡</span> Eye-Eye </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Brickie </span></strong><span>Inland ponds</span></li><li data-phase="寒冷"><div class="wildlife-row-meta"><small>Cold</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Sapcaddy </span></strong><span>Large coolant lake</span></li><li data-phase="寒冷"><div class="wildlife-row-meta"><small>Cold</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Tink </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Recaster </span></strong><span>Inland ponds</span></li><li data-phase="寒冷" data-priority="1"><div class="wildlife-row-meta"><small>Cold</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Tromyzon </span></strong><span>Pond hotspots · Tromyzon Bait</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐡</span> Scrubber </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Mirewinder </span></strong><span>Cave pools</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>Any time</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦐</span> Charamote </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Synathid </span></strong><span>Cave hotspots · Charamote or Synathid Bait</span></li></ul><details class="off-season" hidden><summary>Available in Other Phases</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">Fishing Guide</a></section>
+<section class="wildlife-section"><h3>Conservation</h3><ul data-group="animals"><li data-phase="地表巡查"><div class="wildlife-row-meta"><small>Surface patrol</small></div><strong><span class="wildlife-name" id="venus-pobber"><span class="wildlife-species-icon" aria-hidden="true">🐀</span> Pobber </span>, <span class="wildlife-name" id="venus-sawgaw"><span class="wildlife-species-icon" aria-hidden="true">🦉</span> Sawgaw </span></strong><span>Look for Pobber groups on the ground in fungal groves and Sawgaws perched atop giant mushrooms.</span></li><li data-phase="洞穴循迹" data-priority="1"><div class="wildlife-row-meta"><small>Cave tracking</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> High Standing</span></div><strong><span class="wildlife-name" id="venus-stover"><span class="wildlife-species-icon" aria-hidden="true">🐺</span> Stover </span></strong><span>Equip the Stover Echo-Lure and follow a marked trail into a cave.</span><span class="wildlife-reward">Up to 6,400 Standing for a perfect capture</span></li><li data-phase="循迹诱捕"><div class="wildlife-row-meta"><small>Track and call</small></div><strong><span class="wildlife-name" id="venus-virmink"><span class="wildlife-species-icon" aria-hidden="true">🦦</span> Virmink </span>, <span class="wildlife-name" id="venus-bolarola"><span class="wildlife-species-icon" aria-hidden="true">🦔</span> Bolarola </span>, <span class="wildlife-name" id="venus-horrasque"><span class="wildlife-species-icon" aria-hidden="true">🦡</span> Horrasque </span></strong><span>Equip the species&#39; Echo-Lure and start tracking from a marked trail.</span></li><li data-phase="循迹诱捕" data-priority="2"><div class="wildlife-row-meta"><small>Track and call</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> High Standing</span></div><strong><span class="wildlife-name" id="venus-kubrodon"><span class="wildlife-species-icon" aria-hidden="true">🐺</span> Kubrodon </span></strong><span>Orb Vallis craters · Equip the Kubrodon Echo-Lure and start at a trail marker.</span><span class="wildlife-reward">Up to 8,000 Standing for a perfect capture</span></li></ul><details class="off-season" hidden><summary>Available in Other Phases</summary><ul data-group="animals-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Conservation">Conservation Guide</a></section><p class="wildlife-note">Check these habitats when patrolling. Equip the relevant Echo-Lure to show trail start points, and use the Tranq Rifle to capture animals.</p></div></article>
+<article class="cycle-card" id="deimos"><header><span class="cycle-location"></span><div class="cycle-footer"><h2 class="phase"></h2><time class="timer" aria-label="Time left in current phase"></time></div><progress max="1" aria-label="Current phase progress"></progress></header><details open><summary>Next Two Phase Changes</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section" id="deimos-fish"><h3>Fishing</h3><ul data-group="fish"><li data-phase="Fass"><div class="wildlife-row-meta"><small>Fass</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Cryptosuctus </span></strong><span>Surface exocrine pools</span></li><li data-phase="Fass"><div class="wildlife-row-meta"><small>Fass</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Ostimyr </span></strong><span>Surface hotspots · Fass Residue</span></li><li data-phase="Vome"><div class="wildlife-row-meta"><small>Vome</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Lobotriscid </span></strong><span>Surface exocrine pools</span></li><li data-phase="Vome"><div class="wildlife-row-meta"><small>Vome</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐡</span> Glutinox </span></strong><span>Surface · Fass Residue</span></li><li data-phase="Vome" data-priority="1"><div class="wildlife-row-meta"><small>Vome</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🪼</span> Aquapulmo </span></strong><span>Surface hotspots · Processed Fass Residue</span></li><li data-phase="Vome" data-priority="1"><div class="wildlife-row-meta"><small>Vome</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Myxostomata </span></strong><span>Cave hotspots · Processed Vome Residue</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Kymaeros </span></strong><span>Surface</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>Any time</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Rare Fish</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Flagellocanth </span></strong><span>Surface hotspots · Processed Fass Residue</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦞</span> Barbisteo </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐊</span> Amniophysi </span></strong><span>Cave pools</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Vitreospina </span></strong><span>Caves · Fass Residue</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> Duroid </span>, <span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> Chondricord </span></strong><span>Cave hotspots · Vome Residue</span></li></ul><details class="off-season" hidden><summary>Available in Other Phases</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">Fishing Guide</a></section>
+<section class="wildlife-section"><h3>Conservation</h3><ul data-group="animals"><li data-phase="Fass" data-priority="1"><div class="wildlife-row-meta"><small>Fass</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Includes rare variants</span></div><strong><span class="wildlife-name" id="deimos-panzer-vulpaphyla"><span class="wildlife-species-icon" aria-hidden="true">🦊</span> Panzer Vulpaphyla </span>, <span class="wildlife-name" id="deimos-pharaoh-predasite"><span class="wildlife-species-icon" aria-hidden="true">🐕</span> Pharaoh Predasite </span></strong><span>Look for wild animals on the surface, or equip the appropriate Echo-Lure to show trails.</span></li><li data-phase="Vome" data-priority="1"><div class="wildlife-row-meta"><small>Vome</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> Includes rare variants</span></div><strong><span class="wildlife-name" id="deimos-crescent-vulpaphyla"><span class="wildlife-species-icon" aria-hidden="true">🦊</span> Crescent Vulpaphyla </span>, <span class="wildlife-name" id="deimos-medjay-predasite"><span class="wildlife-species-icon" aria-hidden="true">🐕</span> Medjay Predasite </span></strong><span>Patrol the surface and avoid Infested that are already fighting.</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>Any time</small></div><strong><span class="wildlife-name" id="deimos-nexifera"><span class="wildlife-species-icon" aria-hidden="true">🕷️</span> Nexifera </span></strong><span>Look for slime on the cave floor, then check the ceiling directly above it.</span></li></ul><details class="off-season" hidden><summary>Available in Other Phases</summary><ul data-group="animals-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Conservation">Conservation Guide</a></section><p class="wildlife-note">Check these habitats when patrolling. Equip the relevant Echo-Lure to show trail start points, and use the Tranq Rifle to capture animals. A perfect capture on Deimos awards 3 tags for that variant.</p></div></article></section>
+<section id="fissures" hidden>
+  <div class="fissure-columns">
+    <section aria-labelledby="normal-title">
+      <h2 id="normal-title">Normal</h2>
+      <ul class="fissure-list" id="normal-fissures"></ul>
+    </section>
+    <section aria-labelledby="steel-title">
+      <h2 id="steel-title">Steel Path</h2>
+      <ul class="fissure-list" id="steel-fissures"></ul>
+    </section>
+    <section aria-labelledby="storm-title">
+      <h2 id="storm-title">Railjack · Void Storms</h2>
+      <ul class="fissure-list" id="voidstorms"></ul>
+    </section>
+  </div>
+  <template id="fissure-row">
+    <li class="fissure-row">
+      <div class="fissure-info">
+        <h3></h3>
+        <p class="fissure-location"></p>
+        <strong class="fissure-timing"></strong>
+        <progress max="1" aria-label="Mission time window progress"></progress>
+      </div>
+      <div class="fissure-relic">
+        <div class="fissure-relic-art" aria-hidden="true"></div>
+        <span></span>
+      </div>
+    </li>
+  </template>
+</section>
+
+      <p id="fissure-sources" hidden></p>
+    </div>
+    <footer class="footnote"><details><summary>Data Sources and Design Credits</summary><p>Arbitration schedules, nodes, and default ratings use saved snapshots. Schedule and node data come from <a href="https://arbi.wf.wiki/">arbi.wf.wiki</a>; default ratings are based on the supplied rating chart. This page takes design cues from the original Arbitration site.</p><p>Void Fissures use the <a href="https://oracle.browse.wf/worldState.min.json">browse.wf</a> World State mirror, with a fallback from <a href="https://docs.tenno.tools/api/">Tenno Tools</a>. Open world cycles use site data. See <a href="https://wiki.warframe.com/w/Fishing">WARFRAME Wiki</a> for Fishing and <a href="https://wiki.warframe.com/w/Conservation">Conservation</a>.</p></details></footer>
+  </main>
+</body>
+</html>
+

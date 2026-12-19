@@ -18,6 +18,7 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
 .cycle-card ul li {display:grid;gap:3px;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.45}
 .cycle-card .in-season small {color:var(--accent);font-weight:700}
 .cycle-card .in-season small::after {content:" · 当前"}
+:root:lang(en) .cycle-card .in-season small::after {content:" · Now"}
 .cycle-card ol {padding-left:22px;line-height:1.8}
 
 .cycle-card header {
@@ -92,8 +93,6 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
 .fissure-relic {display:grid;align-content:center;justify-items:center;padding:8px 6px;background:#17212a44;font-weight:650}
 .fissure-relic-art {display:flex;justify-content:center;align-items:center;height:50px;width:100%}
 .fissure-relic-art img {display:block;width:54px;max-height:50px;object-fit:contain}
-.fissure-relic-art.is-omnia {display:grid;grid-template-columns:repeat(2,22px);gap:0 3px}
-.fissure-relic-art.is-omnia img {width:22px;height:24px}
 .fissure-empty {padding:14px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--panel)}
 @media(max-width:1100px) {
   .fissure-columns {grid-template-columns:repeat(2,minmax(0,1fr))}

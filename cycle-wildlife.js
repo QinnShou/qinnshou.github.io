@@ -1,12 +1,13 @@
 const cycleWildlife = (() => {
+  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
   const cards = new WeakMap();
   // Use the same names, emoji, habitats and phase flags as the detailed list.
-  const catalog = fetch('/world.html?v=20261219-wildlife').then(async response => {
+  const catalog = fetch(href('/world.html?v=20261219-wildlife')).then(async response => {
     if (!response.ok) throw Error(response.status);
     const template = document.createElement('template');
     template.innerHTML = await response.text();
     return template.content;
-  }).catch(error => { console.warn('保育列表读取失败', error); });
+  }).catch(error => { console.warn(t("保育列表读取失败","Could not load conservation data"), error); });
 
   // Rarity of the named subspecies from the local WFCD AnimalTag records.
   const tiers = {
@@ -27,11 +28,74 @@ const cycleWildlife = (() => {
     'venus-horrasque':["斑纹惑瓦斯克","游水惑瓦斯克","暴猛惑瓦斯克"],
     'venus-kubrodon':["斑纹库狛顿","山谷库狛顿","血红库狛顿"]
   };
+  // English subspecies use in-game labels from the paired game text snapshots.
+  const subspeciesEn = {
+  "cetus-vasca-kavat": [
+    "Ostia Vasca Kavat",
+    "Bau Vasca Kavat",
+    "Nephil Vasca Kavat"
+  ],
+  "cetus-kuaka": [
+    "Plains Kuaka",
+    "Ashen Kuaka",
+    "Ghost Kuaka"
+  ],
+  "cetus-condroc": [
+    "Common Condroc",
+    "Rogue Condroc",
+    "Emperor Condroc"
+  ],
+  "cetus-mergoo": [
+    "Coastal Mergoo",
+    "Woodland Mergoo",
+    "Splendid Mergoo"
+  ],
+  "deimos-nexifera": [
+    "Amethyst Nexifera",
+    "Viridian Nexifera",
+    "Scarlet Nexifera"
+  ],
+  "venus-pobber": [
+    "Sunny Pobber",
+    "Delicate Pobber",
+    "Subterranean Pobber"
+  ],
+  "venus-sawgaw": [
+    "Flossy Sawgaw",
+    "Alpine Monitor Sawgaw",
+    "Frogmouthed Sawgaw"
+  ],
+  "venus-stover": [
+    "Sentinel Stover",
+    "Fuming Dax Stover",
+    "Fire-Veined Stover"
+  ],
+  "venus-virmink": [
+    "White-Breasted Virmink",
+    "Dusky-Headed Virmink",
+    "Red-Crested Virmink"
+  ],
+  "venus-bolarola": [
+    "Spotted Bolarola",
+    "Black-Banded Bolarola",
+    "Thorny Bolarola"
+  ],
+  "venus-horrasque": [
+    "Dappled Horrasque",
+    "Swimmer Horrasque",
+    "Horrasque Stormer"
+  ],
+  "venus-kubrodon": [
+    "Brindle Kubrodon",
+    "Vallis Kubrodon",
+    "Kubrodon Incarnadine"
+  ]
+};
   const habitats = {
-    'cetus-kuaka':'希图斯大门外的草地，留意地面',
-    'cetus-condroc':'希图斯大门外的草地，留意低空',
-    'venus-pobber':'真菌林地面，常成群活动',
-    'venus-sawgaw':'真菌林的巨大蘑菇顶'
+    'cetus-kuaka':t("希图斯大门外的草地，留意地面","Grass outside the Cetus gate; look on the ground"),
+    'cetus-condroc':t("希图斯大门外的草地，留意低空","Grass outside the Cetus gate; watch just above ground"),
+    'venus-pobber':t("真菌林地面，常成群活动","On the ground in the fungal forests, often in groups"),
+    'venus-sawgaw':t("真菌林的巨大蘑菇顶","Atop giant mushrooms in the fungal forests")
   };
   const popup = document.createElement('div');
   popup.className = 'cycle-wildlife-tip';
@@ -58,7 +122,7 @@ const cycleWildlife = (() => {
   document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
   function icon(symbol, id, text) {
     const link = document.createElement('a');
-    link.href = '/world.html?view=cycles#' + id;
+    link.href = href('/world.html?view=cycles#' + id);
     link.textContent = symbol;
     link.setAttribute('aria-label',text);
     link.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') show(link,text); });
@@ -82,21 +146,21 @@ const cycleWildlife = (() => {
         const id = name.id;
         const symbol = name.querySelector('.wildlife-species-icon').textContent;
         const rarity = subspecies[id]
-          ? subspecies[id].map((label,i) => ['普通','罕见','稀有'][i] + ' · ' + label + (i === 2 ? ' ⭐' : '')).join('\n')
-          : '稀有度 · ' + (tiers[id] || '暂无资料') + (tiers[id] === '稀有' ? ' ⭐' : '');
+          ? subspecies[id].map((label,i) => (isEn ? ['Common','Uncommon','Rare'][i] : ['普通','罕见','稀有'][i]) + ' · ' + t(label,subspeciesEn[id][i]) + (i === 2 ? ' ⭐' : '')).join('\n')
+          : t('稀有度 · ','Rarity · ') + (t(tiers[id],{'稀有':'Rare','罕见':'Uncommon'}[tiers[id]]) || t("暂无资料","No data")) + (tiers[id] === '稀有' ? ' ⭐' : '');
         const where = habitats[id] || entry.querySelector('li > span').textContent;
-        links.push(icon(symbol, id, [name.textContent, rarity, zone.region + ' · ' + where].join('\n')));
+        links.push(icon(symbol, id, [name.textContent, rarity, term(zone.region) + ' · ' + where].join('\n')));
       }
     }
     const now = [], later = [];
     for (const entry of source.querySelectorAll('[data-group="fish"] li')) {
-      const rare = entry.querySelector('.wildlife-badge')?.textContent.includes('稀有鱼');
+      const rare = /稀有鱼|rare fish/i.test(entry.querySelector('.wildlife-badge')?.textContent || '');
       for (const name of entry.querySelectorAll('.wildlife-name')) {
         (available(entry) ? now : later).push(name.textContent + (rare ? ' ⭐' : ''));
       }
     }
-    const fish = [zone.region + ' · 当前可钓', ...now];
-    if (later.length) fish.push('', '其他时段', ...later);
+    const fish = [term(zone.region) + t(" · 当前可钓"," · Fishing now"), ...now];
+    if (later.length) fish.push('', t("其他时段","Other phases"), ...later);
     links.push(icon('🐟',zone.id + '-fish',fish.join('\n')));
     bar.replaceChildren(...links);
   }

@@ -1,4 +1,5 @@
 const dashboardWeekly = (() => {
+  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
   const section = document.getElementById('dashboard-research');
   const icebind = document.getElementById('dashboard-icebind-done');
   const icebindStatus = document.getElementById('dashboard-icebind-status');
@@ -7,8 +8,8 @@ const dashboardWeekly = (() => {
   const weekLength = 7 * 86400 * 1000;
   const firstMonday = Date.UTC(1970, 0, 5);
   const types = [
-    {id:'CT_LAB', name:'深层科研'},
-    {id:'CT_HEX', name:'时光科研'}
+    {id:'CT_LAB', name:t("深层科研","Deep Archimedea")},
+    {id:'CT_HEX', name:t("时光科研","Temporal Archimedea")}
   ];
   const missions = {
     MT_EXTERMINATION:'歼灭', MT_ARTIFACT:'中断', MT_ALCHEMY:'炼金',
@@ -49,7 +50,7 @@ const dashboardWeekly = (() => {
   icebind.addEventListener('change', () => {
     icebindWeek = week();
     const saved = write(icebindKey, icebind.checked ? String(icebindWeek) : '');
-    icebindStatus.textContent = saved ? '' : '浏览器未保存勾选状态';
+    icebindStatus.textContent = saved ? '' : t("浏览器未保存勾选状态","Could not save this selection in your browser");
   });
   window.addEventListener('storage', event => {
     if (event.key === icebindKey || event.key === null) {
@@ -73,25 +74,25 @@ const dashboardWeekly = (() => {
     checkbox.checked = read(key) === String(selectedWeek);
     checkbox.addEventListener('change', () => {
       selectedWeek = week();
-      if (!write(key, checkbox.checked ? String(selectedWeek) : '')) checkLabel.title = '浏览器未保存勾选状态';
+      if (!write(key, checkbox.checked ? String(selectedWeek) : '')) checkLabel.title = t("浏览器未保存勾选状态","Could not save this selection in your browser");
     });
     const timer = setInterval(() => {
       if (!checkbox.isConnected) { clearInterval(timer); return; }
       const current = week();
       if (current !== selectedWeek) { selectedWeek = current; checkbox.checked = read(key) === String(current); }
     }, 1000);
-    checkLabel.append(checkbox, document.createTextNode('本周已完成'));
+    checkLabel.append(checkbox, document.createTextNode(t("本周已完成","Completed this week")));
     heading.append(checkLabel);
     hero.append(heading);
     card.append(hero);
     if (!row) {
-      hero.append(element('p', '暂时无法获取本周轮换。', 'dashboard-weekly-note'));
+      hero.append(element('p', t("暂时无法获取本周轮换。","This week’s rotation is unavailable."), 'dashboard-weekly-note'));
       return card;
     }
     const stages = list(row.Missions);
     const stageList = element('ol', '', 'dashboard-research-stages');
     for (const stage of stages) {
-      stageList.append(element('li', missions[stage.missionType] || stage.missionType || '任务类型待确认'));
+      stageList.append(element('li', term(missions[stage.missionType]) || stage.missionType || t("任务类型待确认","Mission type unconfirmed")));
     }
     hero.append(stageList);
 

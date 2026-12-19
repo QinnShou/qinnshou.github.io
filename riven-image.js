@@ -10,7 +10,7 @@ async function rivenPreviewPng(preview) {
  function imageData(url){
   const absolute=new URL(url,document.baseURI).href;
   if(!resources.has(absolute))resources.set(absolute,fetch(absolute).then(response=>{
-   if(!response.ok)throw Error('无法读取卡面素材');
+   if(!response.ok)throw Error(globalThis.WFI18n?.isEn?'Could not load card artwork':'无法读取卡面素材');
    return response.blob();
   }).then(blob=>new Promise((resolve,reject)=>{
    const reader=new FileReader();
@@ -78,5 +78,5 @@ async function rivenPreviewPng(preview) {
  context.fillStyle='#21162b';
  context.fillRect(0,0,canvas.width,canvas.height);
  context.drawImage(image,0,0,canvas.width,canvas.height);
- return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('无法生成 PNG')),'image/png'));
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error(globalThis.WFI18n?.isEn?'Could not generate PNG':'无法生成 PNG')),'image/png'));
 }

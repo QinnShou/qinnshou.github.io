@@ -48,7 +48,7 @@
 .riven-attribute-card[data-community-positive]:enabled:hover {filter:brightness(1.08)}
 .riven-attribute-icons {position:absolute;z-index:0;right:4px;top:50%;transform:translateY(-50%);font-size:10px;line-height:1;white-space:nowrap;pointer-events:none}
 .riven-community-legend {display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0 0 9px;color:var(--muted);font-size:11px}
-.riven-community-legend::before {content:"社区推荐";margin-right:3px}
+.riven-community-legend .riven-legend-label {font-weight:inherit;margin-right:3px}
 .riven-heading-actions {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .riven-disposition-link,.riven-camera-button {display:inline-flex;justify-content:space-between;align-items:center;gap:14px;min-height:44px;padding:11px 12px;border:1px solid var(--control);border-radius:6px;background:var(--raised);color:var(--text);font:inherit;font-size:12px;line-height:1.5;text-decoration:none;cursor:pointer}
 .riven-disposition-link:hover,.riven-camera-button:hover {border-color:var(--accent);background:var(--hover)}

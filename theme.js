@@ -15,7 +15,12 @@
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta)meta.content=palette.colors.bg;
     const select=document.getElementById('theme-select');
-    if(select){select.value=theme;select.title=theme==='system' ? '跟随系统 · '+palette.inspiration : palette.inspiration;}
+    if(select){
+      const english=globalThis.WFI18n?.isEn ?? document.documentElement.lang.toLowerCase().startsWith('en');
+      const description=english ? palette.inspirationEn : palette.inspiration;
+      select.value=theme;
+      select.title=(theme==='system' ? (english ? 'System · ' : '跟随系统 · ') : '')+description;
+    }
   };
   window.addEventListener('storage', event => {
     if (event.key !== 'tenno-theme' && event.key !== null) return;

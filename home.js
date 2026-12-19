@@ -1,12 +1,13 @@
 (() => {
+  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
   const $ = id => document.getElementById('dashboard-'+id);
-  const beijing = new Intl.DateTimeFormat('zh-CN',{
+  const beijing = new Intl.DateTimeFormat(locale,{
     timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
   });
   const clock = seconds => beijing.format(seconds*1000);
   const now = () => Date.now()/1000;
   const missions = {
-    Assault:'突击',Assassination:'刺杀',Capture:'捕获',Defense:'防御',Disruption:'中断',Excavation:'挖掘',
+    Assault:'强袭',Assassination:'刺杀',Capture:'捕获',Defense:'防御',Disruption:'中断',Excavation:'挖掘',
     Exterminate:'歼灭',Extermination:'歼灭',Hive:'清巢',Interception:'拦截','Mobile Defense':'移动防御',
     Rescue:'救援',Sabotage:'破坏',Spy:'间谍',Survival:'生存',Skirmish:'前哨战',Volatile:'爆发',
     Alchemy:'炼金','Void Cascade':'虚空覆涌','Void Flood':'虚空洪流','Void Armageddon':'虚空决战',
@@ -16,10 +17,10 @@
     Earth:'地球',Venus:'金星',Mercury:'水星',Mars:'火星',Deimos:'火卫二',Phobos:'火卫一',Jupiter:'木星',
     Saturn:'土星',Neptune:'海王星',Uranus:'天王星',Pluto:'冥王星',Sedna:'赛德娜',Eris:'阋神星',
     Void:'虚空',Lua:'月球',Europa:'欧罗巴',Ceres:'谷神星','Kuva Fortress':'赤毒要塞',
-    Zariman:'扎里曼',Veil:'面纱比邻星'
+    Zariman:'扎里曼',Veil:'面纱比邻星域'
   };
   const relics = {Lith:'古纪',Meso:'前纪',Neo:'中纪',Axi:'后纪',Omnia:'全能',Requiem:'安魂'};
-  const grades = {S:'SS', A:'S', B:'A', C:'B', D:'C', Special:'特殊', unrated:'未分级'};
+  const grades = {S:'SS', A:'S', B:'A', C:'B', D:'C', Special:t("特殊","Special"), unrated:t("未分级","Unrated")};
   const regionArt = {Moon:'Lua', ZarimanRegionName:'Zariman', SolarMapDeimosName:'Deimos'};
   const factionNames = {FC_GRINEER:'Grineer',FC_CORPUS:'Corpus',FC_INFESTATION:'Infested',FC_OROKIN:'Corrupted',FC_MITW:'Murmur'};
 
@@ -35,7 +36,7 @@
       .map(n => String(n).padStart(2,'0')).join(':');
   }
   function endTime(seconds) {
-    const time=node('time','dashboard-tabular',clock(seconds)+' 结束');
+    const time=node('time','dashboard-tabular',isEn ? 'Ends '+clock(seconds) : clock(seconds)+' 结束');
     time.dateTime=new Date(seconds*1000).toISOString();
     return time;
   }
@@ -54,22 +55,22 @@
   }
   function place(text='') {
     const match=text.match(/^(.*?) \(([^()]*)\)$/);
-    return match ? [regions[match[2]] || match[2],match[1]].join(' · ') : text;
+    return match ? [term(regions[match[2]] || match[2]),match[1]].join(' · ') : text;
   }
-  const missionName = type => missions[type] || type || '任务';
+  const missionName = type => t(missions[type],type) || type || t("任务","Mission");
   const rewards = (items, credits) => [
-    ...(credits ? [credits.toLocaleString('zh-CN')+' 现金'] : []),
+    ...(credits ? [credits.toLocaleString(locale)+t(' 现金',' Credits')] : []),
     ...items.map(([name,count]) => count>1 ? name+' ×'+count : name)
-  ].join('、');
+  ].join(t('、',', '));
 
   const cycleCards=worldCycles.zones.map(zone => {
     const phase=node('h3','dashboard-cycle-current');
     const time=node('time');
     const progress=node('progress');
     progress.max=1;
-    progress.setAttribute('aria-label',zone.title+'当前阶段进度');
-    const title=node('a','cycle-zone-link',[zone.title,node('span','cycle-divider',' · '),node('span','cycle-region',zone.region)]);
-    title.href='/world.html?view=cycles#'+zone.id;
+    progress.setAttribute('aria-label',term(zone.title)+t('当前阶段进度',' phase progress'));
+    const title=node('a','cycle-zone-link',[term(zone.title),node('span','cycle-divider',' · '),node('span','cycle-region',term(zone.region))]);
+    title.href=href('/world.html?view=cycles#'+zone.id);
     const wildlife=node('div','cycle-wildlife');
     const card=node('article','dashboard-cycle dashboard-art',[
       node('div','cycle-top',[title,wildlife]),
@@ -100,7 +101,7 @@
   }
   function renderArbitration(time) {
     if (!schedule) {
-      if (scheduleError) $('arbitration-title').textContent='本地排期暂不可用';
+      if (scheduleError) $('arbitration-title').textContent=t("本地排期暂不可用","Local schedule unavailable");
       return;
     }
     const {table,nodes,ratings}=schedule;
@@ -135,12 +136,12 @@
       card.style.removeProperty('--dashboard-enemy');
     }
     $('arbitration-title').textContent=current ?
-      [current.missionNameZh,factionNames[current.faction]].filter(Boolean).join(' / ') : '当前时段暂无排期';
+      [term(current.missionNameZh),factionNames[current.faction]].filter(Boolean).join(' / ') : t("当前时段暂无排期","No task scheduled for this slot");
     $('arbitration-state').textContent=current ? (grades[rating] || grades.unrated) : '';
     $('arbitration-place').replaceChildren(...(current ? [
-      [current.systemNameZh,current.nameEn || current.nameZh].filter(Boolean).join(' · ')
+      [term(current.systemNameZh),current.nameEn || current.nameZh].filter(Boolean).join(' · ')
 ] : []));
-    $('arbitration-next').replaceChildren(...(next ? [node('span','','下一场'), node('strong','',[next.missionNameZh,next.nameEn || next.nameZh].filter(Boolean).join(' · '))] : []));
+    $('arbitration-next').replaceChildren(...(next ? [node('span','',t("下一场","Next")), node('strong','',[term(next.missionNameZh),next.nameEn || next.nameZh].filter(Boolean).join(' · '))] : []));
   }
 
   const alertStorage='tenno-completed-alerts-v1';
@@ -154,21 +155,22 @@
   let currentAlerts=[];
   const reminder=document.createElement('aside');
   reminder.className='dashboard-reminder';
-  reminder.setAttribute('aria-label','待完成的警报和特殊入侵');
+  reminder.setAttribute('aria-label',t("待完成的警报和特殊入侵","Unfinished alerts and special invasions"));
   reminder.hidden=true;
   document.body.append(reminder);
   function specialInvasions(invasions,time) {
     const wanted=/^(?:Orokin\s*(?:Catalyst|Reactor)(?:\s*Blueprint)?|(?:Forma)(?:\s*Blueprint)?|奥罗金\s*(?:催化剂|反应堆)(?:蓝图)?|Orokin\s*(?:催化剂|反应堆)(?:蓝图)?|福马(?:蓝图)?)$/i;
     return (invasions || []).flatMap(task => {
       const sides=[[task.attacker,task.attackRewards],[task.defender,task.defendRewards]];
-      const notable=sides.map(([faction,items])=>[faction,(items || []).filter(([name])=>name && wanted.test(name.trim()))])
+      const findNotable = rows => rows.map(([faction,items])=>[faction,(items || []).filter(([name])=>name && wanted.test(name.trim()))])
         .filter(([,items])=>items.length);
+      const notable=findNotable(sides), keyNotable=task.keySides ? findNotable(task.keySides) : notable;
       if (!notable.length) return [];
       const details=notable.map(([faction,items])=>faction+' · '+rewards(items)).join(' / ');
       return [{
-        id:'invasion:'+JSON.stringify([task.id || task.place,task.start || '',notable]),
+        id:'invasion:'+JSON.stringify([task.id || task.place,task.start || '',keyNotable.length ? keyNotable : notable]),
         start:task.start || 0,end:time+30*86400,place:task.place,
-        name:'特殊入侵',type:'入侵',rewards:[],invasionDetail:details
+        name:t("特殊入侵","Special invasion"),type:t("入侵","Invasion"),rewards:[],invasionDetail:details
       }];
     });
   }
@@ -190,7 +192,7 @@
     }
     const reveal=$('alert-toggle');
     reveal.hidden=!completedCount;
-    reveal.textContent=(showCompletedAlerts ? '隐藏已完成' : '显示已完成')+'（'+completedCount+'）';
+    reveal.textContent=(showCompletedAlerts ? t("隐藏已完成","Hide completed") : t("显示已完成","Show completed"))+t('（',' (')+completedCount+t('）',')');
     reveal.onclick=()=>{
       showCompletedAlerts=!showCompletedAlerts;
       renderAlerts(alerts,now());
@@ -202,11 +204,11 @@
       const toggle=node('input');
       toggle.type='checkbox';
       toggle.checked=completed;
-      toggle.setAttribute('aria-label',[title,destination,'已完成'].filter(Boolean).join(' · '));
-      const label=node('label','dashboard-alert-check',[toggle,'已完成']);
+      toggle.setAttribute('aria-label',[title,destination,t("已完成","Completed")].filter(Boolean).join(' · '));
+      const label=node('label','dashboard-alert-check',[toggle,t("已完成","Completed")]);
       const detail=node('div','dashboard-alert-detail',[
         node('span','',task.invasionDetail || [missionName(task.type),rewards(task.rewards,task.credits)].filter(Boolean).join(' · ')),
-        task.invasionDetail ? node('span','','进行中') : endTime(task.end)
+        task.invasionDetail ? node('span','',t("进行中","Active")) : endTime(task.end)
       ]);
       const header=node('div','dashboard-alert-header',[
         node('strong','',[title,destination].filter(Boolean).join(' · ')),label
@@ -222,15 +224,15 @@
         (choices[Math.min(index,choices.length-1)] || reveal).focus();
       });
       return alert;
-    }) : [empty(completedCount ? '当前警报均已完成' : '当前无警报')]));
+    }) : [empty(completedCount ? t("当前警报均已完成","All current alerts completed") : t("当前无警报","No current alerts"))]));
     const pending=active.filter(item=>!item.completed);
     reminder.hidden=!pending.length;
     reminder.replaceChildren();
     if (pending.length) {
-      reminder.append(node('strong','','待完成 · '+pending.length+' 项'));
+      reminder.append(node('strong','',t('待完成','To do')+' · '+pending.length+t(' 项','')));
       for (const {task,id} of pending) {
         const checkbox=node('input');checkbox.type='checkbox';
-        checkbox.setAttribute('aria-label', [task.name || missionName(task.type),place(task.place),'已完成'].join(' · '));
+        checkbox.setAttribute('aria-label', [task.name || missionName(task.type),place(task.place),t("已完成","Completed")].join(' · '));
         checkbox.addEventListener('change',()=>{
           completedAlerts[id]=task.end;
           saveCompletedAlerts();
@@ -250,39 +252,37 @@
     fissureKey=key;
     fissureTimers=[];
     if (!active) {
-      $('fissures').replaceChildren(empty('官方裂缝数据暂不可用，可在任务页查看备用数据。'));
+      $('fissures').replaceChildren(empty(t("官方裂缝数据暂不可用，可在任务页查看备用数据。","Official fissure data unavailable. See the Fissures page for the fallback feed.")));
       return;
     }
     $('fissures').replaceChildren(...['普通','钢铁之路','虚空风暴'].map(mode => {
       const events=active.filter(event => event.mode===mode)
         .sort((a,b) => Object.keys(relics).indexOf(a.tier)-Object.keys(relics).indexOf(b.tier) || a.end-b.end);
       const rows=events.slice(0,3).map(event => {
-        const tier=relics[event.tier] || event.tier;
+        const tier=t(relics[event.tier],event.tier) || event.tier;
         const [region,...name]=event.location.split('/');
         const copy=node('div','dashboard-relic-copy');
-        if (event.tier!=='Omnia') {
-          const art=node('img','dashboard-relic-icon');
-          art.src='/images/relics/'+(event.tier==='Requiem'?'Immortal':event.tier)+'.png';
-          art.alt='';
-          copy.append(art);
-        }
-        copy.append(node('strong','',tier),node('p','',missionName(event.missionType)+' · '+(name.join('/') || regions[region] || region)));
+        const art=node('img','dashboard-relic-icon');
+        art.src='/images/relics/'+(event.tier==='Requiem'?'Immortal':event.tier)+'.png';
+        art.alt='';
+        copy.append(art);
+        copy.append(node('strong','',tier),node('p','',region.startsWith('Tau · ') ? [missionName(event.missionType), region, ...name].join(' · ') : missionName(event.missionType)+' · '+(name.join('/') || term(regions[region] || region))));
         const timer=node('time');
         timer.dateTime=new Date(event.end*1000).toISOString();
         fissureTimers.push([timer,event.end]);
         return node('div','dashboard-row dashboard-relic-row',[copy,timer]);
       });
-      return group(mode,node('span','',events.length+' 项开放'),rows,'当前无任务');
+      return group(term(mode),node('span','',events.length+t(' 项开放',' open')),rows,t("当前无任务","No current missions"));
     }));
   }
   function renderInvasions(data, failed=false) {
     if (!data.invasions) {
-      $('operations').replaceChildren(empty(failed ? '入侵数据暂不可用' : '正在读取入侵…'));
+      $('operations').replaceChildren(empty(failed ? t("入侵数据暂不可用","Invasion data unavailable") : t("正在读取入侵…","Loading invasions…")));
       return;
     }
     const invasions=(data.invasions || []).map(task => row(place(task.place),
       [task.attacker+' '+rewards(task.attackRewards),task.defender+' '+rewards(task.defendRewards)].join('  /  ')));
-    $('operations').replaceChildren(node('div','dashboard-group',invasions.length ? invasions : [empty('当前无入侵')]));
+    $('operations').replaceChildren(node('div','dashboard-group',invasions.length ? invasions : [empty(t("当前无入侵","No current invasions"))]));
   }
   async function supplementInvasions(data) {
     try {
@@ -292,7 +292,7 @@
     } catch {
       if (snapshot!==data) return;
       renderInvasions(data,true);
-      if (data.invasions) $('operations').prepend(empty('入侵同步失败，暂时显示上次结果'));
+      if (data.invasions) $('operations').prepend(empty(t("入侵同步失败，暂时显示上次结果","Invasion sync failed. Showing previous results.")));
       return;
     }
     renderInvasions(data);
@@ -301,24 +301,25 @@
   function renderOfficial(data, time) {
     const chain=(title,event) => group(title,event && endTime(event.end),event ?
       event.maps.map((task,i) => row((i+1)+'. '+missionName(task.type),[place(task.place),task.modifier].filter(Boolean).join(' · '))) : [],
-      '当前无任务');
+      t("当前无任务","No current missions"));
     $('dispatch').replaceChildren(
-      chain('每日突击'+(data.sortie?.boss ? ' · '+data.sortie.boss : ''),data.sortie),
-      chain('执刑官猎杀'+(data.archon?.boss ? ' · '+data.archon.boss : ''),data.archon));
+      chain(t("每日突击","Daily Sortie")+(data.sortie?.boss ? ' · '+data.sortie.boss : ''),data.sortie),
+      chain(t("执刑官猎杀","Archon Hunt")+(data.archon?.boss ? ' · '+data.archon.boss : ''),data.archon));
 
     renderInvasions(data);
 
     const {trader,deal}=data;
     $('market').replaceChildren(
-      group('虚空商人',null,trader ? [row(place(trader.place),trader.start>time ?
-        '下次到访 · '+clock(trader.start) : '正在到访 · '+clock(trader.end)+' 离开'+(trader.stock?' · '+trader.stock+' 件商品':''))] : [],'暂无到访信息'),
-      group('达尔沃交易',deal && endTime(deal.end),deal ? [row(deal.name,
-        deal.price+' 白金 · 原价 '+deal.original+' · 库存 '+deal.stock)] : [],'当前无交易'));
+      group(t("虚空商人","Void Trader"),null,trader ? [row(place(trader.place),trader.start>time ?
+        t('下次到访','Next visit')+' · '+clock(trader.start) : t('正在到访','Visiting now')+' · '+(isEn ? 'Leaves '+clock(trader.end) : clock(trader.end)+' 离开')+(trader.stock?' · '+trader.stock+t(' 件商品',' items'):''))] : [],t("暂无到访信息","No visit data")),
+      group(t("达尔沃交易","Darvo Deal"),deal && endTime(deal.end),deal ? [row(deal.name,
+        deal.price+t(' 白金 · 原价 ',' Platinum · Regular ')+deal.original+t(' · 库存 ',' · Stock ')+deal.stock)] : [],t("当前无交易","No current deal")));
 
     $('news-section').hidden=!data.news.length;
     $('news').replaceChildren(node('div','dashboard-group',data.news.map(news => {
       const link=node('a','',news.title);
       link.href=news.link;
+      if (news.lang) link.lang=news.lang;
       return node('div','dashboard-row',[link,node('span','dashboard-tabular',clock(news.date))]);
     })));
   }
@@ -333,12 +334,12 @@
       dashboardWeekly.render(data.conquests);
       snapshot=data;
       if (data.loadInvasions) void supplementInvasions(data);
-      $('status').textContent='官方镜像 · '+clock(data.time)+' 北京时间';
+      $('status').textContent=t('官方镜像','Official feed mirror')+' · '+clock(data.time)+' '+zoneTime;
     } catch {
       dashboardWeekly.render(snapshot?.conquests);
-      $('status').textContent=snapshot ? '同步失败 · 保留 '+clock(snapshot.time)+' 的数据' : '官方数据暂不可用 · 每分钟重试';
+      $('status').textContent=snapshot ? t('同步失败 · 保留 ','Sync failed · Showing data from ')+clock(snapshot.time)+t(' 的数据','') : t("官方数据暂不可用 · 每分钟重试","Official data unavailable. Retrying every minute.");
       if (!snapshot) {
-        for (const id of ['alerts','dispatch','operations','market']) $(id).replaceChildren(empty('暂时无法获取官方数据'));
+        for (const id of ['alerts','dispatch','operations','market']) $(id).replaceChildren(empty(t("暂时无法获取官方数据","Could not fetch official data")));
       }
     } finally {
       pending=false;
@@ -356,7 +357,7 @@
         card.dataset.phase=state.art;
         card.style.setProperty('--dashboard-art','url("/images/cycles/'+zone.id+'-'+state.art+'.jpg")');
         card.style.setProperty('--cycle-tint',state.tint);
-        phase.textContent=state.name;
+        phase.textContent=term(state.name);
         cycleWildlife.update(card,state.name);
       }
       timer.textContent=countdown(state.remaining);

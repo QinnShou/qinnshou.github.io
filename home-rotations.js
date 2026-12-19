@@ -1,4 +1,5 @@
 (() => {
+  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
   // Monday 00:00 UTC. Circuit groups anchored to DE's EndlessXpSchedule on 2026-12-14.
   // https://warframerelics.com/incarnon-rotation
   // https://warframe.today/steel-path-guide/
@@ -34,13 +35,13 @@
     [umbra,150], ['50,000 赤毒',55], ['组合枪裂罅 MOD',75],
     ['福马 × 3',75], ['Zaw 裂罅 MOD',75]
   ];
-  const date = new Intl.DateTimeFormat('zh-CN', {timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit'});
+  const date = new Intl.DateTimeFormat(locale, {timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit'});
   const at = (list, i) => list[((i % list.length) + list.length) % list.length];
   function remaining(ms) {
     const minutes = Math.ceil(ms / 60000);
     const days = Math.floor(minutes / 1440);
     const hours = Math.floor(minutes / 60) % 24;
-    return days ? days + ' 天 ' + hours + ' 小时' : (hours ? hours + ' 小时 ' : '') + minutes % 60 + ' 分钟';
+    return isEn ? timeLeft(ms) : days ? days + ' 天 ' + hours + ' 小时' : (hours ? hours + ' 小时 ' : '') + minutes % 60 + ' 分钟';
   }
   function element(tag, text, style) {
     const el = document.createElement(tag);
@@ -70,12 +71,12 @@
     const rows = element('div');
     head.append(element('h3', title), element('span', hint));
     const weeks = parent === circuit ? 8 : list.length - 1;
-    details.append(element('summary', '查看未来 ' + weeks + ' 周排期'), rows);
+    details.append(element('summary', isEn ? 'Next '+weeks+' weeks' : '查看未来 ' + weeks + ' 周排期'), rows);
     section.append(head, current, next, details);
     parent.append(section);
     return i => {
       current.replaceChildren(display(at(list, i)));
-      next.replaceChildren('下周 · ', display(at(list, i + 1)));
+      next.replaceChildren(t("下周 · ","Next week · "), display(at(list, i + 1)));
       rows.replaceChildren();
       for (let offset = 1; offset <= weeks; offset++) {
         const time = element('time', date.format(start(i + offset)));
@@ -90,10 +91,11 @@
   const shop = document.getElementById('dashboard-teshin');
   const reset = element('p', '', 'dashboard-weekly-note');
   circuit.append(reset);
-  const renderFrames = rotation(circuit, '普通回廊战甲', frames, '三选一', 'circuit');
-  const renderWeapons = rotation(circuit, '钢铁回廊灵化武器', weapons, '五选二', 'steel', items => roster(items, true));
-  const renderShop = rotation(shop, '泰辛 · 每周特供', offers, '钢铁之路荣誉', null,
-    ([name, price]) => name + ' · ' + price + ' 钢铁精华');
+  const renderFrames = rotation(circuit, t("普通回廊战甲","The Circuit: Warframes"), frames, t("三选一","Choose one of three"), 'circuit');
+  const renderWeapons = rotation(circuit, t("钢铁回廊灵化武器","Steel Path Circuit: Incarnon Genesis Adapters"), weapons, t("五选二","Choose two of five"), 'steel', items => roster(items, true));
+  const englishOffer = {[umbra]:'Umbra Forma Blueprint','30,000 内融核心':'30,000 Endo','步枪裂罅 MOD':'Rifle Riven Mod','霰弹枪裂罅 MOD':'Shotgun Riven Mod','50,000 赤毒':'50,000 Kuva','组合枪裂罅 MOD':'Kitgun Riven Mod','福马 × 3':'Forma × 3','Zaw 裂罅 MOD':'Zaw Riven Mod'};
+  const renderShop = rotation(shop, t("泰辛 · 每周特供","Teshin: Weekly Offer"), offers, t("钢铁之路荣誉","Steel Path Honors"), null,
+    ([name, price]) => (isEn ? englishOffer[name] || name : name) + ' · ' + price + t(" 钢铁精华"," Steel Essence"));
   const countdown = element('p', '', 'dashboard-weekly-note rotation-focus');
   shop.querySelector('details').before(countdown);
   let previous;
@@ -107,11 +109,11 @@
       previous = i;
     }
     const end = start(i + 1);
-    reset.textContent = '预计北京时间 ' + date.format(end) + ' 08:00 刷新 · 剩余 ' + remaining(end - now);
+    reset.textContent = (isEn ? 'Expected reset: '+date.format(end)+' 08:00 (UTC+8) · ' : '预计北京时间 ' + date.format(end) + ' 08:00 刷新 · 剩余 ') + remaining(end - now);
     const offset = offers.findIndex((_, n) => at(offers, i + n)[0] === umbra);
     countdown.textContent = offset === 0
-      ? '暗影福马本周在售 · 剩余 ' + remaining(end - now)
-      : '暗影福马预计 ' + date.format(start(i + offset)) + ' 上架 · 还有 ' + remaining(start(i + offset) - now);
+      ? t("暗影福马本周在售 · 剩余 ","Umbra Forma available this week · ") + remaining(end - now)
+      : t("暗影福马预计 ","Umbra Forma expected ") + date.format(start(i + offset)) + t(" 上架 · 还有 "," · in ") + remaining(start(i + offset) - now);
   }
   update();
   setInterval(update, 30000);

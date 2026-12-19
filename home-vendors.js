@@ -1,4 +1,5 @@
 (() => {
+  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
   const container = document.getElementById('dashboard-weapon-vendors');
   const duration = 4 * 86400000;
   const sets = [
@@ -7,10 +8,10 @@
   ];
   const tenet = [['信条·集议','Tenet Agendus'],['信条·枢密','Tenet Exec'],['信条·莉薇娅','Tenet Livia'],['信条·格里高利','Tenet Grigori'],['信条·铁晶磁轨炮','Tenet Ferrox']];
   const shops = [
-    {id:'tenet', name:'信条武器', start:Date.UTC(2015,11,3), url:'https://wiki.warframe.com/w/Ergo_Glast'},
-    {id:'coda', name:'1999：终幕武器', start:Date.UTC(2025,2,18), url:'https://wiki.warframe.com/w/Coda_Weapons'}
+    {id:'tenet', name:t("信条武器","Tenet Weapons"), start:Date.UTC(2015,11,3), url:'https://wiki.warframe.com/w/Ergo_Glast'},
+    {id:'coda', name:t("1999：终幕武器","1999: Coda Weapons"), start:Date.UTC(2025,2,18), url:'https://wiki.warframe.com/w/Coda_Weapons'}
   ];
-  const format = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const format = new Intl.DateTimeFormat(locale,{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const setIndex = rotation => ((rotation % sets.length) + sets.length) % sets.length;
   function shortNames(zh, en) {
     return [zh.replace(/^(信条|终幕)·/, ''), en.replace(/\b(Tenet|Coda) /, '')];
@@ -29,7 +30,7 @@
       const days = Math.floor(hours / 24);
       const label = hours ? (days ? days + '天' : '') + (hours % 24 ? hours % 24 + '小时' : '')
         : remaining >= 60000 ? Math.floor(remaining / 60000) + '分钟' : '不到1分钟';
-      const text = label + '后轮换';
+      const text = isEn ? 'Rotates in '+timeLeft(remaining) : label + '后轮换';
       if (time.textContent !== text) time.textContent = text;
       progress.value = 1 - remaining / duration;
     }
@@ -57,7 +58,7 @@
       link.href = shop.url;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = '查看社区轮换';
+      link.textContent = t("查看社区轮换","Community rotation");
       head.append(heading);
       const end = shop.start + (rotation + 1) * duration;
       const footer = document.createElement('div');
@@ -65,7 +66,7 @@
       const countdown = document.createElement('time');
       countdown.dateTime = new Date(end).toISOString();
       const progress = document.createElement('progress');
-      progress.setAttribute('aria-label', shop.name + '本期已过时间');
+      progress.setAttribute('aria-label', shop.name + t("本期已过时间"," rotation progress"));
       footer.append(link, countdown);
       timers.push({time: countdown, progress, end});
       const deadline = document.createElement('p');
@@ -76,10 +77,10 @@
         const time = document.createElement('time');
         time.dateTime = next.toISOString();
         time.textContent = format.format(next);
-        deadline.append('下期武器 · 北京时间 ', time);
+        deadline.append(t('下期武器 · 北京时间 ','Next weapons · UTC+8 '), time);
         group.append(roster(sets[setIndex(rotation + 1)]));
       } else {
-        deadline.textContent = '每 4 天刷新，元素和加成比例随机。';
+        deadline.textContent = t("每 4 天刷新，元素和加成比例随机。","Refreshes every four days. Element and bonus percentage are random.");
       }
       group.append(footer, progress);
       container.append(group);

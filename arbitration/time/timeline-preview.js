@@ -1,12 +1,13 @@
 (() => {
   "use strict";
+  const {t,isEn,locale,term}=globalThis.WFWorldLocale;
 
   const STORAGE = {
     visibleTiers: "wfspeed-arbitration-timeline-visible-tiers-v2",
     ratings: "wfspeed-arbitration-rating-overrides-v1",
     subscriptions: "wfspeed-arbitration-subscriptions-v1"
   };
-  const EFFICIENCY = { S: "12+ VE/min", A: "11+ VE/min", B: "10+ VE/min", C: "9+ VE/min", D: "<9 VE/min", Special: "打法特殊", unrated: "暂无生息效率的参考值" };
+  const EFFICIENCY = { S: "12+ VE/min", A: "11+ VE/min", B: "10+ VE/min", C: "9+ VE/min", D: "<9 VE/min", Special: t("打法特殊","Special strategy"), unrated: t("暂无生息效率的参考值","No Vitus Essence rate reported") };
   const TIER_ORDER = ["red", "yellow", "gold"];
   const GROUP_LABELS = { red: "S", yellow: "A", gold: "B" };
   const TIER_GROUPS = { S: "red", A: "red", B: "yellow", C: "yellow", D: "gold", Special: "gold", unrated: "gold" };
@@ -26,9 +27,9 @@
   };
   const TIME_ZONE = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   const CELL_WIDTH = 48;
-  const clockFormatter = new Intl.DateTimeFormat("zh-CN", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const clockFormatter = new Intl.DateTimeFormat(locale, { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const datePartsFormatter = new Intl.DateTimeFormat("zh-CN", { timeZone: TIME_ZONE, year: "numeric", month: "numeric", day: "numeric", weekday: "short" });
-  const fullDateFormatter = new Intl.DateTimeFormat("zh-CN", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit", weekday: "long" });
+  const fullDateFormatter = new Intl.DateTimeFormat(locale, { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit", weekday: "long" });
   const get = (selector) => document.querySelector(selector);
   const stage = get("#timeline-stage");
   const track = get("#timeline-track");
@@ -87,6 +88,7 @@
 
   function dateLabel(timestamp) {
     const parts = Object.fromEntries(datePartsFormatter.formatToParts(new Date(timestamp * 1000)).map((part) => [part.type, part.value]));
+    if (isEn) return fullDateFormatter.format(new Date(timestamp * 1000));
     return parts.year + "年" + parts.month + "月" + parts.day + "日 " + parts.weekday;
   }
 
@@ -124,12 +126,12 @@
       const count = counts[tier] ?? 0;
       const visible = visibleTiers[tier];
       chip.setAttribute("aria-pressed", String(visible));
-      chip.setAttribute("aria-label", GROUP_LABELS[tier] + "，当前范围 " + count + " 场，点击" + (visible ? "隐藏" : "显示"));
+      chip.setAttribute("aria-label", GROUP_LABELS[tier] + t("，当前范围 ",", in range: ") + count + t(" 场，点击",", click to ") + (visible ? t("隐藏","hide") : t("显示","show")));
       const countNode = chip.querySelector("[data-tier-count]");
       if (countNode) countNode.textContent = String(count);
       chip.classList.toggle("is-empty", count === 0);
     }
-    if (gradeStatus) gradeStatus.textContent = "显示 " + visibleKinds + "/" + TIER_ORDER.length + " 个评级 · 当前可见 " + visibleTotal + "/" + total + " 场";
+    if (gradeStatus) gradeStatus.textContent = t("显示 ","Showing ") + visibleKinds + "/" + TIER_ORDER.length + t(" 个评级 · 当前可见 "," ratings · ") + visibleTotal + "/" + total + t(" 场"," missions visible");
   }
 
   function setTierVisibility(tier, visible) {
@@ -178,11 +180,11 @@
       currentTier: currentTier,
       customized: Object.hasOwn(model.ratingOverrides ?? {}, event.nodeKey),
       id: String(event.startsAt) + ":" + event.nodeKey,
-      planet: node.systemNameZh || "",
-      mission: node.missionNameZh || "仲裁任务",
+      planet: term(node.systemNameZh) || "",
+      mission: term(node.missionNameZh) || t("仲裁任务","Arbitration"),
       nodeName: node.nameEn || event.nodeKey,
-      faction: FACTION_NAMES[node.faction] || node.factionNameZh || "",
-      shortLabel: (PLANET_SHORT[node.systemNameZh] || Array.from(node.systemNameZh || "星")[0]) +
+      faction: term(FACTION_NAMES[node.faction]) || node.factionNameZh || "",
+      shortLabel: isEn ? [term(node.systemNameZh)?.slice(0,2),term(node.missionNameZh)?.slice(0,2)].filter(Boolean).join(" ").toUpperCase() : (PLANET_SHORT[node.systemNameZh] || Array.from(node.systemNameZh || "星")[0]) +
         (MISSION_SHORT[node.missionNameZh] || Array.from(node.missionNameZh || "任")[0])
     };
   }
@@ -361,8 +363,8 @@
       button.classList.toggle("is-subscribed", subscribed);
       button.classList.toggle("is-previewed", task.id === hoveredKey);
       const taskLabel = task.planet + " " + task.mission + "，" + task.nodeName + "，" + timestampLabel(task.startsAt) + "，" + GRADE_LABELS[task.currentTier];
-      button.setAttribute("aria-label", taskLabel + (subscribed ? "，已订阅；按 Enter 或空格取消订阅" : task.startsAt > now ? "，未订阅；按 Enter 或空格订阅" : "，任务已开始，不能再订阅开场提醒"));
-      button.title = task.planet + " · " + task.mission + " · " + task.nodeName + " · " + timeLabel(task.startsAt) + (subscribed ? " · 已订阅" : "");
+      button.setAttribute("aria-label", taskLabel + (subscribed ? t("，已订阅；按 Enter 或空格取消订阅",", subscribed; press Enter or Space to cancel") : task.startsAt > now ? t("，未订阅；按 Enter 或空格订阅",", not subscribed; press Enter or Space to subscribe") : t("，任务已开始，不能再订阅开场提醒",", mission started; no new reminders can be set")));
+      button.title = task.planet + " · " + task.mission + " · " + task.nodeName + " · " + timeLabel(task.startsAt) + (subscribed ? t(" · 已订阅"," · Subscribed") : "");
       button.append(makeElement("span", "timeline-event-label", task.shortLabel));
       button.append(makeElement("span", "timeline-event-glint", ""));
       lane.append(button);
@@ -436,7 +438,7 @@
     bar.style.width = "100%";
     bar.style.transform = "scaleX(" + percent + ")";
     wrapper.setAttribute("aria-valuenow", String(Math.round(percent * 100)));
-    wrapper.setAttribute("aria-valuetext", Math.round(percent * 100) + "%，剩余 " + Math.max(0, Math.ceil(next.startsAt - now)) + " 秒");
+    wrapper.setAttribute("aria-valuetext", Math.round(percent * 100) + t("%，剩余 ","%, ") + Math.max(0, Math.ceil(next.startsAt - now)) + t(" 秒"," sec remaining"));
   }
 
   function renderCardHandoff() {
@@ -465,25 +467,24 @@
     inspectorContent.textContent = "";
     const location = [task.planet, task.mission, task.nodeName].filter(Boolean).join(" · ");
     const taskMeta = makeElement("div", "timeline-task-meta-group");
-    if (task.faction) taskMeta.append(makeElement("small", "timeline-task-meta", "派系 · " + task.faction));
+    if (task.faction) taskMeta.append(makeElement("small", "timeline-task-meta", t("派系 · ","Faction · ") + task.faction));
     taskMeta.append(makeElement("small", "timeline-task-time", taskTimeRange(task.startsAt, task.endsAt)));
-    inspectorContent.append(addInspectorBlock("任务 · " + task.shortLabel, location, taskMeta, "timeline-task-block"));
+    inspectorContent.append(addInspectorBlock(t("任务 · ","Mission · ") + task.shortLabel, location, taskMeta, "timeline-task-block"));
 
     const gradeRow = makeElement("div", "timeline-grade-line " + (GRADE_CLASSES[task.currentTier] || GRADE_CLASSES.unrated));
     gradeRow.append(makeElement("i", "timeline-grade-dot"));
-    gradeRow.append(makeElement("span", "", (GRADE_LABELS[task.currentTier] || GRADE_LABELS.unrated) + (task.customized ? " · 手动调整" : "")));
-    const defaultInfo = task.customized ? "默认评级：" + (GRADE_LABELS[task.defaultTier] || GRADE_LABELS.unrated) : "使用项目默认评级";
-    inspectorContent.append(addInspectorBlock("当前评级", gradeRow, defaultInfo));
+    gradeRow.append(makeElement("span", "", (GRADE_LABELS[task.currentTier] || GRADE_LABELS.unrated) + (task.customized ? t(" · 手动调整"," · Custom") : "")));
+    const defaultInfo = task.customized ? t("默认评级：","Default rating: ") + (GRADE_LABELS[task.defaultTier] || GRADE_LABELS.unrated) : "";
+    inspectorContent.append(addInspectorBlock(t("当前评级","Current rating"), gradeRow, defaultInfo));
 
     const efficiency = makeElement("strong", "timeline-task-name timeline-efficiency-value", EFFICIENCY[task.defaultTier] || EFFICIENCY.unrated);
-    const efficiencyLabel = "平均生息效率参考";
-    const efficiencyNote = task.defaultTier === "Special" ? "效率取决于具体打法" : task.defaultTier === "unrated" ? "暂无节点数据" :
-      "手动调整评级不会改变参考值";
+    const efficiencyLabel = t("平均生息效率参考","Average Vitus Essence rate");
+    const efficiencyNote = task.defaultTier === "Special" ? t("效率取决于具体打法","Efficiency depends on strategy") : task.defaultTier === "unrated" ? t("暂无节点数据","No node data") : "";
     inspectorContent.append(addInspectorBlock(efficiencyLabel, efficiency, efficiencyNote));
     inspector.classList.remove(...TIER_ORDER.map(group => "timeline-rarity-" + group));
     inspector.classList.add(GRADE_CLASSES[task.currentTier] || GRADE_CLASSES.unrated);
     model.applyMissionArt(inspectorArt, task.node);
-    inspector.setAttribute("aria-label", "任务详情：" + location);
+    inspector.setAttribute("aria-label", t("任务详情：","Mission details: ") + location);
   }
 
   function showTaskAt(timestamp) {
@@ -492,9 +493,9 @@
     const event = index >= 0 ? model.events[index] : model.events[0];
     if (!event || timestamp < model.events[0].startsAt) {
       inspectorContent.textContent = "";
-      inspectorContent.append(makeElement("span", "timeline-inspector-hint", "此位置早于本地排程覆盖范围。拖回刻度范围内查看任务。"));
+      inspectorContent.append(makeElement("span", "timeline-inspector-hint", t("此位置早于本地排程覆盖范围。拖回刻度范围内查看任务。","This time is before the schedule starts. Drag back into the timeline to see missions.")));
       inspectorArt.hidden = true;
-      inspector.setAttribute("aria-label", "任务详情");
+      inspector.setAttribute("aria-label", t("任务详情","Mission details"));
       return;
     }
     showTask(taskFor(event));
@@ -524,8 +525,8 @@
       button.classList.toggle("is-subscribed", subscribed);
       button.setAttribute("aria-pressed", String(subscribed));
       const baseLabel = task.planet + " " + task.mission + "，" + task.nodeName + "，" + timestampLabel(task.startsAt) + "，" + GRADE_LABELS[task.currentTier];
-      button.setAttribute("aria-label", baseLabel + (subscribed ? "，已订阅；按 Enter 或空格取消订阅" : task.startsAt * 1000 > Date.now() ? "，未订阅；按 Enter 或空格订阅" : "，任务已开始，不能再订阅开场提醒"));
-      button.title = task.planet + " · " + task.mission + " · " + task.nodeName + " · " + timeLabel(task.startsAt) + (subscribed ? " · 已订阅" : "");
+      button.setAttribute("aria-label", baseLabel + (subscribed ? t("，已订阅；按 Enter 或空格取消订阅",", subscribed; press Enter or Space to cancel") : task.startsAt * 1000 > Date.now() ? t("，未订阅；按 Enter 或空格订阅",", not subscribed; press Enter or Space to subscribe") : t("，任务已开始，不能再订阅开场提醒",", mission started; no new reminders can be set")));
+      button.title = task.planet + " · " + task.mission + " · " + task.nodeName + " · " + timeLabel(task.startsAt) + (subscribed ? t(" · 已订阅"," · Subscribed") : "");
     }
   }
 
@@ -560,7 +561,7 @@
 
   function toggleTaskSubscription(task) {
     if (!task) {
-      announceTimeline("此时间位置没有可订阅的任务。");
+      announceTimeline(t("此时间位置没有可订阅的任务。","No mission to subscribe to at this time."));
       return;
     }
     hoveredKey = task.id;
@@ -568,14 +569,14 @@
     renderInspector();
     const wasSubscribed = isTaskSubscribed(task);
     if (!wasSubscribed && task.startsAt * 1000 <= Date.now()) {
-      announceTimeline("该任务已经开始，无法再订阅开场提醒。已订阅的任务仍可取消。");
+      announceTimeline(t("该任务已经开始，无法再订阅开场提醒。已订阅的任务仍可取消。","This mission has started. Existing reminders can still be canceled."));
       return;
     }
     const request = { nodeKey: task.nodeKey, startsAt: Number(task.startsAt), result: null };
     window.dispatchEvent(new CustomEvent("wfspeed:request-subscribe", { detail: request }));
     syncTaskSubscriptionButtons();
     if (!request.result?.ok) {
-      announceTimeline(request.result?.message || "订阅状态尚未确认，请稍后重试。");
+      announceTimeline(request.result?.message || t("订阅状态尚未确认，请稍后重试。","Reminder status is unconfirmed. Please try again."));
       return;
     }
     animateTaskSelection(task.id);
@@ -596,10 +597,10 @@
       const renderOptions = { animate: "selection" };
       if (focusTask) renderOptions.focusTaskKey = task.id;
       renderTimeline(renderOptions);
-      announceTimeline("任务预览：" + task.planet + " · " + task.mission + " · " + timeLabel(task.startsAt));
+      announceTimeline(t("任务预览：","Mission preview: ") + task.planet + " · " + task.mission + " · " + timeLabel(task.startsAt));
       return;
     }
-    announceTimeline(direction < 0 ? "已到排程起点。" : "已到排程末尾。");
+    announceTimeline(direction < 0 ? t("已到排程起点。","Start of the schedule.") : t("已到排程末尾。","End of the schedule."));
   }
 
   function install() {
@@ -725,7 +726,7 @@
         hoveredKey = "";
         renderTimeline();
         stage.focus({ preventScroll: true });
-        announceTimeline("已清除任务预览，保留当前时间位置。");
+        announceTimeline(t("已清除任务预览，保留当前时间位置。","Preview cleared. The time position was kept."));
       } else if (horizontalDirection && eventButton) {
         event.preventDefault();
         navigateTask(horizontalDirection);
@@ -753,8 +754,8 @@
       const previewedTask = hoveredKey ? eventByKey(hoveredKey) : null;
       if (!visible && TIER_GROUPS[previewedTask?.currentTier] === tier) hoveredKey = "";
       renderTimeline();
-      const visibilityText = GROUP_LABELS[tier] + (visible ? "任务已显示；" : "任务已隐藏，时间位置已保留；");
-      announceTimeline(visibilityText + (saved ? "筛选状态已保存到此浏览器。" : "本次筛选已应用，但浏览器未允许保存设置。"));
+      const visibilityText = GROUP_LABELS[tier] + (visible ? t("任务已显示；"," missions visible. ") : t("任务已隐藏，时间位置已保留；"," missions hidden; the time position was kept. "));
+      announceTimeline(visibilityText + (saved ? t("筛选状态已保存到此浏览器。","Filter saved in this browser.") : t("本次筛选已应用，但浏览器未允许保存设置。","The filter was applied but this browser did not save it.")));
     });
     window.addEventListener("wfspeed:arbitration-data", (event) => {
       model = event.detail;

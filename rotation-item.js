@@ -1,4 +1,5 @@
 (() => {
+  const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
   const stats = new Map((window.rotationStats2025 || []).map(row => [row[0], row]));
   const tip = document.createElement('div');
   tip.className = 'rotation-usage-tip';
@@ -30,7 +31,7 @@
   window.addEventListener('resize', hide);
 
   function describe([name, group, percent, rank, total]) {
-    return name + '  ' + percent.toFixed(3) + '% · ' + group + ' ' + rank + '/' + total;
+    return name + '  ' + percent.toFixed(3) + '% · '  + term(group) + ' ' + rank + '/' + total;
   }
   window.rotationItems = function (items, weaponFor, displayNames) {
     const usage = name => stats.get(name)?.[2] ?? -1;
@@ -49,20 +50,20 @@
 
   function rotationItem(zh, en, weaponName, [labelZh, labelEn] = [zh, en]) {
     const item = document.createElement(weaponName ? 'a' : 'button');
-    if (weaponName) item.href = '/rivens.html?weapon=' + encodeURIComponent(weaponName);
+    if (weaponName) item.href = href('/rivens.html?weapon=' + encodeURIComponent(weaponName));
     else item.type = 'button';
     const english = document.createElement('span');
     english.lang = 'en';
     english.textContent = labelEn;
-    item.append(labelZh + ' ', english);
+    item.append(...(isEn ? [english] : [labelZh + ' ', english]));
     const row = stats.get(en);
-    const lines = ['2025 官方使用率 · 全段位', row ? describe(row) : en + ' · 暂无数据'];
+    const lines = [t("2025 官方使用率 · 全段位","Official 2025 usage · All Mastery Ranks"), row ? describe(row) : en + t(" · 暂无数据"," · No data")];
     if (row) {
       const prime = stats.get(en + ' Prime');
       if (prime) lines.push(describe(prime));
     }
     item.dataset.usage = lines.join('\n');
-    item.setAttribute('aria-label', zh + (weaponName ? '，查看裂罅推荐，' : '，') + lines.join('，'));
+    item.setAttribute('aria-label', t(zh,en) + (weaponName ? t("，查看裂罅推荐，",", view Riven suggestions, ") : t("，",", ")) + lines.join(t("，",", ")));
     item.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(item); });
     item.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && active === item) hide(); });
     item.addEventListener('focus', () => show(item));

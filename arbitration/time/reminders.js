@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  const {t,isEn,term}=globalThis.WFWorldLocale;
 
   var SUBSCRIPTIONS_KEY = "wfspeed-arbitration-subscriptions-v1";
   var SETTINGS_KEY = "wfspeed-arbitration-reminder-settings-v1";
@@ -7,7 +8,7 @@
   var LOCK_NAME = "wfspeed-arbitration-reminder-leader-v1";
   var COORDINATION_KEY = "wfspeed-arbitration-reminder-page-request-v1";
   var SOUND_IDS = ["default", "rat", "sergeant"];
-  var SOUND_LABELS = { "default": "1-默认提示音", "rat": "2-英雄联盟老鼠语音", "sergeant": "3-海军陆战队中士" };
+  var SOUND_LABELS = { "default": t("1-默认提示音","1 - Default chime"), "rat": t("2-英雄联盟老鼠语音","2 - League of Legends Twitch voice"), "sergeant": t("3-海军陆战队中士","3 - Marine Sergeant") };
   var SOUND_URLS = { "rat": "/arbitration/time/assets/audio/alert-rat.mp3", "sergeant": "/arbitration/time/assets/audio/alert-sergeant.mp3" };
   var DEFAULT_SOUND_VOLUMES = { "default": 65, "rat": 65, "sergeant": 65 };
   var settings = { soundEnabled: true, desktopEnabled: false, leadMinutes: 30, soundType: "sergeant", soundVolumes: Object.assign({}, DEFAULT_SOUND_VOLUMES) };
@@ -15,7 +16,6 @@
   var soundBufferPromises = {};
   var dialog = null;
   var activeSubscription = null;
-  var previewRun = null;
   var reminderRun = null;
   var lockRelease = null;
   var isLeader = false;
@@ -64,8 +64,8 @@
   }
 
   function taskDescription(item) {
-    var place = [item.missionName, item.systemName, item.nodeName].filter(Boolean).join(" · ");
-    return (place + (item.factionName ? " （" + item.factionName + "）" : "")) || item.nodeKey || "仲裁任务";
+    var place = [term(item.missionName), term(item.systemName), item.nodeName].filter(Boolean).join(" · ");
+    return (place + (item.factionName ? " （" + item.factionName + "）" : "")) || item.nodeKey || t("仲裁任务","Arbitration");
   }
 
   function minutesUntil(item, now) {
@@ -139,12 +139,12 @@
     if (!soundBufferPromises[soundId]) {
       soundBufferPromises[soundId] = fetch(SOUND_URLS[soundId], { cache: "force-cache" })
         .then(function (response) {
-          if (!response.ok) throw new Error("提示音文件读取失败");
+          if (!response.ok) throw new Error(t("提示音文件读取失败","Could not load the reminder sound"));
           return response.arrayBuffer();
         })
         .then(function (bytes) {
           var context = ensureAudioContext();
-          if (!context) throw new Error("浏览器不支持播放提示音");
+          if (!context) throw new Error(t("浏览器不支持播放提示音","This browser does not support reminder audio"));
           return context.decodeAudioData(bytes);
         })
         .catch(function (error) {
@@ -157,13 +157,13 @@
 
   function playSoundOnce(soundId, run, volume, onStarted, onEnded, onError) {
     if (soundId === "default") {
-      if (!playTelegraph(run, volume, onStarted, onEnded)) onError(new Error("浏览器尚未启用音频"));
+      if (!playTelegraph(run, volume, onStarted, onEnded)) onError(new Error(t("浏览器尚未启用音频","Audio is not enabled in this browser")));
       return;
     }
     loadSoundBuffer(soundId).then(function (buffer) {
       if (run.stopped) return;
       var context = ensureAudioContext();
-      if (!context || context.state !== "running") throw new Error("浏览器尚未启用音频");
+      if (!context || context.state !== "running") throw new Error(t("浏览器尚未启用音频","Audio is not enabled in this browser"));
       var source = context.createBufferSource();
       var gain = context.createGain();
       source.buffer = buffer;
@@ -178,59 +178,6 @@
       source.start();
     }).catch(function (error) {
       if (!run.stopped) onError(error);
-    });
-  }
-
-  function dispatchPreviewState(soundId, playing) {
-    window.dispatchEvent(new CustomEvent("wfspeed-preview-state", { detail: { soundId: soundId, playing: playing } }));
-  }
-
-  function stopPreview() {
-    if (!previewRun) return;
-    var run = previewRun;
-    previewRun = null;
-    stopRun(run);
-    dispatchPreviewState(run.soundId, false);
-  }
-
-  function playPreviewCycle(run) {
-    if (previewRun !== run || run.stopped) return;
-    if (run.plays >= 3) {
-      stopPreview();
-      return;
-    }
-    run.plays++;
-    refreshSettings();
-    playSoundOnce(run.soundId, run, volumeFor(run.soundId), function () {}, function () {
-      if (previewRun !== run || run.stopped) return;
-      run.timer = window.setTimeout(function () { playPreviewCycle(run); }, 120);
-    }, function () {
-      if (previewRun !== run) return;
-      stopPreview();
-      window.dispatchEvent(new CustomEvent("wfspeed-preview-error", { detail: { soundId: run.soundId } }));
-    });
-  }
-
-  function togglePreview(soundId) {
-    if (SOUND_IDS.indexOf(soundId) < 0) return;
-    if (previewRun && previewRun.soundId === soundId) {
-      stopPreview();
-      return;
-    }
-    stopPreview();
-    var context = ensureAudioContext();
-    if (!context) {
-      window.dispatchEvent(new CustomEvent("wfspeed-preview-error", { detail: { soundId: soundId } }));
-      return;
-    }
-    var run = { soundId: soundId, plays: 0, sources: [], timer: 0, stopped: false };
-    previewRun = run;
-    dispatchPreviewState(soundId, true);
-    context.resume().then(function () { playPreviewCycle(run); }).catch(function () {
-      if (previewRun === run) {
-        stopPreview();
-        window.dispatchEvent(new CustomEvent("wfspeed-preview-error", { detail: { soundId: soundId } }));
-      }
     });
   }
 
@@ -283,7 +230,6 @@
       return;
     }
     if (reminderRun) return;
-    stopPreview();
     reminderRun = { sources: [], timer: 0, stopped: false };
     playReminderCycle(reminderRun);
   }
@@ -292,17 +238,17 @@
     refreshSettings();
     if (!settings.desktopEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
     try {
-      var notification = new Notification("仲裁任务即将开始", {
+      var notification = new Notification(t("仲裁任务即将开始","Arbitration starting soon"), {
         body: Number(item.startsAt) * 1000 <= Date.now()
-          ? "任务已开始：" + taskDescription(item)
-          : "还有 " + minutes + " 分钟：" + taskDescription(item),
+          ? t("任务已开始：","Mission started: ") + taskDescription(item)
+          : (isEn ? "In "+minutes+" min: " : "还有 " + minutes + " 分钟：") + taskDescription(item),
         icon: "/images/tenno-cat-icon-v1.png",
         tag: "arbitration-" + item.id,
         renotify: false
       });
       notification.onclick = function () {
         window.focus();
-        window.location.assign("/world.html#subscriptions");
+        window.location.assign("/world.html#rotation-timeline");
         notification.close();
       };
     } catch (_) { /* The page reminder remains available when system notices are blocked. */ }
@@ -311,7 +257,6 @@
   function closeReminder(acknowledge) {
     var current = activeSubscription;
     stopTelegraphLoop();
-    stopPreview();
     if (current && acknowledge) {
       var notice = readJson(LAST_NOTICE_KEY, null);
       if (notice && notice.id === current.id) {
@@ -330,7 +275,7 @@
     dialog.id = "site-reminder-dialog";
     dialog.setAttribute("aria-labelledby", "site-reminder-title");
     dialog.setAttribute("aria-describedby", "site-reminder-copy site-reminder-task");
-    dialog.innerHTML = "<div class=\"reminder-inner\"><p class=\"reminder-kicker\">WFSPEED · 仲裁提醒</p><h2 id=\"site-reminder-title\">仲裁任务即将开始</h2><p id=\"site-reminder-copy\" class=\"reminder-copy\"></p><p id=\"site-reminder-task\" class=\"reminder-task\"></p><div class=\"reminder-actions\"><button id=\"reminder-sound-toggle\" type=\"button\" aria-pressed=\"true\"></button><button id=\"reminder-round-toggle\" type=\"button\" aria-pressed=\"true\">本轮提醒：已开启</button><a class=\"reminder-primary\" href=\"/world.html#subscriptions\">管理订阅</a><button id=\"reminder-close\" type=\"button\">我知道了</button></div></div>";
+    dialog.innerHTML = isEn ? "<div class=\"reminder-inner\"><p class=\"reminder-kicker\">WFSPEED · Arbitration Reminder</p><h2 id=\"site-reminder-title\">Arbitration starting soon</h2><p id=\"site-reminder-copy\" class=\"reminder-copy\"></p><p id=\"site-reminder-task\" class=\"reminder-task\"></p><div class=\"reminder-actions\"><button id=\"reminder-sound-toggle\" type=\"button\" aria-pressed=\"true\"></button><button id=\"reminder-round-toggle\" type=\"button\" aria-pressed=\"true\">Current reminder: on</button><button id=\"reminder-close\" type=\"button\">Dismiss</button></div></div>" : "<div class=\"reminder-inner\"><p class=\"reminder-kicker\">WFSPEED · 仲裁提醒</p><h2 id=\"site-reminder-title\">仲裁任务即将开始</h2><p id=\"site-reminder-copy\" class=\"reminder-copy\"></p><p id=\"site-reminder-task\" class=\"reminder-task\"></p><div class=\"reminder-actions\"><button id=\"reminder-sound-toggle\" type=\"button\" aria-pressed=\"true\"></button><button id=\"reminder-round-toggle\" type=\"button\" aria-pressed=\"true\">本轮提醒：已开启</button><button id=\"reminder-close\" type=\"button\">我知道了</button></div></div>";
     document.body.appendChild(dialog);
     dialog.addEventListener("close", function () {
       stopTelegraphLoop();
@@ -373,11 +318,11 @@
     refreshSettings();
     var button = dialog.querySelector("#reminder-sound-toggle");
     button.setAttribute("aria-pressed", settings.soundEnabled ? "true" : "false");
-    button.textContent = "提示音：" + (settings.soundEnabled ? "已开启" : "已关闭") + " · " + SOUND_LABELS[settings.soundType];
+    button.textContent = t("提示音：","Sound: ") + (settings.soundEnabled ? t("已开启","on") : t("已关闭","off")) + " · " + SOUND_LABELS[settings.soundType];
     var roundButton = dialog.querySelector("#reminder-round-toggle");
     var enabled = !!(activeSubscription && activeSubscription.reminderEnabled !== false);
     roundButton.setAttribute("aria-pressed", enabled ? "true" : "false");
-    roundButton.textContent = "本轮提醒：" + (enabled ? "已开启" : "已关闭");
+    roundButton.textContent = t("本轮提醒：","Current reminder: ") + (enabled ? t("已开启","on") : t("已关闭","off"));
   }
 
   function showReminder(item) {
@@ -386,8 +331,8 @@
     var now = Date.now();
     var minutes = minutesUntil(item, now);
     box.querySelector("#site-reminder-copy").textContent = Number(item.startsAt) * 1000 <= now
-      ? "您订阅的仲裁任务已开始，建议立即组建队伍。"
-      : "您订阅的仲裁任务还有 " + minutes + " 分即将开始，建议开始组建队伍。";
+      ? t("您订阅的仲裁任务已开始，建议立即组建队伍。","Your Arbitration mission has started. You can form a squad now.")
+      : isEn ? "Your Arbitration mission starts in "+minutes+" min. You can start forming a squad." : "您订阅的仲裁任务还有 " + minutes + " 分即将开始，建议开始组建队伍。";
     box.querySelector("#site-reminder-task").textContent = taskDescription(item);
     renderDialogSettings();
     if (!box.open) {
@@ -514,7 +459,6 @@
       lockRetryTimer = window.setInterval(tryBecomeLeader, 3000);
       window.addEventListener("pagehide", function () {
         window.clearInterval(lockRetryTimer);
-        stopPreview();
         stopPolling();
         if (coordinationChannel) coordinationChannel.close();
       }, { once: true });
@@ -522,13 +466,10 @@
       checkSubscriptions();
       pollTimer = window.setInterval(checkSubscriptions, 15000);
       window.addEventListener("pagehide", function () {
-        stopPreview();
         stopPolling();
       }, { once: true });
     }
   }
-
-  window.WFSPEEDReminderAudio = { togglePreview: togglePreview, stopPreview: stopPreview };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();

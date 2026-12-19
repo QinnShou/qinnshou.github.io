@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><!--locale-head--><link rel="alternate" hreflang="zh-CN" href="/world-state.html"><link rel="alternate" hreflang="en" href="/en/world-state.html"><link rel="stylesheet" href="/i18n.css"><script src="/i18n.js?v=2"></script><!--/locale-head--><title>Live Intel · Damer Database</title></head>
+<body>
+  <script>
+    const view = new URLSearchParams(location.search).get('view');
+    location.replace('/en/world.html?view=' + (view === 'fissures' ? 'fissures' : 'cycles'));
+  </script>
+  <a href="/en/world.html?view=cycles">Open World Cycles</a>
+  <a href="/en/world.html?view=fissures">Void Fissures</a>
+</body>
+</html>

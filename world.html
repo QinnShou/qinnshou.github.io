@@ -1,29 +1,29 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><!--locale-head--><link rel="alternate" hreflang="zh-CN" href="/world.html"><link rel="alternate" hreflang="en" href="/en/world.html"><link rel="stylesheet" href="/i18n.css"><script src="/i18n.js?v=2"></script><script src="/world-locale.js"></script><!--/locale-head-->
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b0d10">
-  <meta name="darkreader-lock"><script src="/theme-palettes.js"></script><script src="/theme.js"></script>
+  <meta name="darkreader-lock"><script src="/theme-palettes.js?v=20261219-en-audit"></script><script src="/theme.js?v=20261219-en-audit"></script>
   <title>仲裁时间表 · 呆萌猫战甲信息库</title>
   <meta name="description" content="查看当前、下一场和未来的 Warframe 仲裁任务，按节点评级识别任务并快速订阅本地开场提醒。">
   <link rel="icon" type="image/webp" href="/images/tenno-cat-icon-128.webp">
   <!-- Reversible local preview: remove this link and live-card-preview.css to restore the original cards. -->
   <!-- Roll back the timeline experiment by removing this section's CSS/JS/vendor links, timeline markup, progress bar, and timeline bridge hooks in time.js. -->
   <!-- Reversible precision-first timetable visual layer. -->
-  <script src="/arbitration/time/reminders.js?v=20261003-3" defer></script>
+  <script src="/arbitration/time/reminders.js?v=20261219-i18n1" defer></script>
   <script src="/arbitration/time/vendor/gsap.min.js?v=3.15.0" defer></script>
-  <script type="module" src="/arbitration/time/time.js?v=20261208-11"></script>
-  <script type="module" src="/arbitration/time/timeline-preview.js?v=20261219-1"></script>
+  <script type="module" src="/arbitration/time/time.js?v=20261219-i18n1"></script>
+  <script type="module" src="/arbitration/time/timeline-preview.js?v=20261219-i18n1"></script>
 
 <link rel="stylesheet" href="/arbitration-theme.css?v=20261130-11"><link rel="stylesheet" href="/shell.css?v=20261130-11">
-  <link rel="stylesheet" href="/world.css?v=20261219-wildlife">
-  <script src="/world-cycles.js?v=20261219-order" defer></script>
-  <script src="/static-world-state.js?v=20261218-3" defer></script>
-  <script src="/world-state.js?v=20261219-wildlife" defer></script></head>
+  <link rel="stylesheet" href="/world.css?v=20261219-en-audit">
+  <script src="/world-cycles.js?v=20261219-i18n1" defer></script>
+  <script src="/static-world-state.js?v=20261219-i18n1" defer></script>
+  <script src="/world-state.js?v=20261219-i18n1" defer></script></head>
 <body class="arbitration-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
-  <div class="intel-header"><header class="topbar"><a class="brand" href="/" aria-label="呆萌猫战甲信息库 首页"><img src="/images/tenno-cat-icon-128.webp" alt="战甲猫标识"><span>呆萌猫战甲信息库<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="主要导航"><a href="/">首页</a><a href="/rivens.html">裂罅工具</a><div class="intel-menu"><a href="/world.html" class="nav-active" aria-current="page">实时情报</a><button class="intel-menu-toggle" type="button" aria-label="展开实时情报快捷列表" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/world.html">仲裁</a><a href="/world.html?view=cycles">开放世界周期</a><a href="/world.html?view=fissures">虚空裂缝</a><a href="/world-summary.html">24 小时简表</a></div></div></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><option value="system">跟随系统</option><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option><option value="graphite">深灰</option></optgroup></select></label></header>
+  <div class="intel-header"><header class="topbar"><a class="brand" href="/" aria-label="呆萌猫战甲信息库 首页"><img src="/images/tenno-cat-icon-128.webp" alt="战甲猫标识"><span>呆萌猫战甲信息库<small lang="en">DAMER DATABASE</small></span></a><nav aria-label="主要导航"><a href="/">首页</a><a href="/rivens.html">裂罅工具</a><div class="intel-menu"><a href="/world.html" class="nav-active" aria-current="page">实时情报</a><button class="intel-menu-toggle" type="button" aria-label="展开实时情报快捷列表" aria-haspopup="true">⌄</button><div class="intel-menu-list"><a href="/world.html">仲裁</a><a href="/world.html?view=cycles">开放世界周期</a><a href="/world.html?view=fissures">虚空裂缝</a><a href="/world-summary.html">24 小时简表</a></div></div></nav><label class="theme-picker"><span class="theme-dot" aria-hidden="true"></span><span class="theme-label">配色</span><select id="theme-select" aria-label="选择配色主题"><option value="system">跟随系统</option><optgroup label="浅色"><option value="light">暖纸</option><option value="sand">冰湖</option><option value="glacier">鸢尾</option><option value="gray-light">浅灰</option></optgroup><optgroup label="深色"><option value="dark">深海</option><option value="midnight">苔林</option><option value="plum">绯夜</option><option value="gray-dark">余烬</option><option value="graphite">深灰</option></optgroup></select></label><!--locale-switch--><a class="language-switch" data-language-switch referrerpolicy="same-origin" href="/en/world.html" lang="en" hreflang="en" aria-label="Switch to English">EN</a><!--/locale-switch--></header>
     <div class="intel-nav-frame"><nav class="intel-nav" aria-label="实时情报分页"><a href="/world.html" aria-current="page" data-intel="arbitration">仲裁</a><a href="/world.html?view=cycles" data-intel="cycles">开放世界周期</a><a href="/world.html?view=fissures" data-intel="fissures">虚空裂缝</a></nav></div>
   </div>
 
@@ -47,17 +47,11 @@
     </header>
     <div id="arbitration" class="time-shell">
 
-    <nav class="schedule-tabs intel-nav" role="tablist" aria-label="仲裁时间表页面">
-      <button id="schedule-tab" class="schedule-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="schedule-panel" tabindex="0">时间表</button>
-      <button id="future-tab" class="schedule-tab" type="button" role="tab" aria-selected="false" aria-controls="future-panel" tabindex="-1">未来任务</button>
-      <button id="subscriptions-tab" class="schedule-tab" type="button" role="tab" aria-selected="false" aria-controls="subscriptions-panel" tabindex="-1">管理订阅 <span id="subscription-count" class="tab-count" hidden>0</span></button>
-    </nav>
-
       <div id="schedule-error" class="notice error schedule-load-error" role="alert" hidden>
         <span id="schedule-error-message">时间表载入失败。</span>
         <button id="schedule-retry" class="schedule-retry-button" type="button">重试载入</button>
       </div>
-    <section id="schedule-panel" class="tab-panel" role="tabpanel" aria-labelledby="schedule-tab">
+    <section id="schedule-panel" aria-label="仲裁时间表">
 
       <section class="live-grid" aria-label="正在进行和下一场仲裁任务">
         <article class="live-card live-current">
@@ -76,21 +70,20 @@
             <div class="mission-art" aria-hidden="true" hidden></div>
             <div id="next-task" class="mission-heading">正在读取任务</div>
             <div class="mission-bottom">
-              <div><div class="mission-next-actions"><span class="mission-state">下一场</span><div id="next-subscribe-actions"></div></div><div id="next-grade" class="mission-grade"></div></div>
+              <div><div class="mission-next-actions"><span class="mission-state">下一场</span></div><div id="next-grade" class="mission-grade"></div></div>
               <div class="mission-timing">开始时间 <time id="next-start">--:--</time></div>
             </div>
           </div>
         </article>
       </section>
 
-      <section id="rotation-timeline" class="rotation-panel panel" aria-labelledby="rotation-title" aria-describedby="rotation-help">
+      <section id="rotation-timeline" class="rotation-panel panel" aria-labelledby="rotation-title">
         <div class="rotation-heading">
           <h2 id="rotation-title">仲裁时间轴</h2>
           <div class="rotation-controls">
             <button id="timeline-now" class="timeline-now-button" type="button" hidden>返回现在</button>
           </div>
         </div>
-        <p id="rotation-help" class="rotation-help">仲裁任务每小时轮换，排期按当前设备时区显示。</p>
 
         <div id="timeline-content" class="rotation-content">
           <div id="timeline-stage" class="timeline-stage" role="group" aria-label="仲裁任务时间刻度" aria-keyshortcuts="ArrowLeft ArrowRight a d ArrowUp ArrowDown Home Enter Space Escape" tabindex="0">
@@ -124,213 +117,12 @@
               <span class="timeline-inspector-hint">正在读取任务详情…</span>
             </div>
           </section>
-          <p id="timeline-source-note" class="timeline-source-note">平均生息效率沿用节点原始参考值。隐藏场次会保留时间位置。</p>
+          <p id="timeline-source-note" class="timeline-source-note">仲裁时间轴功能移植自旧版<a href="https://wfspeed.run/" target="_blank" rel="noopener noreferrer">wfspeed.run</a>网站，感谢原作者的贡献。</p>
           <div id="timeline-announcer" class="visually-hidden" aria-live="polite"></div>
         </div>
       </section>
 
     </section>
-
-    <section id="future-panel" class="future-panel tab-panel" role="tabpanel" aria-labelledby="future-tab" hidden>
-        <div class="panel-heading future-heading">
-          <p id="future-summary" class="future-summary" aria-live="polite">等待时间表载入</p>
-        </div>
-
-        <div class="filter-bar" aria-label="未来任务筛选">
-          <div class="filter-fields">
-            <div class="filter-field">
-              <label id="planet-label" for="planet-trigger">星球</label>
-              <div class="select-control" data-select-control="planet-filter">
-                <button id="planet-trigger" class="select-trigger" type="button" role="combobox" aria-labelledby="planet-label planet-value" aria-controls="planet-menu" aria-expanded="false" aria-haspopup="listbox">
-                  <span class="select-value" id="planet-value">全部星球</span><span class="select-chevron" aria-hidden="true"></span>
-                </button>
-                <div id="planet-menu" class="select-menu" role="listbox" aria-labelledby="planet-label" aria-hidden="true" inert></div>
-                <select id="planet-filter" class="native-select" aria-hidden="true" tabindex="-1"><option value="">全部星球</option></select>
-              </div>
-            </div>
-            <div class="filter-field">
-              <label id="mission-label" for="mission-trigger">任务类型</label>
-              <div class="select-control" data-select-control="mission-filter">
-                <button id="mission-trigger" class="select-trigger" type="button" role="combobox" aria-labelledby="mission-label mission-value" aria-controls="mission-menu" aria-expanded="false" aria-haspopup="listbox">
-                  <span class="select-value" id="mission-value">全部任务类型</span><span class="select-chevron" aria-hidden="true"></span>
-                </button>
-                <div id="mission-menu" class="select-menu" role="listbox" aria-labelledby="mission-label" aria-hidden="true" inert></div>
-                <select id="mission-filter" class="native-select" aria-hidden="true" tabindex="-1"><option value="">全部任务类型</option></select>
-              </div>
-            </div>
-            <div class="filter-field">
-              <label id="faction-label" for="faction-trigger">派系</label>
-              <div class="select-control" data-select-control="faction-filter">
-                <button id="faction-trigger" class="select-trigger" type="button" role="combobox" aria-labelledby="faction-label faction-value" aria-controls="faction-menu" aria-expanded="false" aria-haspopup="listbox">
-                  <span class="select-value" id="faction-value">全部派系</span><span class="select-chevron" aria-hidden="true"></span>
-                </button>
-                <div id="faction-menu" class="select-menu" role="listbox" aria-labelledby="faction-label" aria-hidden="true" inert></div>
-                <select id="faction-filter" class="native-select" aria-hidden="true" tabindex="-1"><option value="">全部派系</option></select>
-              </div>
-            </div>
-            <div class="filter-field">
-              <label for="task-search">关键词</label>
-              <span class="search-field"><input id="task-search" type="search" autocomplete="off" placeholder="搜索节点、星球或派系"><button id="clear-search" type="button" aria-label="清空关键词" hidden>×</button></span>
-            </div>
-          </div>
-          <div class="grade-presets" role="group" aria-label="快速选择列表评级">
-            <button type="button" data-grade-preset="recommended" aria-pressed="false">SS / S / A</button>
-            <button type="button" data-grade-preset="all" aria-pressed="false">全部评级</button>
-          </div>
-          <div class="filter-topline">
-            <div class="range-options" role="group" aria-label="显示未来范围">
-              <span class="range-indicator" aria-hidden="true"></span>
-              <button type="button" class="range-button" data-hours="24" aria-pressed="false">24 小时</button>
-              <button type="button" class="range-button is-selected" data-hours="168" aria-pressed="true">7 天</button>
-              <button type="button" class="range-button" data-hours="720" aria-pressed="false">30 天</button>
-              <button type="button" class="range-button" data-hours="2160" aria-pressed="false">3 个月</button>
-              <button type="button" class="range-button" data-hours="8760" aria-pressed="false">1 年</button>
-              <button type="button" class="range-button" data-hours="0" aria-pressed="false">全部</button>
-            </div>
-            <fieldset class="grade-filters">
-              <legend>评级</legend>
-              <label class="filter-grade grade-s"><input type="checkbox" value="s" checked>SS</label>
-              <label class="filter-grade grade-a"><input type="checkbox" value="a" checked>S</label>
-              <label class="filter-grade grade-b"><input type="checkbox" value="b" checked>A</label>
-              <label class="filter-grade grade-c"><input type="checkbox" value="c" checked>B</label>
-              <label class="filter-grade grade-d"><input type="checkbox" value="d" checked>C</label>
-              <label class="filter-grade grade-special"><input type="checkbox" value="special" checked>#</label>
-              <label class="filter-grade grade-unrated"><input type="checkbox" value="unrated">?</label>
-            </fieldset>
-          </div>
-          <label class="map-only-option"><input id="map-only-filter" type="checkbox"><span>只看有 3D 地图的任务</span></label>
-          <details class="future-rating-settings"><summary>评级设置</summary><div class="rating-management">
-            <p id="rating-override-status" aria-live="polite">使用项目默认评级 · 仅保存在本机浏览器</p>
-            <button id="rating-restore-defaults" class="quiet-button rating-restore-button" type="button" disabled>一键恢复默认评级</button>
-          </div>
-          </details>
-          <button id="clear-filters" class="quiet-button" type="button">清空筛选</button>
-        </div>
-
-        <div class="future-results">
-        <div class="future-list-labels" aria-hidden="true"><span>时间</span><span data-i18n-en="Grade">评级</span><span>节点</span><span data-i18n-en="Mode · Planet · Faction">模式 · 星球 · 派系</span><span data-i18n-en="Actions">操作</span></div>
-        <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
-        <p id="row-subscription-status" class="visually-hidden" role="status"></p>
-        <div id="future-list" class="future-list" aria-live="polite" aria-busy="true">
-          <div class="list-empty"><span class="loading-mark" aria-hidden="true"></span>正在读取未来任务</div>
-        </div>
-        <button id="load-more" class="load-more" type="button" hidden>加载更多任务</button>
-        <p class="footnote">包含下一场及之后的任务。所有时间均为北京时间；评级为效率参考，可按本机偏好调整。</p>
-        </div>
-      </section>
-
-    <section id="subscriptions-panel" class="tab-panel" role="tabpanel" aria-labelledby="subscriptions-tab" hidden>
-      <section class="panel subscriptions-panel" aria-labelledby="subscriptions-title">
-        <div class="panel-heading">
-          <div><p class="eyebrow">即将开始</p><h2 id="subscriptions-title">已订阅的仲裁任务</h2></div>
-          <span id="subscriptions-total" class="subscriptions-total">0 场</span>
-        </div>
-        <div id="subscriptions-list" class="subscriptions-list" aria-live="polite"></div>
-      </section>
-
-      <section class="panel notification-settings" aria-labelledby="notification-settings-title">
-        <div class="panel-heading">
-          <div><p class="eyebrow">本站提醒</p><h2 id="notification-settings-title">提醒设置</h2></div>
-          <span class="local-only">只保存在本机浏览器</span>
-        </div>
-        <details class="reminder-settings-disclosure">
-          <summary>声音、提前时间与桌面通知<span class="settings-summary-hint">展开设置</span></summary>
-          <div class="reminder-settings-content">
-        <div class="lead-setting" id="lead-setting">
-          <div class="lead-setting-heading">
-            <div><label for="reminder-lead-time">提醒提前时间</label><p id="reminder-lead-help">任务开始前多久弹出提醒；设为 0 分钟时，在任务开始时提醒。</p></div>
-            <output id="reminder-lead-output" class="lead-value" for="reminder-lead-time" aria-live="polite">30 分钟</output>
-          </div>
-          <input id="reminder-lead-time" class="lead-slider" type="range" min="0" max="60" step="1" value="30" aria-describedby="reminder-lead-help" aria-valuetext="30 分钟">
-          <div class="lead-scale" aria-hidden="true"><span>0 分钟</span><span>30 分钟</span><span>60 分钟</span></div>
-        </div>
-        <div class="setting-row sound-toggle-row">
-          <div><strong id="sound-toggle-label">提醒声音开关</strong><p id="sound-toggle-help">控制订阅提醒弹窗是否播放所选音效；试听不受此开关影响。</p></div>
-          <button id="sound-toggle" class="switch-control" type="button" role="switch" aria-checked="true" aria-labelledby="sound-toggle-label" aria-describedby="sound-toggle-help">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><b aria-hidden="true">已开启</b>
-          </button>
-        </div>
-        <fieldset class="sound-options" aria-describedby="sound-options-help">
-          <legend>音效类型与音量</legend>
-          <p id="sound-options-help" class="sound-options-help">选择提醒时使用的音效；每种音效的音量单独保存。试听会连续播放 3 次，再点一次可提前停止。</p>
-          <div class="sound-option-grid">
-            <article class="sound-option">
-              <div class="sound-option-heading">
-                <label class="sound-choice" for="sound-choice-default">
-                  <input id="sound-choice-default" type="radio" name="reminder-sound" value="default">
-                  <span><strong>1-默认提示音</strong><small>经典电报码</small></span>
-                </label>
-                <button class="preview-button" type="button" data-preview-sound="default" aria-pressed="false">试听</button>
-              </div>
-              <label class="sound-volume" for="sound-volume-default">
-                <span>音量 <output id="sound-volume-default-output" for="sound-volume-default">65%</output></span>
-                <input id="sound-volume-default" class="sound-volume-slider" type="range" min="0" max="200" step="1" value="65" aria-label="1-默认提示音音量" aria-valuetext="65%">
-                <span class="sound-volume-scale" aria-hidden="true"><i>0%</i><i>100%</i><i>200%</i></span>
-              </label>
-            </article>
-            <article class="sound-option">
-              <div class="sound-option-heading">
-                <label class="sound-choice" for="sound-choice-rat">
-                  <input id="sound-choice-rat" type="radio" name="reminder-sound" value="rat">
-                  <span><strong>2-英雄联盟老鼠语音</strong><small>提示音效-老鼠.MP3</small></span>
-                </label>
-                <button class="preview-button" type="button" data-preview-sound="rat" aria-pressed="false">试听</button>
-              </div>
-              <label class="sound-volume" for="sound-volume-rat">
-                <span>音量 <output id="sound-volume-rat-output" for="sound-volume-rat">65%</output></span>
-                <input id="sound-volume-rat" class="sound-volume-slider" type="range" min="0" max="200" step="1" value="65" aria-label="2-英雄联盟老鼠语音音量" aria-valuetext="65%">
-                <span class="sound-volume-scale" aria-hidden="true"><i>0%</i><i>100%</i><i>200%</i></span>
-              </label>
-            </article>
-            <article class="sound-option">
-              <div class="sound-option-heading">
-                <label class="sound-choice" for="sound-choice-sergeant">
-                  <input id="sound-choice-sergeant" type="radio" name="reminder-sound" value="sergeant" checked>
-                  <span><strong>3-海军陆战队中士</strong><small>提示音效-中士.MP3</small></span>
-                </label>
-                <button class="preview-button" type="button" data-preview-sound="sergeant" aria-pressed="false">试听</button>
-              </div>
-              <label class="sound-volume" for="sound-volume-sergeant">
-                <span>音量 <output id="sound-volume-sergeant-output" for="sound-volume-sergeant">65%</output></span>
-                <input id="sound-volume-sergeant" class="sound-volume-slider" type="range" min="0" max="200" step="1" value="65" aria-label="3-海军陆战队中士音量" aria-valuetext="65%">
-                <span class="sound-volume-scale" aria-hidden="true"><i>0%</i><i>100%</i><i>200%</i></span>
-              </label>
-            </article>
-          </div>
-        </fieldset>
-        <div class="setting-row">
-          <div><strong>Windows 桌面通知</strong><p id="notification-status">查看浏览器是否允许此站点发送桌面通知。</p></div>
-          <button id="notification-enable" class="primary-button" type="button">开启系统通知</button>
-        </div>
-        <p class="notice info">提醒在此网站任意页面保持打开时生效。Windows 桌面通知需要浏览器授权；关闭浏览器或所有站点页面后，纯静态网站无法在后台唤醒提醒。</p>
-          </div>
-        </details>
-      </section>
-
-
-    </section>
-
-    <dialog id="rating-editor" class="rating-dialog" aria-labelledby="rating-editor-title" aria-describedby="rating-editor-help">
-      <form id="rating-editor-form" class="rating-dialog-form" method="dialog">
-        <p class="eyebrow">本机自定义</p>
-        <h2 id="rating-editor-title">手动调整评级</h2>
-        <p id="rating-editor-help" class="rating-dialog-help"></p>
-        <label class="rating-select-label" for="rating-editor-tier">选择评级</label>
-        <select id="rating-editor-tier" class="rating-editor-select" name="tier" required>
-          <option value="S">SS</option>
-          <option value="A">S</option>
-          <option value="B">A</option>
-          <option value="C">B</option>
-          <option value="D">C</option>
-          <option value="Special"># · 特殊</option>
-          <option value="unrated">? · 未分级</option>
-        </select>
-        <div class="rating-dialog-actions">
-          <button id="rating-editor-cancel" class="quiet-button" type="button">取消</button>
-          <button class="primary-button" type="submit">保存评级</button>
-        </div>
-      </form>
-    </dialog>
 
     </div>
     <div id="world-state-content" class="world state-page" hidden>
@@ -373,9 +165,8 @@
 
       <p id="fissure-sources" hidden></p>
     </div>
-    <footer class="footnote"><details><summary>数据来源与设计参考</summary><p>仲裁排期、节点和默认评级使用站内快照；排期和节点资料来自 <a href="https://arbi.wf.wiki/">arbi.wf.wiki</a>，评级来自提供的评级图。仲裁页面参考旧版 arbi 网站设计，地图链接指向 <a href="https://arbi.wfspeed.run/">WFSPEED</a>。</p><p>虚空裂缝使用 <a href="https://oracle.browse.wf/worldState.min.json">browse.wf</a> 世界状态镜像，备用数据来自 <a href="https://docs.tenno.tools/api/">Tenno Tools</a>。开放世界周期使用站内资料；钓鱼和动物保育参考 <a href="https://wiki.warframe.com/w/Fishing">WARFRAME Wiki</a> 的钓鱼与<a href="https://wiki.warframe.com/w/Conservation">动物保育</a>资料。</p></details></footer>
+    <footer class="footnote"><details><summary>数据来源与设计参考</summary><p>仲裁排期、节点和默认评级使用站内快照；排期和节点资料来自 <a href="https://arbi.wf.wiki/">arbi.wf.wiki</a>，评级来自提供的评级图。仲裁页面参考旧版 arbi 网站设计。</p><p>虚空裂缝使用 <a href="https://oracle.browse.wf/worldState.min.json">browse.wf</a> 世界状态镜像，备用数据来自 <a href="https://docs.tenno.tools/api/">Tenno Tools</a>。开放世界周期使用站内资料；钓鱼和动物保育参考 <a href="https://wiki.warframe.com/w/Fishing">WARFRAME Wiki</a> 的钓鱼与<a href="https://wiki.warframe.com/w/Conservation">动物保育</a>资料。</p></details></footer>
   </main>
-  <div id="map-availability-toast" class="map-availability-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 </body>
 </html>
 

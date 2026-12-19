@@ -1,18 +1,19 @@
 (() => {
+  const {t}=globalThis.WFWorldLocale;
   const root = document.querySelector('.arsenal-dashboard');
   const layout = root.querySelector('.dashboard-layout');
   const columns = [...layout.querySelectorAll('.dashboard-column')];
   const items = [
-    ['alerts', root.querySelector('.dashboard-alerts'), '警报'],
-    ['cycles', root.querySelector('section[aria-labelledby="dashboard-cycle-title"]'), '开放世界周期', true],
-    ['live', root.querySelector('section[aria-labelledby="dashboard-live-title"]'), '仲裁'],
-    ['fissures', document.getElementById('dashboard-fissures-fold'), '虚空裂缝'],
-    ['operations', document.getElementById('dashboard-operations-fold'), '入侵'],
-    ['weekly', root.querySelector('section[aria-labelledby="dashboard-weekly-title"]'), '本周任务'],
-    ['dispatch', document.getElementById('dashboard-dispatch-fold'), '每日与每周'],
-    ['market', root.querySelector('section[aria-labelledby="dashboard-market-title"]'), '商人'],
-    ['rotations', root.querySelector('section[aria-labelledby="dashboard-rotation-title"]'), '武器与战甲轮换'],
-    ['news', document.getElementById('dashboard-news-section'), '官方公告']
+    ['alerts', root.querySelector('.dashboard-alerts'), t('警报','Alerts')],
+    ['cycles', root.querySelector('section[aria-labelledby="dashboard-cycle-title"]'), t('开放世界周期','Open World Cycles'), true],
+    ['live', root.querySelector('section[aria-labelledby="dashboard-live-title"]'), t('仲裁','Arbitration')],
+    ['fissures', document.getElementById('dashboard-fissures-fold'), t('虚空裂缝','Void Fissures')],
+    ['operations', document.getElementById('dashboard-operations-fold'), t('入侵','Invasions')],
+    ['weekly', root.querySelector('section[aria-labelledby="dashboard-weekly-title"]'), t('本周任务','This Week')],
+    ['dispatch', document.getElementById('dashboard-dispatch-fold'), t('每日与每周','Daily & Weekly')],
+    ['market', root.querySelector('section[aria-labelledby="dashboard-market-title"]'), t('商人','Vendors')],
+    ['rotations', root.querySelector('section[aria-labelledby="dashboard-rotation-title"]'), t('武器与战甲轮换','Weapon & Warframe Rotations')],
+    ['news', document.getElementById('dashboard-news-section'), t('官方公告','Official News')]
   ];
   const key = 'tenno-dashboard-order-v1';
   let saved = [];
@@ -30,7 +31,7 @@
   root.append(announce);
   function save() {
     try { localStorage.setItem(key, JSON.stringify([...grid.children].map(item => item.dataset.dashboardId))); }
-    catch { announce.textContent = '浏览器未保存排序'; }
+    catch { announce.textContent = t('浏览器未保存排序','Could not save the dashboard order in this browser'); }
   }
   for (const [id, item, label, wide] of items) {
     const wrapper = document.createElement('div');
@@ -40,8 +41,8 @@
     const handle = document.createElement('button');
     handle.type = 'button';
     handle.className = 'dashboard-sort-handle';
-    handle.setAttribute('aria-label', '移动' + label + '，使用方向键调整顺序');
-    handle.title = '拖动排序，或使用方向键移动';
+    handle.setAttribute('aria-label', t('移动' + label + '，使用方向键调整顺序','Move '+label+' with the arrow keys'));
+    handle.title = t('拖动排序，或使用方向键移动','Drag to reorder, or use the arrow keys');
     handle.textContent = '⠿';
     wrapper.append(handle, item);
     grid.append(wrapper);
@@ -53,7 +54,7 @@
       const other = siblings[siblings.indexOf(wrapper) + direction];
       if (!other) return;
       grid.insertBefore(wrapper, direction < 0 ? other : other.nextSibling);
-      handle.focus(); save(); announce.textContent = label + '已移动';
+      handle.focus(); save(); announce.textContent = t(label + '已移动',label+' moved');
     });
     handle.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -77,7 +78,7 @@
         grid.removeEventListener('pointerup', finish);
         grid.removeEventListener('pointercancel', finish);
         wrapper.classList.remove('is-sorting');
-        if (moving) { save(); announce.textContent = label + '已移动'; }
+        if (moving) { save(); announce.textContent = t(label + '已移动',label+' moved'); }
       }
       grid.addEventListener('pointermove', move);
       grid.addEventListener('pointerup', finish);

@@ -1,3 +1,4 @@
+const t=(zh,en)=>globalThis.WFI18n?.isEn?en:zh;
 const progress = document.getElementById('riven-ocr-progress');
 const indicator = document.getElementById('riven-ocr-ready');
 const availability = document.getElementById('riven-ocr-availability-text');
@@ -49,31 +50,31 @@ async function updateIndicator() {
   const entries = await readAssets(await openCache());
   const cached = entries.every(entry => entry.cached);
   if (!busy) setStatus(cached ? 'ready' : 'missing',
-    engine ? 'OCR 已就绪' : cached ? 'OCR 组件已缓存，将在识别时启动' :
-      '首次使用需要下载 OCR 组件（约 ' + (entries.reduce((sum,e)=>sum+(e.cached ? 0 : e.size),0)/1e6).toFixed(1) + ' MB）');
+    engine ? t("OCR 已就绪","OCR ready") : cached ? t("OCR 组件已缓存，将在识别时启动","OCR files cached; the engine will start on the first scan") :
+      t('首次使用需要下载 OCR 组件（约 ','First use downloads OCR files (about ') + (entries.reduce((sum,e)=>sum+(e.cached ? 0 : e.size),0)/1e6).toFixed(1) + t(' MB）',' MB)'));
 }
 
 async function loadEngine() {
   const cache = await openCache();
   const entries = await readAssets(cache);
   const missing = entries.reduce((total, entry) => total + (entry.cached ? 0 : entry.size), 0);
-  const label = `首次识别需下载 OCR 组件（约 ${(missing / 1e6).toFixed(1)} MB 文件）`;
+  const label = t(`首次识别需下载 OCR 组件（约 ${(missing / 1e6).toFixed(1)} MB 文件）`,`First scan downloads about ${(missing / 1e6).toFixed(1)} MB of OCR files`);
   if (missing) setProgress(label, 0);
-  else setProgress('正在加载 OCR');
+  else setProgress(t("正在加载 OCR","Loading OCR"));
 
   let loaded = 0;
-  let stage = '读取 OCR 组件';
+  let stage = t("读取 OCR 组件","Reading OCR files");
   let code = 'OCR-CACHE';
   const urls = [];
   try {
     let shared;
     for (const { url, size, type, cached, offset } of entries) {
-      stage = `${cached ? '读取缓存' : '下载组件'} ${new URL(url).pathname.split('/').pop()}`;
+      stage = `${cached ? t("读取缓存","Reading cache") : t("下载组件","Downloading file")} ${new URL(url).pathname.split('/').pop()}`;
       code = cached ? 'OCR-CACHE' : 'OCR-DOWNLOAD';
       let response = cached;
       if (!response) {
         const download = await fetch(url, { cache: 'no-store' });
-        if (!download.ok) throw new Error('OCR 组件下载失败');
+        if (!download.ok) throw new Error(t("OCR 组件下载失败","OCR file download failed"));
         const chunks = [];
         let received = 0;
         for await (const chunk of download.body) {
@@ -82,7 +83,7 @@ async function loadEngine() {
           loaded += chunk.byteLength;
           progress.value = Math.min(1, loaded / missing);
         }
-        if (received !== size) throw new Error('OCR 组件下载不完整');
+        if (received !== size) throw new Error(t("OCR 组件下载不完整","Incomplete OCR download"));
         response = new Response(new Blob(chunks, { type }), {
           headers: { 'Content-Type': type, 'Content-Length': String(size) },
         });
@@ -98,12 +99,12 @@ async function loadEngine() {
       }
       urls.push(URL.createObjectURL(blob));
     }
-    setProgress('正在加载 OCR');
+    setProgress(t("正在加载 OCR","Loading OCR"));
     const [sdk, worker, det, rec, mjs, wasm] = urls;
-    stage = '加载 OCR 脚本';
+    stage = t("加载 OCR 脚本","Loading OCR scripts");
     code = 'OCR-SCRIPT';
     const { PaddleOCR } = await import(sdk);
-    stage = '启动 OCR 引擎';
+    stage = t("启动 OCR 引擎","Starting OCR engine");
     code = 'OCR-INIT';
     return await PaddleOCR.create({
       worker: { createWorker: () => new Worker(worker, { type: 'module' }) },
@@ -130,8 +131,8 @@ const bounds = item => {
 };
 
 function readFooter(items, firstStat) {
-  const rankPattern = /^(?:段位|MR)\s*(\d{1,2})(?=\s|[⟲↻↺]|$)/i;
-  const rollPattern = /^(?:循环(?:次数)?\s*[：:]?|[⟲↻↺○〇Oo])\s*(\d+)\s*次?$/;
+  const rankPattern = /^(?:段位|MR|Mastery\s+Rank)\s*[:：]?\s*(\d{1,2})(?=\s|[⟲↻↺]|$)/i;
+  const rollPattern = /^(?:循环(?:次数)?\s*[：:]?|(?:Rolls?|Rerolls?)\s*[：:]?|[⟲↻↺○〇Oo])\s*(\d+)\s*次?$/i;
   const statBox = bounds(firstStat || {});
   const rankItem = items.find(item => {
     if (!rankPattern.test(item.text)) return false;
@@ -189,21 +190,23 @@ export function readCard(items) {
   for (const [index, { text: line }] of lines.entries()) {
     const itemBox = bounds(lines[index]), firstBox = bounds(firstStat || {});
     const inColumn = !firstBox || !itemBox || (itemBox.left + itemBox.right) / 2 >= firstBox.left - (firstBox.right - firstBox.left) * 0.5 && (itemBox.left + itemBox.right) / 2 <= firstBox.right + (firstBox.right - firstBox.left) * 0.5;
-    if (stats.length && inColumn && /^(?:段位|MR)\s*\d{1,2}(?=\s|[⟲↻↺]|$)/i.test(line)) break;
-    const match = valuePattern.exec(line) ?? (/^收起武器时弹匣每秒自动装填\s*(\d[\d,.]*\s*%?)$/.test(line) ? /\d[\d,.]*\s*%?/.exec(line) : null);
+    if (stats.length && inColumn && /^(?:段位|MR|Mastery\s+Rank)\s*[:：]?\s*\d{1,2}(?=\s|[⟲↻↺]|$)/i.test(line)) break;
+    const holstered=/^收起武器时弹匣每秒自动装填$|^Magazine (?:Reload|Refill)(?: per second)? While Holstered$/i;
+    const leadingName=line.match(/^(.*?)\s+([+\-−]?\s*\d[\d,.]*%)$/)?.[1];
+    const match = valuePattern.exec(line) ?? (leadingName && holstered.test(leadingName) ? /\d[\d,.]*\s*%/.exec(line) : null) ?? (/^收起武器时弹匣每秒自动装填\s*(\d[\d,.]*\s*%?)$/.test(line) ? /\d[\d,.]*\s*%?/.exec(line) : null);
     if (match) {
       firstStat ??= lines[index];
       const prefix = line.slice(0, match.index).trim();
-      const name = prefix === '收起武器时弹匣每秒自动装填' ? prefix : line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '').replace(/^本(?=冰冻伤害)/, '');
+      const name = holstered.test(prefix) ? prefix : line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '').replace(/^本(?=冰冻伤害)/, '');
       const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
       stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
       lastStat = index;
-    } else if (stats.length && inColumn && (/^\p{Script=Han}{1,3}$/u.test(line) || /^时\s*[×xX]\s*2\s*\)$/.test(line)) &&
+    } else if (stats.length && inColumn && (/^\p{Script=Han}{1,3}$/u.test(line) || /^时\s*[×xX]\s*2\s*\)$/.test(line) || /^[\p{Script=Latin} ]{2,32}$/u.test(line) && /^(?:damage|chance|duration|count|speed|reload|while holstered|per second while holstered|for bows)\b/i.test(line)) &&
       (!itemBox || !bounds(lines[lastStat]) || itemBox.top - bounds(lines[lastStat]).bottom <= (bounds(lines[lastStat]).bottom - bounds(lines[lastStat]).top) * 1.5)) {
-      stats.at(-1).name += line;
+      stats.at(-1).name += (/^[\p{Script=Latin} ]{2,}$/u.test(line) ? ' ' : '') + line;
     } else if (!stats.length) { title.push(line); titleItems.push(lines[index]); }
   }
-  for (const stat of stats) stat.name = stat.name.replace(/\s*\((?:重击时\s*[×xX]\s*2|弓类武器效果加倍)\s*\)\s*$/, '');
+  for (const stat of stats) stat.name = stat.name.replace(/\s*\((?:重击时\s*[×xX]\s*2|弓类武器效果加倍|[×x]\s*2\s+(?:for Bows|on Heavy Attacks?)|doubled for Bows)\s*\)\s*$/i, '');
   if (firstStat?.poly?.length && titleItems.some(item => item.poly?.length)) {
     const xs = firstStat.poly.map(point => point[0]), ys = firstStat.poly.map(point => point[1]);
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys);
@@ -237,7 +240,7 @@ export async function prepareOcrImage(image) {
     canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
     canvas.width = canvas.height = 0;
-    if (!blob) throw new Error('图片缩放失败');
+    if (!blob) throw new Error(t("图片缩放失败","Could not resize image"));
     return new File([blob], 'riven-ocr.jpg', { type: blob.type });
   } finally {
     bitmap.close();
@@ -252,22 +255,22 @@ export function enableRivenOcr(importCard, onStart = () => {}) {
   onStart();
   let preparing = true;
   try {
-    setProgress('正在处理图片…');
+    setProgress(t("正在处理图片…","Preparing image…"));
     const prepared = await prepareOcrImage(image);
     preparing = false;
     engine ??= await loadEngine();
-    setProgress('正在识别紫卡…');
+    setProgress(t("正在识别紫卡…","Recognizing Riven…"));
     const [card] = await engine.predict(prepared);
     const parsed = readCard(card.items);
     const outcome = parsed.stats.length
       ? importCard(parsed)
-      : { message: '未识别到属性，请粘贴或拖入清晰的紫卡截图。' };
+      : { message: t("未识别到属性，请粘贴或拖入清晰的紫卡截图。","No attributes recognized. Paste or drop a clear screenshot of the Riven card.") };
     setStatus(outcome.success ? 'ready' : 'error', outcome.message);
   } catch (error) {
     console.error(error);
     const code = preparing ? 'OCR-IMAGE' : error?.code || (engine ? 'OCR-RECOGNIZE' : 'OCR-INIT');
     const detail = String(error?.message || error).slice(0, 500);
-    setStatus('error', `${preparing ? '图片处理失败' : engine ? '识别失败' : 'OCR 组件启动失败'}（${code}）`);
+    setStatus('error', `${preparing ? t("图片处理失败","Image processing failed") : engine ? t("识别失败","Recognition failed") : t("OCR 组件启动失败","OCR startup failed")}（${code}）`);
     errorDetail.textContent = detail;
     errorDetail.hidden = false;
   } finally {
