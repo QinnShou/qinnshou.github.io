@@ -57,13 +57,20 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const openSources = () => {
-      if (location.hash !== '#about-sources') return;
-      const sources = document.getElementById('about-sources');
-      if (sources?.tagName === 'DETAILS') sources.open = true;
+    const openAboutSection = () => {
+      if (!location.hash.startsWith('#about-')) return;
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target?.matches('details.about-drawer')) return;
+      target.open = true;
     };
-    openSources();
-    globalThis.addEventListener?.('hashchange', openSources);
+    openAboutSection();
+    globalThis.addEventListener?.('hashchange', openAboutSection);
+    // A visitor may close the drawer and follow the same fragment again.
+    for (const anchor of document.querySelectorAll('a[href*="#about-"]')) {
+      anchor.addEventListener('click', () => {
+        if (anchor.hash === location.hash) openAboutSection();
+      });
+    }
     for (const link of document.querySelectorAll('[data-language-switch]')) {
       const update = () => { link.href = pathFor(location.href, !isEn); };
       update();

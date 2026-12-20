@@ -19,10 +19,10 @@
 .about-drawer+ .about-drawer {border-top:1px solid var(--line)}
 .about-drawer summary {cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:60px;padding:12px clamp(8px,2vw,18px);font-size:clamp(1rem,2.2vw,1.2rem);font-weight:650;line-height:1.3;text-wrap:balance}
 .about-drawer summary::-webkit-details-marker {display:none}
-.about-drawer summary:hover,.about-drawer[open] summary {background:var(--panel)}
+.about-drawer summary:hover,:is(.about-drawer,.cc-terms)[open]>summary {background:var(--panel)}
 .about-drawer summary svg,.about-issue svg {width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;fill:none}
 .about-drawer summary svg {color:var(--accent)}
-.about-drawer[open] summary svg {transform:rotate(45deg)}
+:is(.about-drawer,.cc-terms)[open]>summary svg {transform:rotate(45deg)}
 .about-drawer-body {padding:13px clamp(8px,2vw,18px) 22px}
 .about-drawer-body p {color:var(--muted);line-height:1.66;max-width:72ch;margin:0 0 12px}
 .about-drawer-body p:last-child {margin-bottom:0}
@@ -75,3 +75,11 @@
   .about-portrait-credits dd.about-credit-note {margin-top:3px}
 }
 
+
+.cc-terms {border-top:1px solid var(--line);line-height:1.65;overflow-wrap:anywhere}
+.cc-terms summary {font-size:1rem;min-height:48px}
+.cc-terms h2 {font-size:1.25rem;line-height:1.4}
+.cc-terms h3 {font-size:1.05rem;margin:1.6em 0 .5em}
+.cc-terms ol {padding-inline-start:1.6em}
+.cc-terms li {margin-block:.55em}
+.cc-terms [id] {scroll-margin-top:115px}
