@@ -8,15 +8,17 @@
   <title>仲裁时间表 · 呆萌猫战甲信息库</title>
   <meta name="description" content="查看当前、下一场和未来的 Warframe 仲裁任务，按节点评级识别任务并快速订阅本地开场提醒。">
   <link rel="icon" type="image/webp" href="/images/tenno-cat-icon-128.webp">
-  <!-- Reversible local preview: remove this link and live-card-preview.css to restore the original cards. -->
-  <!-- Roll back the timeline experiment by removing this section's CSS/JS/vendor links, timeline markup, progress bar, and timeline bridge hooks in time.js. -->
-  <!-- Reversible precision-first timetable visual layer. -->
-  <script src="/arbitration/time/reminders.js?v=20261219-i18n1" defer></script>
-  <script src="/arbitration/time/vendor/gsap.min.js?v=3.15.0" defer></script>
-  <script type="module" src="/arbitration/time/time.js?v=local-time-1"></script>
-  <script type="module" src="/arbitration/time/timeline-preview.js?v=local-time-1"></script>
-
-<link rel="stylesheet" href="/arbitration-theme.css?v=20261130-11"><link rel="stylesheet" href="/shell.css?v=20261130-11">
+  <script type="module">
+    import('/arbitration/time/schedule.js?v=3').catch(error => {
+      console.error(error);
+      document.getElementById('schedule-status').textContent = document.getElementById('schedule-error-message').textContent;
+      document.querySelector('.status-lamp').classList.add('is-error');
+      document.getElementById('schedule-error').hidden = false;
+      document.getElementById('schedule-retry').onclick = () => location.reload();
+    });
+  </script>
+  <script type="module" async src="/arbitration/time/reminders.js?v=4"></script>
+  <link rel="stylesheet" href="/arbitration-theme.css?v=rewrite5"><link rel="stylesheet" href="/shell.css?v=20261130-11">
   <link rel="stylesheet" href="/world.css?v=20261219-en-audit">
   <script src="/world-cycles.js?v=20261219-i18n1" defer></script>
   <script src="/static-world-state.js?v=20261219-i18n1" defer></script>
@@ -52,78 +54,59 @@
         <button id="schedule-retry" class="schedule-retry-button" type="button">重试载入</button>
       </div>
     <section id="schedule-panel" aria-label="仲裁时间表">
-
-      <section class="live-grid" aria-label="正在进行和下一场仲裁任务">
-        <article class="live-card live-current">
+      <div class="live-grid" role="group" aria-label="正在进行和下一场仲裁任务">
+        <article class="live-card mission-current">
           <div class="mission-hero">
-            <div class="mission-art" aria-hidden="true" hidden></div>
-            <div id="current-task" class="mission-heading">正在读取任务</div>
+            <div hidden aria-hidden="true" class="mission-art"></div>
+            <div class="mission-heading" id="current-task">正在读取任务</div>
             <div class="mission-bottom">
-              <div><span class="mission-state">正在进行 · <small id="current-feed">本地排期</small></span><div id="current-grade" class="mission-grade"></div></div>
-              <div class="mission-timing"><span id="current-countdown" aria-label="当前仲裁倒计时">--:--</span></div>
+              <div>
+                <span class="mission-state">正在进行 · <small id="current-feed">本地排期</small></span>
+                <div class="mission-grade" id="current-grade"></div>
+              </div>
+              <div class="mission-timing"><span aria-label="当前仲裁倒计时" id="current-countdown">--:--</span></div>
             </div>
-            <div class="live-progress" role="progressbar" aria-label="当前仲裁任务时间进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="current-progress-fill"></span></div>
+            <div role="progressbar" class="live-progress" aria-label="当前仲裁任务时间进度" aria-valuenow="0">
+              <span id="current-progress-fill"></span>
+            </div>
           </div>
         </article>
-        <article class="live-card live-next">
+        <article class="live-card mission-next">
           <div class="mission-hero">
-            <div class="mission-art" aria-hidden="true" hidden></div>
-            <div id="next-task" class="mission-heading">正在读取任务</div>
+            <div hidden aria-hidden="true" class="mission-art"></div>
+            <div class="mission-heading" id="next-task">正在读取任务</div>
             <div class="mission-bottom">
-              <div><div class="mission-next-actions"><span class="mission-state">下一场</span></div><div id="next-grade" class="mission-grade"></div></div>
+              <div>
+                <span class="mission-state">下一场</span>
+                <div class="mission-grade" id="next-grade"></div>
+              </div>
               <div class="mission-timing">开始时间 <time id="next-start">--:--</time></div>
             </div>
           </div>
         </article>
-      </section>
-
-      <section id="rotation-timeline" class="rotation-panel panel" aria-labelledby="rotation-title">
-        <div class="rotation-heading">
+      </div>
+      <section class="rotation-panel" aria-labelledby="rotation-title" id="rotation-timeline">
+        <header class="rotation-heading">
           <h2 id="rotation-title">仲裁时间轴</h2>
-          <div class="rotation-controls">
-            <button id="timeline-now" class="timeline-now-button" type="button" hidden>返回现在</button>
+          <button hidden type="button" id="timeline-now">返回现在</button>
+        </header>
+        <div tabindex="0" role="group" class="timeline-stage" id="timeline-stage"
+             aria-label="仲裁任务时间刻度" aria-keyshortcuts="Home Escape Enter Space ArrowUp ArrowDown ArrowLeft ArrowRight a d">
+          <div class="timeline-track" id="timeline-track">
+            <div class="timeline-lane" id="timeline-lane" role="group" aria-label="仲裁任务轮换"></div>
+            <div class="timeline-scale" id="timeline-scale" aria-hidden="true"></div>
           </div>
+          <span class="timeline-pointer" aria-hidden="true" id="timeline-inspection-marker"></span>
+          <span class="timeline-pointer" aria-hidden="true" id="timeline-actual-marker" hidden></span>
+          <span id="timeline-loading">正在读取本地轮换数据…</span>
         </div>
-
-        <div id="timeline-content" class="rotation-content">
-          <div id="timeline-stage" class="timeline-stage" role="group" aria-label="仲裁任务时间刻度" aria-keyshortcuts="ArrowLeft ArrowRight a d ArrowUp ArrowDown Home Enter Space Escape" tabindex="0">
-            <div id="timeline-track" class="timeline-track">
-              <div id="timeline-scale" class="timeline-scale" aria-hidden="true"></div>
-              <div id="timeline-lane" class="timeline-lane" role="group" aria-label="仲裁任务轮换"></div>
-            </div>
-            <div id="timeline-inspection-marker" class="timeline-inspection-marker" aria-hidden="true"><i></i></div>
-            <div id="timeline-actual-marker" class="timeline-actual-marker" aria-hidden="true"><i></i></div>
-            <div id="timeline-selection-marker" class="timeline-selection-marker" aria-hidden="true"><i></i></div>
-            <div id="timeline-loading" class="timeline-loading">正在读取本地轮换数据…</div>
-          </div>
-
-          <section class="timeline-grade-legend" aria-labelledby="timeline-grade-title">
-            <div class="timeline-grade-heading">
-              <div class="timeline-grade-heading-copy">
-                <h3 id="timeline-grade-title">评级筛选</h3>
-                <span id="timeline-grade-status" aria-live="polite">当前时间范围任务数</span>
-              </div>
-            </div>
-            <ul id="timeline-grade-options" class="timeline-grade-options" aria-label="切换时间轴中各评级任务的显示状态">
-              <li><button class="timeline-grade-chip timeline-rarity-red" type="button" data-timeline-tier="red" aria-pressed="true"><i aria-hidden="true"></i><span>S</span><small data-tier-count>—</small></button></li>
-              <li><button class="timeline-grade-chip timeline-rarity-yellow" type="button" data-timeline-tier="yellow" aria-pressed="true"><i aria-hidden="true"></i><span>A</span><small data-tier-count>—</small></button></li>
-              <li><button class="timeline-grade-chip timeline-rarity-gold" type="button" data-timeline-tier="gold" aria-pressed="true"><i aria-hidden="true"></i><span>B</span><small data-tier-count>—</small></button></li>
-            </ul>
-          </section>
-
-          <section id="timeline-inspector" class="timeline-inspector" aria-label="任务详情">
-            <div id="timeline-inspector-art" class="mission-art" aria-hidden="true" hidden></div>
-            <div id="timeline-inspector-content" class="timeline-inspector-content">
-              <span class="timeline-inspector-hint">正在读取任务详情…</span>
-            </div>
-          </section>
-          
-          <div id="timeline-announcer" class="visually-hidden" aria-live="polite"></div>
-        </div>
+        <section aria-label="任务详情" id="timeline-inspector" class="timeline-inspector">
+          <div hidden aria-hidden="true" class="mission-art" id="timeline-inspector-art"></div>
+          <div class="timeline-inspector-content" id="timeline-inspector-content">正在读取任务详情…</div>
+        </section>
+        <div role="status" class="visually-hidden" id="timeline-announcer"></div>
       </section>
-
     </section>
-
     </div>
     <div id="world-state-content" class="world state-page" hidden>
       <section id="cycles" hidden><article class="cycle-card" id="cetus"><header><span class="cycle-location"></span><div class="cycle-footer"><h2 class="phase"></h2><time class="timer" aria-label="当前阶段倒计时"></time></div><progress max="1" aria-label="当前阶段进度"></progress></header><details open><summary>接下来两次切换</summary><ol class="upcoming"></ol></details><div class="wildlife"><section class="wildlife-section" id="cetus-fish"><h3>钓鱼</h3><ul data-group="fish"><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> 喉鱼 <span lang="en">Mawfish</span></span></strong><span>加拉托赫特湖</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐡</span> 约格温 <span lang="en">Yogwun</span></span>、<span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> 库特-库特 <span lang="en">Khut-Khut</span></span></strong><span>内陆池塘</span></li><li data-phase="白昼"><div class="wildlife-row-meta"><small>白昼</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> 塔洛 <span lang="en">Tralok</span></span></strong><span>海岸</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐡</span> 诺格 <span lang="en">Norg</span></span></strong><span>大湖热点 · 诺格鱼饵</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> 克苏尔 <span lang="en">Cuthol</span></span></strong><span>池塘热点 · 克苏尔鱼饵</span></li><li data-phase="夜晚" data-priority="1"><div class="wildlife-row-meta"><small>夜晚</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦐</span> 盖拉佩德 <span lang="en">Glappid</span></span></strong><span>海岸热点 · 专用鱼饵</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> 查克鳗 <span lang="en">Charc Eel</span></span></strong><span>湖泊</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> 摩图斯肺鱼 <span lang="en">Mortus Lungfish</span></span></strong><span>内陆池塘，夜间更常见</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐠</span> 古泊拉 <span lang="en">Goopolla</span></span></strong><span>海岸</span></li><li data-phase="全时段"><div class="wildlife-row-meta"><small>全时段</small></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦈</span> 鲨客 <span lang="en">Sharrac</span></span>、<span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🦀</span> 卡其那 <span lang="en">Karkina</span></span></strong><span>海岸热点 · 黄昏鱼饵</span></li><li data-phase="全时段" data-priority="1"><div class="wildlife-row-meta"><small>全时段</small><span class="wildlife-badge"><span aria-hidden="true">⭐</span> 稀有鱼</span></div><strong><span class="wildlife-name"><span class="wildlife-species-icon" aria-hidden="true">🐟</span> 阴暗鳐 <span lang="en">Murkray</span></span></strong><span>海岸热点 · 专用鱼饵</span></li></ul><details class="off-season" hidden><summary>其他时段可获取</summary><ul data-group="fish-later"></ul></details><a class="wildlife-source" href="https://wiki.warframe.com/w/Fishing">钓鱼资料</a></section>
