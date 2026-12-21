@@ -60,22 +60,111 @@
     ...items.map(([name,count]) => count>1 ? name+' ×'+count : name)
   ].join(t('、',', '));
 
+  function cycleReminder(zone) {
+    const region=term(zone.region);
+    const key='tenno-cycle-reminder-'+zone.id;
+    const badge=node('small');
+    const button=node('button','cycle-bell',[node('span','','🔔'),badge]);
+    button.type='button';
+    cycleWildlife.attachHint(button);
+    const tip=node('span','cycle-bell-tip');
+    tip.setAttribute('role','status');
+    const choices=[5,2,1,0];
+    let alarm, errorTimer;
+    function read() {
+      try {
+        const saved=JSON.parse(localStorage.getItem(key));
+        return saved?.end>now() && [5,2,1].includes(saved.minutes) ? saved : null;
+      } catch { return alarm; }
+    }
+    function render() {
+      const minutes=alarm?.minutes;
+      const text=minutes
+        ? t(region+'切换前 '+minutes+' 分钟提醒 · '+(minutes===1?'点击取消':'点击改为 '+(minutes===5?2:1)+' 分钟'),
+            region+' · '+minutes+' min before change · '+(minutes===1?'Click to cancel':'Click for '+(minutes===5?2:1)+' min'))
+        : t('点击我来提醒你下次'+region+'状态切换','Remind me before the next phase change in '+region);
+      button.setAttribute('aria-label',text);
+      button.setAttribute('aria-pressed',String(!!alarm));
+      badge.textContent=minutes ? minutes+'m' : '';
+      tip.textContent='';
+      tip.classList.remove('is-error');
+    }
+    function save(value) {
+      alarm=value;
+      try {
+        if (value) localStorage.setItem(key,JSON.stringify(value));
+        else localStorage.removeItem(key);
+      } catch { /* The current tab can still notify. */ }
+      render();
+    }
+    function unavailable() {
+      save(null);
+      tip.textContent=t('无法发送通知，请检查浏览器支持和网站通知权限。','Notifications unavailable. Check browser support and site permissions.');
+      tip.classList.add('is-error');
+      clearTimeout(errorTimer);
+      errorTimer=setTimeout(render,5000);
+    }
+    button.onclick=async()=>{
+      const minutes=choices[choices.indexOf(alarm?.minutes)+1];
+      if (!minutes) return save(null);
+      try {
+        if (window.Notification?.permission==='default') await Notification.requestPermission();
+        if (window.Notification?.permission!=='granted') return unavailable();
+        const time=now();
+        const state=worldCycles.phaseAt(time,zone);
+        save({minutes,end:time+state.remaining,created:time});
+      } catch { unavailable(); }
+    };
+    function notify() {
+      const time=now();
+      alarm=read();
+      if (!alarm) return render();
+      const left=alarm.end-time;
+      if (left<=0) return save(null);
+      if (left>alarm.minutes*60) return;
+      const next=term(worldCycles.phaseAt(alarm.end+1,zone).name);
+      try {
+        const notice=new Notification(region+' · '+next,{
+          body:t('还有 '+countdown(left)+' 切换至'+next,'Changes to '+next+' in '+countdown(left)),
+          tag:key+'-'+Math.round(alarm.end),icon:'/images/tenno-cat-icon-128.webp'
+        });
+        notice.onerror=unavailable;
+        save(null);
+      } catch { unavailable(); }
+    }
+    function check(time) {
+      if (!alarm) return;
+      if (time>=alarm.end) return save(null);
+      // Allow rapid clicks to finish selecting the lead time.
+      if (alarm.end-time>alarm.minutes*60 || (time-alarm.created<2 && alarm.end-time>1)) return;
+      if (navigator.locks) navigator.locks.request(key,notify);
+      else notify();
+    }
+    window.addEventListener('storage',event=>{
+      if (event.key===key || event.key===null) { alarm=read(); render(); }
+    });
+    alarm=read();
+    render();
+    return {button,tip,check};
+  }
+
   const cycleCards=worldCycles.zones.map(zone => {
     const phase=node('h3','dashboard-cycle-current');
     const time=node('time');
-    const progress=node('progress');
-    progress.max=1;
-    progress.setAttribute('aria-label',term(zone.title)+t('当前阶段进度',' phase progress'));
-    const title=node('a','cycle-zone-link',[term(zone.title),node('span','cycle-divider',' · '),node('span','cycle-region',term(zone.region))]);
+    const progress=node('div','cycle-progress',node('span'));
+    progress.setAttribute('role','progressbar');
+    progress.setAttribute('aria-label',term(zone.region)+t('当前阶段进度',' phase progress'));
+    const title=node('a','cycle-zone-link',term(zone.region));
     title.href=href('/world.html?view=cycles#'+zone.id);
     const wildlife=node('div','cycle-wildlife');
+    const reminder=cycleReminder(zone);
     const card=node('article','dashboard-cycle dashboard-art',[
-      node('div','cycle-top',[title,wildlife]),
+      node('div','cycle-top',[title,node('div','cycle-actions',[wildlife,reminder.button,reminder.tip])]),
       node('div','',[node('div','dashboard-cycle-footer',[phase,time]),progress])
     ]);
     cycleWildlife.attach(zone,card,wildlife);
     $('cycles').append(card);
-    return {zone,card,phase,time,progress,updateEarthTime:worldCycles.addEarthTimeHint(card)};
+    return {zone,card,phase,time,progress,reminder,updateEarthTime:worldCycles.addEarthTimeHint(card)};
   });
 
   let schedule, scheduleError=false, renderedArbitration;
@@ -148,7 +237,6 @@
     try { localStorage.setItem(alertStorage,JSON.stringify(completedAlerts)); } catch {}
   }
   let alertKey;
-  let showCompletedAlerts=false;
   let currentAlerts=[];
   const reminder=document.createElement('aside');
   reminder.className='dashboard-reminder';
@@ -177,9 +265,7 @@
       const id=task.id || JSON.stringify([task.start,task.end,task.place,task.type,task.name,task.rewards]);
       return {task,id,completed:Object.hasOwn(completedAlerts,id)};
     });
-    const completedCount=active.filter(alert => alert.completed).length;
-    if (!completedCount) showCompletedAlerts=false;
-    const key=JSON.stringify([active.map(({task,id,completed})=>[id,completed,task.invasionDetail]),showCompletedAlerts]);
+    const key=JSON.stringify(active.map(({task,id,completed})=>[id,completed,task.invasionDetail]));
     if (key===alertKey) return;
     alertKey=key;
     const recent=Object.fromEntries(Object.entries(completedAlerts).filter(([,end])=>end>time));
@@ -187,15 +273,14 @@
       completedAlerts=recent;
       saveCompletedAlerts();
     }
-    const reveal=$('alert-toggle');
-    reveal.hidden=!completedCount;
-    reveal.textContent=(showCompletedAlerts ? t("隐藏已完成","Hide completed") : t("显示已完成","Show completed"))+t('（',' (')+completedCount+t('）',')');
-    reveal.onclick=()=>{
-      showCompletedAlerts=!showCompletedAlerts;
-      renderAlerts(alerts,now());
-    };
-    const visible=active.filter(alert => showCompletedAlerts || !alert.completed);
-    $('alerts').replaceChildren(...(visible.length ? visible.map(({task,id,completed},index) => {
+    const pending=active.filter(item=>!item.completed);
+    const done=active.length>0 && !pending.length;
+    const section=$('alerts').closest('section');
+    if (section.hasAttribute('data-all-done')!==done) {
+      section.toggleAttribute('data-all-done',done);
+      section.dispatchEvent(new Event('alerts-completion'));
+    }
+    $('alerts').replaceChildren(...(active.length ? active.map(({task,id,completed},index) => {
       const title=task.name || missionName(task.type);
       const destination=place(task.place);
       const toggle=node('input');
@@ -217,12 +302,11 @@
         else delete completedAlerts[id];
         saveCompletedAlerts();
         renderAlerts(alerts,now());
-        const choices=$('alerts').querySelectorAll('input');
-        (choices[Math.min(index,choices.length-1)] || reveal).focus();
+        const focus=section.classList.contains('is-folded') ? section.querySelector('.dashboard-fold-control') : $('alerts').querySelectorAll('input')[index];
+        focus?.focus({preventScroll:true});
       });
       return alert;
-    }) : [empty(completedCount ? t("当前警报均已完成","All current alerts completed") : t("当前无警报","No current alerts"))]));
-    const pending=active.filter(item=>!item.completed);
+    }) : [empty(t("当前无警报","No current alerts"))]));
     reminder.hidden=!pending.length;
     reminder.replaceChildren();
     if (pending.length) {
@@ -295,22 +379,86 @@
     renderInvasions(data);
     renderAlerts(data.alerts,now());
   }
+  function compactEntry(id, title, item, meta, rows) {
+    const entry=node('details','dashboard-compact-entry',[
+      node('summary','dashboard-compact-summary',[
+        node('strong','compact-title',title), node('span','compact-item',item),
+        node('span','compact-meta',meta || '')
+      ]),
+      node('div','dashboard-compact-body',rows)
+    ]);
+    entry.id='dashboard-'+id;
+    return entry;
+  }
+  function replaceEntries(container, entries) {
+    const open=new Set([...container.querySelectorAll('details[open]')].map(entry=>entry.id));
+    const focused=document.activeElement?.closest('.dashboard-compact-entry');
+    for (const entry of entries) entry.open=open.has(entry.id);
+    container.replaceChildren(...entries);
+    if (focused && entries.some(entry=>entry.id===focused.id)) {
+      document.getElementById(focused.id).firstElementChild.focus({preventScroll:true});
+    }
+  }
+  let dispatchKey, marketKey, marketTimers=[];
+  function renderDispatch(sortie, archon) {
+    const key=JSON.stringify([sortie,archon]);
+    if (key===dispatchKey) return;
+    dispatchKey=key;
+    const chain=(id,title,event)=>compactEntry(id,title,event?.boss || '',
+      event ? endTime(event.end) : t('暂无任务','No missions'),
+      event?.maps?.length ? event.maps.map((task,i)=>row(
+        (i+1)+'. '+missionName(task.type),[place(task.place),task.modifier].filter(Boolean).join(' · ')
+      )) : [empty(t('当前无任务','No current missions'))]);
+    replaceEntries($('dispatch'),[
+      chain('sortie',t('每日突击','Daily Sortie'),sortie),
+      chain('archon',t('执刑官猎杀','Archon Hunt'),archon)
+    ]);
+  }
+  function renderMarket(trader, deal, time) {
+    const key=JSON.stringify([trader,deal,trader && trader.start<=time]);
+    if (key===marketKey) return;
+    marketKey=key;
+    marketTimers=[];
+    const timed=(label,when)=>{
+      const el=node('time','',[label,clock(when)].join(' '));
+      el.dateTime=new Date(when*1000).toISOString();
+      return el;
+    };
+    const arrival=node('time');
+    const expiry=node('time');
+    if (trader) marketTimers.push(now=>{
+      const next=trader.start>now, when=next?trader.start:trader.end;
+      const days=Math.floor((when-now)/86400);
+      const left=days>0 ? days+t(' 天','d') : timeLeft((when-now)*1000);
+      arrival.dateTime=new Date(when*1000).toISOString();
+      arrival.textContent=next ? t(left+'后到访','Arrives in '+left) :
+        when>now ? t('在访 · '+left+'后离开','Here · leaves in '+left) : t('已离开','Departed');
+    });
+    if (deal) marketTimers.push(now=>{
+      expiry.dateTime=new Date(deal.end*1000).toISOString();
+      const left=countdown(deal.end-now);
+      expiry.textContent=deal.end>now ? t(left+' 结束','Ends in '+left) : t('已结束','Ended');
+    });
+    const platinum = n => isEn ? n+'p' : n+' 白金';
+    replaceEntries($('market'),[
+      compactEntry('void-trader',t('虚空商人','Void Trader'),'',
+        trader ? arrival : t('暂无到访信息','No visit data'),
+        trader ? [
+          row(place(trader.place),'',timed(t('到访','Arrives'),trader.start)),
+          ...(trader.start<=time ? [row(t('离开时间','Departure'),'',endTime(trader.end)),
+            ...(trader.stock ? [row(t('在售商品','Items on sale'),'',node('span','',String(trader.stock)))] : [])] : [])
+        ] : [empty(t('暂无到访信息','No visit data'))]),
+      compactEntry('darvo',t('达尔沃交易','Darvo Deal'),deal?.name || '',
+        deal ? [node('span','compact-price',platinum(deal.price)),expiry] : t('暂无交易','No deal'),
+        deal ? [row(deal.name,t('原价 ','Regular ')+platinum(deal.original)),
+          row(t('库存','Stock'),'',node('span','',String(deal.stock))),
+          row(t('截止时间','Deadline'),'',endTime(deal.end))] : [empty(t('当前无交易','No current deal'))])
+    ]);
+  }
   function renderOfficial(data, time) {
-    const chain=(title,event) => group(title,event && endTime(event.end),event ?
-      event.maps.map((task,i) => row((i+1)+'. '+missionName(task.type),[place(task.place),task.modifier].filter(Boolean).join(' · '))) : [],
-      t("当前无任务","No current missions"));
-    $('dispatch').replaceChildren(
-      chain(t("每日突击","Daily Sortie")+(data.sortie?.boss ? ' · '+data.sortie.boss : ''),data.sortie),
-      chain(t("执刑官猎杀","Archon Hunt")+(data.archon?.boss ? ' · '+data.archon.boss : ''),data.archon));
-
+    renderDispatch(data.sortie,data.archon);
     renderInvasions(data);
-
-    const {trader,deal}=data;
-    $('market').replaceChildren(
-      group(t("虚空商人","Void Trader"),null,trader ? [row(place(trader.place),trader.start>time ?
-        t('下次到访','Next visit')+' · '+clock(trader.start) : t('正在到访','Visiting now')+' · '+(isEn ? 'Leaves '+clock(trader.end) : clock(trader.end)+' 离开')+(trader.stock?' · '+trader.stock+t(' 件商品',' items'):''))] : [],t("暂无到访信息","No visit data")),
-      group(t("达尔沃交易","Darvo Deal"),deal && endTime(deal.end),deal ? [row(deal.name,
-        deal.price+t(' 白金 · 原价 ',' Platinum · Regular ')+deal.original+t(' · 库存 ',' · Stock ')+deal.stock)] : [],t("当前无交易","No current deal")));
+    renderMarket(data.trader,data.deal,time);
 
     $('news-section').hidden=!data.news.length;
     $('news').replaceChildren(node('div','dashboard-group',data.news.map(news => {
@@ -347,19 +495,33 @@
   function tick() {
     const time=now();
     if (snapshot) renderAlerts(snapshot.alerts,time);
-    for (const {zone,card,phase,time:timer,progress,updateEarthTime} of cycleCards) {
+    for (const update of marketTimers) update(time);
+    for (const {zone,card,phase,time:timer,progress,reminder,updateEarthTime} of cycleCards) {
       const state=worldCycles.phaseAt(time,zone);
+      reminder.check(time);
       updateEarthTime(state);
-      if (card.dataset.phase!==state.art) {
+      const art=worldCycles.artUrl(zone,state.art,time);
+      if (card.dataset.art!==art) {
+        if (card.dataset.phase && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const old=node('div','cycle-previous');
+          old.style.backgroundImage=card.style.getPropertyValue('--dashboard-art');
+          card.prepend(old);
+          old.addEventListener('animationend',()=>old.remove(),{once:true});
+        }
         card.dataset.phase=state.art;
-        card.style.setProperty('--dashboard-art','url("/images/cycles/'+zone.id+'-'+state.art+'.jpg")');
+        card.dataset.art=art;
+        card.style.setProperty('--dashboard-art','url("'+art+'")');
+        const opposite=state.isActive ? zone.inactive : zone.active;
+        new Image().src=worldCycles.artUrl(zone,opposite[1],time);
         card.style.setProperty('--cycle-tint',state.tint);
         phase.textContent=term(state.name);
         cycleWildlife.update(card,state.name);
       }
       timer.textContent=countdown(state.remaining);
       timer.dateTime=new Date((time+state.remaining)*1000).toISOString();
-      progress.value=1-state.remaining/state.duration;
+      const fraction=1-state.remaining/state.duration;
+      progress.setAttribute('aria-valuenow',String(Math.round(100*fraction)));
+      progress.firstChild.style.transform='scaleX('+fraction+')';
     }
     renderArbitration(time);
     if (snapshot || !$('refresh').disabled) renderFissures(snapshot?.fissures,time);

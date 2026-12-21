@@ -26,9 +26,10 @@
         let next=now+phase.remaining;
         const boundary=String(Math.round(next));
         if(card.dataset.boundary===boundary) continue;
-        card.querySelector('.cycle-location').textContent=term(zone.title)+' · '+term(zone.region);
+        card.querySelector('.cycle-location').textContent=term(zone.region);
         card.dataset.boundary=boundary;
         card.dataset.phase=phase.name;
+        card.style.setProperty('--cycle-art','url("'+worldCycles.artUrl(zone,phase.art,now)+'")');
         card.style.setProperty('--cycle-tint',phase.tint);
         const list=card.querySelector('.upcoming');
         list.replaceChildren();

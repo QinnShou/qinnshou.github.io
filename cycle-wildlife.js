@@ -115,7 +115,14 @@ const cycleWildlife = (() => {
     const x = rect.left + (rect.width - popup.offsetWidth) / 2;
     const y = rect.bottom + 8;
     popup.style.left = Math.max(8, Math.min(x, document.documentElement.clientWidth - popup.offsetWidth - 8)) + 'px';
-    popup.style.top = (y + popup.offsetHeight < innerHeight - 8 ? y : Math.max(8, rect.top - popup.offsetHeight - 8)) + 'px';
+    const card = link.closest('.dashboard-cycle');
+    if (link.classList.contains('cycle-bell') && card) {
+      const bounds = card.getBoundingClientRect();
+      const below = bounds.bottom + 6;
+      popup.style.top = (below + popup.offsetHeight < innerHeight - 8 ? below : Math.max(8,bounds.top-popup.offsetHeight-6))+'px';
+    } else {
+      popup.style.top = (y + popup.offsetHeight < innerHeight - 8 ? y : Math.max(8, rect.top - popup.offsetHeight - 8)) + 'px';
+    }
   }
   window.addEventListener('scroll', hide, true);
   window.addEventListener('resize', hide);
@@ -125,11 +132,7 @@ const cycleWildlife = (() => {
     link.href = href('/world.html?view=cycles#' + id);
     link.textContent = symbol;
     link.setAttribute('aria-label',text);
-    link.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') show(link,text); });
-    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) show(link,text); });
-    for (const type of ['pointerleave','blur','click']) {
-      link.addEventListener(type, () => { if (active === link) hide(); });
-    }
+    attachHint(link);
     return link;
   }
   function render({zone, bar, phase, source}) {
@@ -152,15 +155,16 @@ const cycleWildlife = (() => {
         links.push(icon(symbol, id, [name.textContent, rarity, term(zone.region) + ' · ' + where].join('\n')));
       }
     }
-    const now = [], later = [];
+    const rareFish = [], otherFish = [];
     for (const entry of source.querySelectorAll('[data-group="fish"] li')) {
-      const rare = /稀有鱼|rare fish/i.test(entry.querySelector('.wildlife-badge')?.textContent || '');
+      if (!available(entry)) continue;
+      const rare = entry.dataset.priority === '1';
       for (const name of entry.querySelectorAll('.wildlife-name')) {
-        (available(entry) ? now : later).push(name.textContent + (rare ? ' ⭐' : ''));
+        if (rare) rareFish.push(name.textContent + ' ⭐');
+        else otherFish.push(name.textContent);
       }
     }
-    const fish = [term(zone.region) + t(" · 当前可钓"," · Fishing now"), ...now];
-    if (later.length) fish.push('', t("其他时段","Other phases"), ...later);
+    const fish = [term(zone.region) + t(" · 当前可钓"," · Fishing now"), ...rareFish, ...otherFish];
     links.push(icon('🐟',zone.id + '-fish',fish.join('\n')));
     bar.replaceChildren(...links);
   }
@@ -177,5 +181,13 @@ const cycleWildlife = (() => {
     state.phase = phase;
     render(state);
   }
-  return {attach,update};
+  function attachHint(button) {
+    const display = () => show(button,button.getAttribute('aria-label'));
+    button.addEventListener('pointerenter',event=>{ if (event.pointerType!=='touch') display(); });
+    button.addEventListener('focus',()=>{ if (button.matches(':focus-visible')) display(); });
+    for (const type of ['pointerleave','blur','click']) {
+      button.addEventListener(type,()=>{ if (active===button) hide(); });
+    }
+  }
+  return {attach,update,attachHint};
 })();

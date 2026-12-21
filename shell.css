@@ -73,3 +73,11 @@ main.world, main.time-shell {
 }
 .cycle-earth-time[hidden] {display:none}
 .cycle-card header .cycle-earth-time {color:#fff}
+
+/* Match the brighter daylight artwork to the other open-world cards. */
+#cetus[data-phase="白昼"] > header {isolation:isolate}
+.dashboard-cycle[data-phase="day"]::after, #cetus[data-phase="白昼"] > header::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  backdrop-filter:brightness(.84) saturate(.78);
+  background-color:#09101814;
+}

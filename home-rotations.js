@@ -65,20 +65,19 @@
     if (theme) section.dataset.rotation = theme;
     const head = element('div', '', 'dashboard-group-head');
     const current = element('p');
-    const next = element('p', '', 'dashboard-weekly-note');
     const details = element('details');
     const rows = element('div');
     head.append(element('h3', title), element('span', hint));
     const weeks = parent === circuit ? 8 : list.length - 1;
     details.append(element('summary', isEn ? 'Next '+weeks+' weeks' : '查看未来 ' + weeks + ' 周排期'), rows);
-    section.append(head, current, next, details);
+    section.append(head, current, details);
     parent.append(section);
     return i => {
       current.replaceChildren(display(at(list, i)));
-      next.replaceChildren(t("下周 · ","Next week · "), display(at(list, i + 1)));
+      window.setRotationArt(section,current);
       rows.replaceChildren();
       for (let offset = 1; offset <= weeks; offset++) {
-        const time = element('time', localDate.format(start(i + offset)));
+        const time = element('time', (offset===1 ? t('下周 · ','Next week · ') : '') + localDate.format(start(i + offset)));
         time.dateTime = new Date(start(i + offset)).toISOString();
         const row = element('div', '', 'dashboard-row');
         row.append(time, display(at(list, i + offset)));
@@ -93,10 +92,186 @@
   const renderFrames = rotation(circuit, t("普通回廊战甲","The Circuit: Warframes"), frames, t("三选一","Choose one of three"), 'circuit');
   const renderWeapons = rotation(circuit, t("钢铁回廊灵化武器","Steel Path Circuit: Incarnon Genesis Adapters"), weapons, t("五选二","Choose two of five"), 'steel', items => roster(items, true));
   const englishOffer = {[umbra]:'Umbra Forma Blueprint','30,000 内融核心':'30,000 Endo','步枪裂罅 MOD':'Rifle Riven Mod','霰弹枪裂罅 MOD':'Shotgun Riven Mod','50,000 赤毒':'50,000 Kuva','组合枪裂罅 MOD':'Kitgun Riven Mod','福马 × 3':'Forma × 3','Zaw 裂罅 MOD':'Zaw Riven Mod'};
-  const renderShop = rotation(shop, t("泰辛 · 每周特供","Teshin: Weekly Offer"), offers, t("钢铁之路荣誉","Steel Path Honors"), null,
-    ([name, price]) => (isEn ? englishOffer[name] || name : name) + ' · ' + price + t(" 钢铁精华"," Steel Essence"));
-  const countdown = element('p', '', 'dashboard-weekly-note rotation-focus');
-  shop.querySelector('details').before(countdown);
+  const offerName = ([name]) => isEn ? englishOffer[name] || name : name;
+  const offerPrice = ([,price]) => price+t(' 钢铁精华',' Steel Essence');
+  const steel = element('details','','dashboard-compact-entry');
+  const summary = element('summary','','dashboard-compact-summary');
+  const currentOffer = element('span','','compact-item');
+  const currentPrice = element('span','','compact-meta compact-price');
+  summary.append(element('strong',t('钢铁','Steel Path'),'compact-title'),currentOffer,currentPrice);
+  const nextOffer = element('span','','compact-item');
+  const nextPrice = element('span','','compact-meta');
+  const nextRow = element('div','','dashboard-compact-line');
+  nextRow.append(element('strong',t('下周','Next week')),nextOffer,nextPrice);
+  const countdown = element('span','','compact-meta');
+  const umbraRow = element('div','','dashboard-compact-line');
+  umbraRow.append(element('strong',t('暗影福马','Umbra Forma')),element('span'),countdown);
+  const body = element('div','','dashboard-compact-body');
+  body.append(nextRow,umbraRow);
+  steel.append(summary,body);
+  shop.append(steel);
+  function renderShop(i) {
+    const fill = (item,price,offer) => {
+      item.textContent = item.title = offerName(offer);
+      price.textContent = offerPrice(offer);
+    };
+    fill(currentOffer,currentPrice,at(offers,i));
+    fill(nextOffer,nextPrice,at(offers,i+1));
+  }
+  // Prices per purchase. See PAGE-SOURCES.md for limits and rotation evidence.
+  function renderKuva(i) {
+    const root = document.getElementById('dashboard-kuva');
+    const rows = [
+      ['palladino', t('Palladino · 钢铁守望','Palladino · Iron Wake'), t('10 裂罅碎块','10 Riven Slivers'),35000,1],
+      ['yonta', t('哲士扬塔 · 羽化之穹','Archimedean Yonta · Chrysalith'), t('5 虚空羽翎','5 Voidplume Pinions'),35000,1],
+      ['teshin', t('泰辛 · 中继站','Teshin · Relay'),t('15 钢铁精华','15 Steel Essence'),10000,25],
+      ['hunhow', t('Hunhow · 天王星','Hunhow · Uranus'),t('翠绿天赋、猩红天赋各 35','35 Emerald and 35 Crimson Talents'),17000,3],
+      ['melica', t('中枢梅利卡 · 扎里曼','Cephalon Melica · Zariman'),t('150 熵之赤毒','150 Entropic Kuva'),10500,4],
+      ['flare', t('弗莱尔 · 霍瓦尼亚','Flare · Höllvania'),t('100 律动心弦','100 Beating Heartstrings'),14000,3],
+      ['nightcap', t('夜帽 · 福尔图娜','Nightcap · Fortuna'),t('75 铁离石','75 Fergolyte'),14000,3],
+      ['acrithis', t('言录使 · 急行蛛外壳','Acrithis · Scuttler Husks'),t('25 急行蛛外壳','25 Scuttler Husks'),14000,3],
+      ['zorba', t('见习仲裁者左巴 · 中继站','Aspirant Zorba · Relay'),t('500 墨痕','500 Atramentum'),6000,7]
+    ];
+    const [offer, price] = at(offers,i);
+    if (offer === '50,000 赤毒') rows.push(['special',t('泰辛 · 本周特供','Teshin · Weekly offer'),price+t(' 钢铁精华',' Steel Essence'),50000,1]);
+    const count = element('strong');
+    const header = element('div','','dashboard-group-head');
+    header.append(count, element('span',t('重置于 ','Resets ')+localDateTime.format(start(i+1))+' ('+zoneTime+')'));
+    const status = element('p','','dashboard-weekly-note');
+    status.setAttribute('role','status');
+    root.replaceChildren(header,status);
+    const section = root.closest('section');
+    const total = document.getElementById('dashboard-kuva-total');
+    const format = n => n.toLocaleString('en-US');
+    const checks = [];
+    const pending = element('div');
+    const acquired = element('details');
+    const hidden = element('details');
+    function groupCounter(group,title) {
+      const summary = element('summary',title);
+      const number = element('span');
+      summary.append(number);
+      group.append(summary);
+      return size => {
+        group.hidden = size===0;
+        if (!size) group.open=false;
+        number.textContent = String(size);
+      };
+    }
+    const showAcquired = groupCounter(acquired,t('已获取','Collected'));
+    const showHidden = groupCounter(hidden,t('已隐藏','Hidden'));
+    root.append(pending,acquired,hidden);
+    function progress(commit=true) {
+      const active = checks.filter(c=>!c.skip);
+      const done = active.filter(c=>c.times===c.limit);
+      count.textContent = t('已完成 ','Completed ')+done.length+' / '+active.length;
+      total.textContent = format(active.reduce((sum,c)=>sum+c.times*c.amount,0));
+      if (!commit) return;
+      for (const item of checks) {
+        const group = item.skip ? hidden : item.times===item.limit ? acquired : pending;
+        if (item.row.parentElement !== group) {
+          const next = checks.find(other=>other.order>item.order && other.row.parentElement===group);
+          group.insertBefore(item.row,next?.row ?? null);
+        }
+      }
+      showAcquired(done.length);
+      showHidden(checks.length-active.length);
+      const complete = active.length>0 && done.length===active.length;
+      if (section.hasAttribute('data-all-done') !== complete) {
+        section.toggleAttribute('data-all-done', complete);
+        section.dispatchEvent(new Event('kuva-completion'));
+      }
+    }
+    function add([id,name,cost,amount,limit]) {
+      const key = 'tenno-kuva-'+id;
+      const row = element('div','','dashboard-row');
+      const state = {times:0, amount, limit, skip:false, row, order:checks.length};
+      checks.push(state);
+      try {
+        state.skip = localStorage.getItem(key+'-hidden')==='1';
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved===start(i)) state.times=limit; // Legacy completed checkbox
+        else if (saved?.week===start(i) && Number.isInteger(saved.times))
+          state.times=Math.max(0,Math.min(limit,saved.times));
+      } catch {}
+      const hide = element('button','','kuva-skip');
+      const check = element('input');
+      check.type='checkbox';
+      check.setAttribute('aria-label',name+t(' · 全部完成',' · Complete all'));
+      const copy = element('button','','kuva-toggle');
+      const detail = element('div','','kuva-detail');
+      const rotation = id==='tau'||id==='clamps' ? t('轮换商店，以游戏内为准','Rotating stock, check in game') : '';
+      const caveat = id==='zorba' ? t('限购次数待确认','Limit unconfirmed') : '';
+      const location = id==='acrithis' || id==='clamps' ? t('居住舱','Dormizone') : '';
+      const price = cost+(limit>1 ? t(' / 次',' each')+' · '+format(amount)+' × '+limit : '');
+      detail.append(hide,element('span',[location,price,rotation,caveat].filter(Boolean).join(' · ')));
+      const value = element('strong');
+      copy.append(name,value);
+      row.append(check,copy,detail);
+      const controls = element('div','','kuva-controls');
+      const slider = element('input');
+      const label = element('span');
+      if (limit>1) {
+        slider.type='range';
+        slider.min=0;
+        slider.max=limit;
+        slider.setAttribute('aria-label',name+t(' · 已兑换次数',' · Purchases'));
+        controls.append(slider,label);
+        row.append(controls);
+      }
+      let open = false;
+      function draw() {
+        const {times,skip}=state;
+        row.classList.toggle('is-skipped',skip);
+        row.classList.toggle('is-compact',!open);
+        hide.textContent=skip?'↶':'×';
+        hide.title=skip?t('恢复显示','Restore'):t('我不刷这个资源，隐藏','Hide this resource');
+        hide.setAttribute('aria-label',hide.title+' · '+name);
+        check.checked=times===limit;
+        check.indeterminate=times>0 && times<limit;
+        check.disabled=skip;
+        copy.title=open?t('收起详情','Collapse details'):t('展开详情','Show details');
+        copy.setAttribute('aria-expanded',String(open));
+        if (limit>1) {
+          slider.value=times;
+          label.textContent=isEn?times+' used · '+(limit-times)+' left':'已兑 '+times+' · 剩 '+(limit-times)+' 次';
+          slider.setAttribute('aria-valuetext',label.textContent);
+        }
+        value.textContent=format(amount*(skip || !times?limit:times));
+      }
+      function save(k,v,commit=true) {
+        try { localStorage.setItem(k,v); }
+        catch { status.textContent=t('浏览器未保存修改','Could not save changes in this browser.'); }
+        draw();
+        progress(commit);
+      }
+      function change(times,commit) {
+        state.times=times;
+        if (commit && (times===limit || limit===1)) open=false;
+        save(key,JSON.stringify({week:start(i),times}),commit);
+      }
+      hide.onclick=()=>{
+        state.skip=!state.skip;
+        open=false;
+        save(key+'-hidden',state.skip?'1':'0');
+      };
+      check.onchange=()=>change(check.checked?limit:0,true);
+      copy.onclick=()=>{
+        open=!open;
+        draw();
+      };
+      slider.oninput=()=>change(slider.valueAsNumber,false);
+      slider.onchange=()=>change(slider.valueAsNumber,true);
+      draw();
+    }
+    rows.forEach(add);
+    add(['tau',t('娜塔喀萨 · Tau','Natahgasa · Tau'),t('熔城联盟 5 级 · 筹码 + Sentient 活化剂','Fornax rank 5 · Chips + Sentient Vitalizer'),20000,5]);
+    add(['clamps',t('言录使 · 苦栓','Acrithis · Pathos Clamps'),t('10 苦栓','10 Pathos Clamps'),10000,1]);
+    // DE WeeklyVaultBonusRewards snapshot, 2026-12-21. Never repeat expired rewards.
+    const clan = new Map([[Date.UTC(2026,11,21),[2000,21000]],[Date.UTC(2026,11,28),[1000,7000]]]).get(start(i));
+    if (clan) add(['clan',t('氏族每周行动','Clan Weekly Initiatives'),clan[0]+t(' 积分',' points'),clan[1],1]);
+    progress();
+  }
   let previous;
   function update() {
     const now = Date.now();
@@ -105,14 +280,15 @@
       renderWeapons(i);
       renderFrames(i);
       renderShop(i);
+      renderKuva(i);
       previous = i;
     }
     const end = start(i + 1);
     reset.textContent = t('预计刷新：','Expected reset: ')+localDateTime.format(end)+' ('+zoneTime+')'+t(' · 剩余 ',' · ') + remaining(end - now);
     const offset = offers.findIndex((_, n) => at(offers, i + n)[0] === umbra);
-    countdown.textContent = offset === 0
-      ? t("暗影福马本周在售 · 剩余 ","Umbra Forma available this week · ") + remaining(end - now)
-      : t("暗影福马预计 ","Umbra Forma expected ") + localDate.format(start(i + offset)) + t(" 上架 · 还有 "," · in ") + remaining(start(i + offset) - now);
+    const days = Math.floor((start(i + offset) - now) / 86400000);
+    countdown.textContent = offset === 0 ? t('本周在售','Available this week') :
+      days > 0 ? t('还有 '+days+' 天','In '+days+'d') : t('不到 1 天','In <1d');
   }
   update();
   setInterval(update, 30000);

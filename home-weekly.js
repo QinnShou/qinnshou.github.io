@@ -38,22 +38,51 @@ const dashboardWeekly = (() => {
     try { localStorage.setItem(key, value); return true; } catch { return false; }
   }
 
-  let icebindWeek;
-  function syncIcebind() {
-    const current = week();
-    if (current === icebindWeek) return;
-    icebindWeek = current;
-    icebind.checked = read(icebindKey) === String(current);
-    icebindStatus.textContent = '';
+  const bellKey = 'tenno-icebind-bells';
+  const minus = element('button','−');
+  const plus = element('button','+');
+  minus.setAttribute('aria-label',t('减少一个铃','Remove one Cryobell'));
+  plus.setAttribute('aria-label',t('增加一个铃','Add one Cryobell'));
+  const bells = element('output');
+  const counter = element('div','','icebind-counter');
+  const done = element('span');
+  icebind.parentElement.replaceChildren(icebind,done);
+  counter.append(minus,bells,plus,icebind.parentElement);
+  icebindStatus.parentElement.after(counter);
+  let icebindWeek, remaining, previous;
+  function showBells() {
+    bells.textContent = t('铃 ','Cryobells ')+remaining+' / 9';
+    minus.disabled = remaining===0;
+    plus.disabled = remaining===9;
+    icebind.checked = remaining===0;
+    done.textContent = remaining===0 ? t('已完成','Completed') : t('全部完成','Finish all');
   }
-
-  icebind.addEventListener('change', () => {
-    icebindWeek = week();
-    const saved = write(icebindKey, icebind.checked ? String(icebindWeek) : '');
-    icebindStatus.textContent = saved ? '' : t("浏览器未保存勾选状态","Could not save this selection in your browser");
-  });
+  function setBells(n) {
+    if (n===0 && remaining>0) previous=remaining;
+    remaining=Math.min(9,Math.max(0,n));
+    const saved=write(bellKey,JSON.stringify({week:icebindWeek,remaining,previous}));
+    icebindStatus.textContent=saved?'':t('浏览器未保存修改','Could not save changes in this browser.');
+    showBells();
+  }
+  function syncIcebind() {
+    const current=week();
+    if (current===icebindWeek) return;
+    icebindWeek=current;
+    let saved;
+    try { saved=JSON.parse(read(bellKey)); } catch {}
+    if (!Number.isInteger(saved?.week) || !Number.isInteger(saved.remaining)) {
+      saved={week:current,remaining:read(icebindKey)===String(current)?0:3};
+    }
+    previous=saved.week===current && saved.previous || 3;
+    remaining=saved.remaining;
+    if (current!==saved.week || !read(bellKey)) setBells(remaining+3*Math.max(0,current-saved.week));
+    else showBells();
+  }
+  minus.onclick=()=>setBells(remaining-1);
+  plus.onclick=()=>setBells(remaining+1);
+  icebind.addEventListener('change',()=>setBells(icebind.checked?0:previous));
   window.addEventListener('storage', event => {
-    if (event.key === icebindKey || event.key === null) {
+    if (event.key === bellKey || event.key === null) {
       icebindWeek = undefined;
       syncIcebind();
     }

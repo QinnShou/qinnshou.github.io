@@ -30,6 +30,7 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
   text-shadow:0 1px 4px #000;
 }
 .cycle-card header > span {color:#f3f4f5;font-size:13px}
+.cycle-card header > .cycle-location {font-weight:700}
 .cycle-card header h2 {margin:0;color:var(--cycle-tint,#fff);font-size:26px}
 .cycle-card .cycle-footer {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:auto}
 .cycle-card .timer {font:600 19px/1.2 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--cycle-tint,#fff);text-shadow:0 1px 2px #000,0 2px 5px #000c}
@@ -38,11 +39,11 @@ main.world {width:min(960px,94%);margin:36px auto 72px}
 .cycle-card progress::-webkit-progress-value {background:var(--cycle-tint,#fff);border-radius:4px}
 .cycle-card progress::-moz-progress-bar {background:var(--cycle-tint,#fff)}
 #cetus[data-phase="白昼"] {--cycle-art:url("/images/cycles/cetus-day.jpg")}
-#cetus[data-phase="夜晚"] {--cycle-art:url("/images/cycles/cetus-night.jpg")}
-#deimos[data-phase="Fass"] {--cycle-art:url("/images/cycles/deimos-fass.jpg")}
-#deimos[data-phase="Vome"] {--cycle-art:url("/images/cycles/deimos-vome.jpg")}
-#venus[data-phase="温暖"] {--cycle-art:url("/images/cycles/venus-warm.jpg")}
-#venus[data-phase="寒冷"] {--cycle-art:url("/images/cycles/venus-cold.jpg")}
+#cetus[data-phase="夜晚"] {--cycle-art:url("/images/cycles/cetus-night-vomvalyst.webp")}
+#deimos[data-phase="Fass"] {--cycle-art:url("/images/cycles/deimos-fass-infested.webp")}
+#deimos[data-phase="Vome"] {--cycle-art:url("/images/cycles/deimos-vome-voidrig-v2.webp")}
+#venus[data-phase="温暖"] {--cycle-art:url("/images/cycles/venus-warm-mites.webp")}
+#venus[data-phase="寒冷"] {--cycle-art:url("/images/cycles/venus-cold-coolant.webp")}
 .wildlife {display:grid;gap:14px;margin-top:10px}
 .wildlife-section {min-width:0;padding:0 12px 10px;border:1px solid var(--line);border-radius:8px}
 .wildlife h3 {
