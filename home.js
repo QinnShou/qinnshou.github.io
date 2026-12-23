@@ -17,9 +17,6 @@
     Zariman:'扎里曼',Veil:'面纱比邻星域'
   };
   const relics = {Lith:'古纪',Meso:'前纪',Neo:'中纪',Axi:'后纪',Omnia:'全能',Requiem:'安魂'};
-  const grades = {S:'SS', A:'S', B:'A', C:'B', D:'C', Special:t("特殊","Special"), unrated:t("未分级","Unrated")};
-  const regionArt = {Moon:'Lua', ZarimanRegionName:'Zariman', SolarMapDeimosName:'Deimos'};
-  const factionNames = {FC_GRINEER:'Grineer',FC_CORPUS:'Corpus',FC_INFESTATION:'Infested',FC_OROKIN:'Corrupted',FC_MITW:'Murmur'};
 
   function node(tag, className='', contents=[]) {
     const element=document.createElement(tag);
@@ -167,7 +164,7 @@
     return {zone,card,phase,time,progress,reminder,updateEarthTime:worldCycles.addEarthTimeHint(card)};
   });
 
-  let schedule, scheduleError=false, renderedArbitration;
+  let schedule, renderedArbitration;
   async function readJson(url) {
     const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
     if (!response.ok) throw Error(response.status);
@@ -176,58 +173,26 @@
   async function loadArbitration() {
     try {
       const base='/arbitration/time/data/';
-      const [table,directory,ratings]=await Promise.all(
-        ['arbys.schedule.v2.json','arbys.nodes.zh.json','tierlist.default.json'].map(file => readJson(base+file))
-      );
-      schedule={table,nodes:directory.nodes,ratings:ratings.tierBuckets};
+      const [cards,table,directory,ratings]=await Promise.all([
+        import('/arbitration/time/cards.js?v=2'),
+        ...['arbys.schedule.v2.json','arbys.nodes.zh.json','tierlist.default.json'].map(file => readJson(base+file))
+      ]);
+      schedule={cards,grid:cards.calendar(table,directory.nodes,ratings.tierBuckets)};
     } catch {
-      scheduleError=true;
+      for (const heading of document.querySelectorAll('.live-grid .mission-heading'))
+        heading.textContent=t("本地排期暂不可用","Local schedule unavailable");
     }
     tick();
   }
-  function renderArbitration(time) {
-    if (!schedule) {
-      if (scheduleError) $('arbitration-title').textContent=t("本地排期暂不可用","Local schedule unavailable");
-      return;
+  function renderArbitration() {
+    if (!schedule) return;
+    const {cards,grid}=schedule;
+    const position=grid.position(), index=Math.floor(position);
+    if (renderedArbitration!==index) {
+      cards.renderCards(grid.at(index),grid.at(index+1));
+      renderedArbitration=index;
     }
-    const {table,nodes,ratings}=schedule;
-    const index=Math.floor((time-table.startTs)/table.stepSec);
-    const current=nodes[table.nodes[table.seq[index]]];
-    const next=nodes[table.nodes[table.seq[index+1]]];
-    const boundary=table.startTs+(index+1)*table.stepSec;
-    const timer=$('arbitration-countdown');
-    timer.textContent=current ? countdown(boundary-time).replace(/^00:/,'') : '';
-    $('arbitration-progress').value=current ? 1-(boundary-time)/table.stepSec : 0;
-    if (current) timer.dateTime=new Date(boundary*1000).toISOString();
-    else timer.removeAttribute('datetime');
-    if (renderedArbitration===index) return;
-    renderedArbitration=index;
-    let override;
-    try { override=JSON.parse(localStorage.getItem('arsenal-arbitration-grades-v1'))?.[current?.nodeKey]; } catch {}
-    const rating=Object.hasOwn(grades,override) ? override :
-      Object.keys(grades).find(grade => ratings[grade]?.includes(current?.nodeKey));
-    const regionKey=current?.systemNameKey?.split('/').at(-1);
-    const art=regionArt[regionKey] || regionKey;
-    const faction=current?.faction;
-    const card=$('arbitration-title').closest('.dashboard-art');
-    card.dataset.grade=(rating || 'unrated').toLowerCase();
-    if (art && /^[\w ]+$/.test(art)) {
-      card.style.setProperty('--dashboard-art','url("/images/arbitration/'+art.replaceAll(' ','_')+'.webp")');
-    } else {
-      card.style.removeProperty('--dashboard-art');
-    }
-    if (Object.hasOwn(factionNames,faction)) {
-      card.style.setProperty('--dashboard-enemy','url("/images/arbitration/'+faction+'.png")');
-    } else {
-      card.style.removeProperty('--dashboard-enemy');
-    }
-    $('arbitration-title').textContent=current ?
-      [term(current.missionNameZh),factionNames[current.faction]].filter(Boolean).join(' / ') : t("当前时段暂无排期","No task scheduled for this slot");
-    $('arbitration-state').textContent=current ? (grades[rating] || grades.unrated) : '';
-    $('arbitration-place').replaceChildren(...(current ? [
-      [term(current.systemNameZh),current.nameEn || current.nameZh].filter(Boolean).join(' · ')
-] : []));
-    $('arbitration-next').replaceChildren(...(next ? [node('span','',t("下一场","Next")), node('strong','',[term(next.missionNameZh),next.nameEn || next.nameZh].filter(Boolean).join(' · '))] : []));
+    cards.renderProgress(grid,position);
   }
 
   const alertStorage='tenno-completed-alerts-v1';
@@ -523,7 +488,7 @@
       progress.setAttribute('aria-valuenow',String(Math.round(100*fraction)));
       progress.firstChild.style.transform='scaleX('+fraction+')';
     }
-    renderArbitration(time);
+    renderArbitration();
     if (snapshot || !$('refresh').disabled) renderFissures(snapshot?.fissures,time);
     for (const [timer,end] of fissureTimers) timer.textContent=countdown(end-time);
   }

@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="/themes.css?v=20261219-en-audit">
   <link rel="stylesheet" href="/arbitration/time/reminders.css?v=20261220">
   <script type="module" src="/arbitration/time/reminders.js?v=4"></script>
-  <link rel="stylesheet" href="/shell.css?v=cycle-balance-1">
-  <link rel="stylesheet" href="/home.css?v=cycle-balance-1">
+  <link rel="stylesheet" href="/shell.css?v=soft-cards-1">
+  <link rel="stylesheet" href="/home.css?v=ve-tint-1">
   <script defer src="/world-cycles.js?v=cycle-art-1"></script>
   <script defer src="/home-weekly.js?v=kuva-3"></script>
   <script defer src="/static-world-state.js?v=20261219-i18n1"></script>
   <script defer src="/cycle-wildlife.js?v=cycles-1"></script>
-  <script defer src="/home.js?v=compact-rows-1"></script>
+  <script defer src="/home.js?v=ve-tint-1"></script>
   <script defer src="/home-sort.js?v=cycles-1"></script>
   <script defer src="/rotation-stats.js?v=2025-1"></script>
   <script defer src="/rotation-art-assets.js?v=1"></script>
@@ -55,20 +55,38 @@
     <div class="dashboard-layout">
       <div class="dashboard-column">
         <section aria-labelledby="dashboard-live-title">
-          <div class="dashboard-section-heading"><h2 id="dashboard-live-title">Current Arbitration</h2></div>
-          <a class="dashboard-arbitration dashboard-art" href="/en/world.html">
-            <div>
-              <h3 id="dashboard-arbitration-title">Loading schedule…</h3>
-              <p id="dashboard-arbitration-place"></p>
-
-            </div>
-            <div id="dashboard-arbitration-next" class="dashboard-arbitration-next"></div>
-            <div class="dashboard-cycle-footer dashboard-arbitration-footer">
-              <span id="dashboard-arbitration-state">Current Arbitration</span>
-              <time id="dashboard-arbitration-countdown" aria-label="Current Arbitration countdown"></time>
-            </div>
-            <progress id="dashboard-arbitration-progress" max="1" aria-label="Current Arbitration time progress"></progress>
-          </a>
+          <div class="dashboard-section-heading"><h2 id="dashboard-live-title">Arbitrations</h2></div>
+          <div class="live-grid" role="group" aria-label="Current and next Arbitration missions">
+            <a href="/en/world.html" class="live-card mission-current">
+              <div class="mission-hero">
+                <div hidden aria-hidden="true" class="mission-art"></div>
+                <div class="mission-heading" id="current-task">Loading missions</div>
+                <div class="mission-bottom">
+                  <div>
+                    <span class="mission-state">Live now</span>
+                    <div class="mission-rate" id="current-rate"></div>
+                  </div>
+                  <div class="mission-timing"><span aria-label="Current Arbitration countdown" id="current-countdown">--:--</span></div>
+                </div>
+                <div role="progressbar" class="live-progress" aria-label="Current Arbitration time progress" aria-valuenow="0">
+                  <span id="current-progress-fill"></span>
+                </div>
+              </div>
+            </a>
+            <a href="/en/world.html" class="live-card mission-next">
+              <div class="mission-hero">
+                <div hidden aria-hidden="true" class="mission-art"></div>
+                <div class="mission-heading" id="next-task">Loading missions</div>
+                <div class="mission-bottom">
+                  <div>
+                    <span class="mission-state">Up Next</span>
+                    <div class="mission-rate" id="next-rate"></div>
+                  </div>
+                  <div class="mission-timing"><span class="start-label">Start Time</span> <time id="next-start">--:--</time></div>
+                </div>
+              </div>
+            </a>
+          </div>
         </section>
         <details class="dashboard-fold dashboard-fissures" id="dashboard-fissures-fold" open>
             <summary class="dashboard-panel-heading">

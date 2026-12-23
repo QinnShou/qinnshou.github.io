@@ -1,25 +1,28 @@
+import {rateText} from './ve.js?v=1';
 import {bookings, identity, key, toggle} from './preferences.js?v=2';
 
 const {t,isEn,localClock,formatter,springDaylight} = window.WFWorldLocale;
 const date = formatter({year:'numeric',month:isEn?'2-digit':'numeric',day:isEn?'2-digit':'numeric',weekday:isEn?'long':'short'});
-const ranks = {red:'S', yellow:'A', gold:'B'};
+
 const cell = 48;
 const part = name => document.getElementById('timeline-' + name);
 const clock = seconds => localClock.format(seconds * 1000);
-const locationOf = item => [item.planet,item.mode,item.name].join(' · ');
+const locationOf = item => [item.planet,item.name,item.mode].join(' · ');
 function element(tag, css, text) {
   const node = document.createElement(tag);
   node.className = css;
   if (text) node.textContent = text;
   return node;
 }
-function range(seconds) {
+function range(seconds, compact = false) {
   const day = moment => {
     const value = new Date(moment*1000);
     if (isEn) return date.format(value);
     return value.getFullYear()+'年'+(value.getMonth()+1)+'月'+value.getDate()+'日 周'+'日一二三四五六'[value.getDay()];
   };
   const same = day(seconds) === day(seconds+3600);
+  if (compact) return day(seconds) + ' · ' + clock(seconds) + '—' + clock(seconds+3600) +
+    (same ? '' : t('（次日）',' (+1d)'));
   return day(seconds) + (same?' · ':' ') + clock(seconds) + '—' +
     (same?'':day(seconds+3600)+' ') + clock(seconds+3600);
 }
@@ -32,7 +35,6 @@ function details(item) {
     content.textContent = t('当前时间超出排程数据范围','The current time is outside the schedule range');
     return;
   }
-  panel.className = 'timeline-inspector timeline-rarity-' + item.group;
   panel.ariaLabel = t('任务详情：','Mission details: ') + locationOf(item);
   item.paint(art);
   function field(label, value, note) {
@@ -43,16 +45,11 @@ function details(item) {
   }
   const info = element('div','timeline-task-meta-group');
   info.append(element('small','timeline-task-meta',t('派系 · ','Faction · ') + item.faction),
-    element('small','timeline-task-time',range(item.startsAt)));
-  field(t('任务 · ','Mission · ') + item.short,element('strong','timeline-task-name',locationOf(item)),info);
-  field(t('当前评级','Current rating'),
-    element('div','timeline-grade-line',ranks[item.group] + (item.adjusted?t(' · 手动调整',' · Custom'):'')),
-    item.adjusted ? t('默认评级：','Default rating: ') + ranks[item.originalGroup] : '');
-  const special = item.standard === 'Special';
-  const none = special ? t('打法特殊','Special strategy') : t('暂无生息效率的参考值','No Vitus Essence rate reported');
-  const note = special ? t('效率取决于具体打法','Efficiency depends on strategy') : t('暂无节点数据','No node data');
-  field(t('平均生息效率参考','Average Vitus Essence rate'),
-    element('strong','timeline-task-name timeline-efficiency-value',item.rate || none),item.rate ? '' : note);
+    element('small','timeline-task-time',range(item.startsAt,true)));
+  field(t('任务','Mission'),element('strong','timeline-task-name',locationOf(item)),info);
+  const rate = element('strong','timeline-efficiency-value',rateText(item.rate,t));
+  rate.dataset.ve = item.rate;
+  field(t('生息效率参考','Vitus Essence rate'),rate);
 }
 
 // Build the daylight band in local civil time, even on 23- and 25-hour days.
@@ -94,6 +91,7 @@ export function mountRail(grid) {
   const stage = part('stage'), lane = part('lane'), back = part('now');
   const announce = text => { part('announcer').textContent = text; };
   let anchor = null, preview = null, drag, suppress = false;
+  stage.style.setProperty('--timeline-cell',cell+'px');
   const track = part('track');
   const buffer = 12;
   let first = 0, columns = 0, count = 0, pin = 0, frame = 0;
@@ -129,10 +127,10 @@ export function mountRail(grid) {
       const item = grid.at(index), active = ids.has(item.id);
       button.classList.toggle('is-subscribed',active);
       button.setAttribute('aria-pressed',String(active));
-      button.title = locationOf(item)+' · '+clock(item.startsAt)+(active?t(' · 已订阅',' · Subscribed'):'');
+      button.title = locationOf(item)+' · '+rateText(item.rate,t)+' · '+clock(item.startsAt)+(active?t(' · 已订阅',' · Subscribed'):'');
       const hint = active ? t('已订阅，按 Enter 或空格取消订阅','Subscribed, press Enter or Space to cancel')
         : index <= grid.position() ? t('任务已开始','Mission started') : t('按 Enter 或空格订阅','Press Enter or Space to subscribe');
-      button.ariaLabel = [locationOf(item),range(item.startsAt),ranks[item.group],hint].join(', ');
+      button.ariaLabel = [locationOf(item),range(item.startsAt),rateText(item.rate,t),hint].join(', ');
     }
   }
   function draw() {
@@ -153,7 +151,8 @@ export function mountRail(grid) {
     for (let index=first;index<first+count;index++) {
       const item = grid.at(index);
       if (!item) continue;
-      const block = element('button','timeline-event timeline-rarity-'+item.group);
+      const block = element('button','timeline-event');
+      block.dataset.ve = item.rate;
       block.style.left = (index-first)*cell+'px';
       block.classList.toggle('is-current',index === current);
       lane.append(block);
@@ -162,7 +161,9 @@ export function mountRail(grid) {
       block.type = 'button';
       block.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight a d Enter Space');
       block.classList.toggle('is-past',index<current);
-      block.append(element('span','timeline-event-label',item.short));
+      block.append(element('span','timeline-event-label',item.tilePlace),
+        element('span','timeline-event-label',item.tileMission),
+        element('span','timeline-event-rate',rateText(item.rate,t,true)));
       buttons.set(index,block);
     }
     sync();
@@ -180,10 +181,10 @@ export function mountRail(grid) {
     const item = grid.at(index);
     if (!item) return announce(t('此时间位置没有可订阅的任务。','No mission to subscribe to at this time.'));
     show(index);
-    const {id,nodeKey,startsAt,mission,planet,name,english,rank} = item;
-    const taskLabel = [mission,planet,name].join(' · ')+' （'+english+'）';
+    const {id,nodeKey,startsAt,mission,planet,name,english} = item;
+    const taskLabel = locationOf(item)+' （'+english+'）';
     const entry = {id,nodeKey,startsAt,taskLabel,missionName:mission,systemName:planet,nodeName:name,
-      factionName:english,recommendationLabel:rank,reminderEnabled:true};
+      factionName:english,reminderEnabled:true};
     const result = toggle(entry,Date.now()/1000);
     if (result === 'started') return announce(t('该任务已经开始，无法再订阅开场提醒。','This mission has started. No new reminders can be set.'));
     if (result === 'failed') return announce(t('无法保存订阅，请检查浏览器的站点存储设置。','Check site storage settings to save reminders.'));

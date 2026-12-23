@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0b0d10">
   <meta name="darkreader-lock"><script src="/theme-palettes.js?v=20261219-en-audit"></script><script src="/theme.js?v=20261219-en-audit"></script>
   <title>仲裁时间表 · 呆萌猫战甲信息库</title>
-  <meta name="description" content="查看当前、下一场和未来的 Warframe 仲裁任务，按节点评级识别任务并快速订阅本地开场提醒。">
+  <meta name="description" content="查看当前、下一场和未来的 Warframe 仲裁任务，比较节点生息效率并快速订阅本地开场提醒。">
   <link rel="icon" type="image/webp" href="/images/tenno-cat-icon-128.webp">
   <script type="module">
-    import('/arbitration/time/schedule.js?v=3').catch(error => {
+    import('/arbitration/time/schedule.js?v=8').catch(error => {
       console.error(error);
       document.getElementById('schedule-status').textContent = document.getElementById('schedule-error-message').textContent;
       document.querySelector('.status-lamp').classList.add('is-error');
@@ -18,7 +18,7 @@
     });
   </script>
   <script type="module" async src="/arbitration/time/reminders.js?v=4"></script>
-  <link rel="stylesheet" href="/arbitration-theme.css?v=rewrite5"><link rel="stylesheet" href="/shell.css?v=cycle-balance-1">
+  <link rel="stylesheet" href="/arbitration-theme.css?v=ve-tint-1"><link rel="stylesheet" href="/shell.css?v=ve-rates-1">
   <link rel="stylesheet" href="/world.css?v=cycle-label-1">
   <script src="/world-cycles.js?v=cycle-art-1" defer></script>
   <script src="/static-world-state.js?v=20261219-i18n1" defer></script>
@@ -60,8 +60,8 @@
             <div class="mission-heading" id="current-task">正在读取任务</div>
             <div class="mission-bottom">
               <div>
-                <span class="mission-state">正在进行 · <small id="current-feed">本地排期</small></span>
-                <div class="mission-grade" id="current-grade"></div>
+                <span class="mission-state">正在进行<small id="current-feed">本地排期</small></span>
+                <div class="mission-rate" id="current-rate"></div>
               </div>
               <div class="mission-timing"><span aria-label="当前仲裁倒计时" id="current-countdown">--:--</span></div>
             </div>
@@ -77,9 +77,9 @@
             <div class="mission-bottom">
               <div>
                 <span class="mission-state">下一场</span>
-                <div class="mission-grade" id="next-grade"></div>
+                <div class="mission-rate" id="next-rate"></div>
               </div>
-              <div class="mission-timing">开始时间 <time id="next-start">--:--</time></div>
+              <div class="mission-timing"><span class="start-label">开始时间</span> <time id="next-start">--:--</time></div>
             </div>
           </div>
         </article>

@@ -1,18 +1,4 @@
 /* Navigation and reminder surfaces shared by all Arsenal pages. */
-:is(.mission-hero,.dashboard-arbitration,.timeline-rarity-gold) {
-  --rarity: #DDDDDD;
-  --rarity-ink: #211911;
-}
-:is(.mission-hero,.dashboard-arbitration):is([data-grade="s"],[data-grade="a"]),
-.timeline-rarity-red {
-  --rarity: #B00000;
-  --rarity-ink: #fff;
-}
-:is(.mission-hero,.dashboard-arbitration):is([data-grade="b"],[data-grade="c"]),
-.timeline-rarity-yellow {
-  --rarity: #FFBF00;
-  --rarity-ink: #211911;
-}
 body > .topbar { position: sticky; top: 0; z-index: 10; }
 .topbar nav > a { display: inline-flex; align-items: center; position: relative; padding-inline: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .topbar nav > .nav-active { color: var(--accent); }

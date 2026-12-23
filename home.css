@@ -1,3 +1,4 @@
+@import url("/arbitration/time/cards.css?v=2");
 .arsenal-dashboard {
   width:min(1480px,100%);
   margin-inline:auto;
@@ -162,26 +163,9 @@
 .dashboard-vendor-weapons progress::-moz-progress-bar {background:var(--cycle-tint,#fff)}
 .dashboard-layout {display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:24px;margin-top:32px}
 .dashboard-column {display:grid;align-content:start;min-width:0;gap:28px}
-.dashboard-arbitration {
-  min-height:146px;
-  padding:15px 19px;
-  text-shadow:0 1px 4px #000;
-  --grade-shade:color-mix(in srgb,var(--rarity) 23%,#111219);
-  background:
-    linear-gradient(90deg,var(--grade-shade) 10%,#101218e8 56%,#10121865),
-    var(--dashboard-enemy,none) right 6px bottom / auto 94% no-repeat,
-    var(--dashboard-art,none) center / cover no-repeat #111219;
-}
-.arsenal-dashboard a.dashboard-arbitration:hover {text-decoration:none}
-.dashboard-arbitration > div:first-child {max-width:60%;min-width:0}
-.dashboard-arbitration-next {position:absolute;top:18px;right:19px;display:grid;justify-items:end;gap:2px;max-width:38%;font-size:13px;text-align:right;line-height:1.3}
-.dashboard-arbitration-next strong {font-size:15px;overflow-wrap:anywhere}
-.dashboard-arbitration-footer {margin-top:auto;margin-bottom:0;font-size:13px;font-weight:600}
-.dashboard-arbitration-footer time {margin-inline-start:auto}
-.dashboard-arbitration progress {display:block;width:100%;height:4px;margin:-9px 0 0;border:0;border-radius:4px;overflow:hidden;appearance:none;background:#ffffff52}
-.dashboard-arbitration progress::-webkit-progress-bar {background:#ffffff52}
-.dashboard-arbitration progress::-webkit-progress-value {background:white;border-radius:4px}
-.dashboard-arbitration progress::-moz-progress-bar {background:white;border-radius:4px}
+.arsenal-dashboard .live-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,256px),1fr))}
+.arsenal-dashboard .live-card {text-decoration:none}
+.arsenal-dashboard .live-card:hover {border-color:var(--control);text-decoration:none}
 .dashboard-panel {
   overflow:hidden;
   border:1px solid var(--line);
@@ -243,7 +227,6 @@
   .dashboard-cycle[data-art*="/deimos-"] {min-height:180px}
   .dashboard-cycle[data-art*="/venus-"] {min-height:166px;background-position:center 62%}
   .dashboard-layout {margin-top:23px}
-  .dashboard-arbitration {min-height:130px}
   .dashboard-row {gap:8px}
 }
 
@@ -298,14 +281,6 @@
   border:1px solid var(--control);
   border-radius:4px;
 }
-.dashboard-icebind {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:6px 12px;
-  border-top:1px solid var(--line);
-}
 .dashboard-sort-item {position:relative;min-width:0;padding-top:2px}
 .dashboard-sort-wide {grid-column:1 / -1}
 .dashboard-sort-item:has(> [hidden]) {display:none}
@@ -328,23 +303,30 @@
 .dashboard-sort-item .dashboard-fissures {margin-top:0}
 .dashboard-sort-item .dashboard-panel-heading {padding:0}
 .dashboard-sort-item .dashboard-alerts {margin:0}
-.dashboard-sort-item .dashboard-group {padding:12px 0}
-.dashboard-sort-item .dashboard-icebind {padding:12px 0 0}
+.dashboard-sort-item .dashboard-group:where(:not(.dashboard-weekly-hero)) {padding:12px 0}
 .dashboard-sort-item .dashboard-section-heading {margin-bottom:12px}
 .dashboard-sort-item > .dashboard-fold > summary {margin-bottom:0}
-.dashboard-sort-item .dashboard-arbitration {margin-top:0}
 #dashboard-research .dashboard-group {padding:0 0 12px}
 #dashboard-research .dashboard-group + .dashboard-group {padding-top:12px}
-.dashboard-weekly-hero {padding:16px;border-radius:8px;color:#fff;background-position:center;background-size:cover}
-.dashboard-weekly-hero h3 {color:#fff;text-shadow:0 1px 3px #000}
-.dashboard-weekly-hero.weekly-deep {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/laboratory-optimized.webp')}
-.dashboard-weekly-hero.weekly-temporal {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/mall-optimized.webp')}
-.dashboard-weekly-hero.weekly-icebind {background-image:linear-gradient(90deg,#101820e8,#10182075),url('/images/weekly/icebind-optimized.webp')}
-.dashboard-weekly-hero .dashboard-research-stages {margin:16px 0 0;gap:8px}
-.dashboard-weekly-hero .dashboard-research-stages li {border:0;background:#111a22b8;color:#fff;text-align:center}
+.dashboard-weekly-hero {
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  padding:17px 19px;min-height:154px;border-radius:12px;border:1px solid var(--line);
+  color:#fff;--accent:#fff;text-shadow:0 1px 4px #000,0 2px 5px #0009;
+  background:#0003 center/cover no-repeat;background-blend-mode:multiply;
+}
+.dashboard-weekly-hero h3 {color:inherit;font-size:20px;font-weight:700;text-shadow:inherit}
+.weekly-deep {background-image:url('/images/weekly/laboratory-optimized.webp')}
+.weekly-temporal {background-image:url('/images/weekly/mall-optimized.webp')}
+.weekly-icebind {background-image:url('/images/weekly/icebind-optimized.webp')}
+.dashboard-weekly-hero .dashboard-research-stages {margin:0;gap:8px}
+.dashboard-weekly-hero .dashboard-research-stages li {border:0;background:#0b1825b3;color:#fff;text-align:center;border-radius:6px;padding:8px 3px;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
 .dashboard-weekly-hero .dashboard-research-stages li::before {content:none}
-.dashboard-weekly-hero .dashboard-weekly-note {color:#f2f4f4}
-.dashboard-sort-item .dashboard-icebind {padding:16px;margin-top:0;border-top:0}
+.dashboard-weekly-hero .dashboard-weekly-note {color:#fff}
+.dashboard-sort-item .dashboard-icebind {margin-top:0}
+@media(max-width:700px) {
+  .dashboard-weekly-hero {padding:13px}
+  .dashboard-weekly-hero h3 {font-size:18px}
+}
 .dashboard-research-fold {border-top:0}
 .dashboard-weekly-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .dashboard-weekly-heading .dashboard-alert-check {font-size:13px}
@@ -520,7 +502,8 @@
 .icebind-counter {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .icebind-counter button {background:#101820cc;border:1px solid #ffffff66;border-radius:5px;width:30px;height:30px;text-align:center;font-size:19px}
 .icebind-counter button:disabled {opacity:.5;cursor:default}
-.icebind-counter output,.icebind-counter label {color:white;text-shadow:0 1px 3px #000}
+.icebind-counter output {color:#fff;font-size:17px;font-weight:650}
+.icebind-counter label {color:#fff;margin-left:auto;font-size:13px}
 .dashboard-sort-item > section > .kuva-total,
 .dashboard-sort-item > section.is-folded > .kuva-total {
   display:flex;justify-content:space-between;align-items:baseline;gap:8px;

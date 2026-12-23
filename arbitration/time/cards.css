@@ -1,0 +1,51 @@
+/* Current and upcoming rotations */
+.live-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.live-grid > .live-card,.timeline-inspector {border:1px solid var(--line);overflow:hidden;background:#172029;color:#fff;border-radius:12px}
+.mission-hero,.timeline-inspector {isolation:isolate;position:relative;color:#fff;text-shadow:0 1px 4px #000,0 2px 5px #0009;padding:17px 19px}
+.live-grid > .live-card {container-type:inline-size;min-width:0}
+.mission-hero {display:flex;flex-direction:column;aspect-ratio:2.8;width:100%;min-height:180px;height:100%;--progress-space:13px}
+.mission-hero[data-ve] .mission-art::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,
+    color-mix(in srgb,var(--ve-color) 40%,#0c131c) 0%,
+    color-mix(in srgb,var(--ve-color) 22%,#0c131cbd) 26%,
+    transparent 72%);
+}
+.mission-art {position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--planet-art,none) center 45%/cover no-repeat}
+.mission-art::after {content:"";position:absolute;right:0;bottom:0;width:43.4%;height:70%;background:var(--enemy-art,none) bottom right/contain no-repeat;opacity:.88}
+.mission-heading {display:contents}
+.live-faction {order:-1;font-size:13px;font-weight:700;line-height:1.4}
+.live-node-name {margin-top:auto;font-size:28px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.mission-bottom {display:flex;align-items:baseline;gap:6px;padding-top:6px;font-size:13px;line-height:1.3}
+.mission-next .mission-bottom {margin-bottom:var(--progress-space)}
+.mission-bottom > div:first-child {display:flex;align-items:baseline;gap:12px}
+.mission-state {font-weight:600;min-width:4em;white-space:nowrap}
+#current-feed {position:absolute;right:19px;top:17px;font-size:13px;line-height:1.4}
+.mission-rate {font-weight:650}
+.mission-timing {margin-left:auto;white-space:nowrap}
+.mission-timing :is(time,#current-countdown) {font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.live-progress {height:4px;border-radius:4px;margin-top:calc(var(--progress-space) - 4px);background:#ffffff52;overflow:hidden}
+#current-progress-fill {display:block;background:white;height:100%;border-radius:inherit}
+@container (max-width:480px) {
+  .mission-hero {padding:13px;aspect-ratio:auto}
+  .live-node-name {font-size:20px}
+  #current-feed {top:13px;right:13px}
+}
+@container (max-width:340px) {
+  .mission-bottom > div:first-child {gap:8px}
+  .start-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #current-feed {display:none}
+}
+
+[data-ve="12+"] {--ve-color:#df6256}
+[data-ve="12"] {--ve-color:#e08750}
+[data-ve="11"] {--ve-color:#e2ad57}
+[data-ve="10"] {--ve-color:#e4cd72}
+[data-ve="9"] {--ve-color:#e9dfaa}
+[data-ve="9-"] {--ve-color:#efede5}
+[data-ve="special"] {--ve-color:#b4c6e2}
+[data-ve="unknown"] {--ve-color:#cbd1d7}
+.mission-rate,.timeline-efficiency-value {
+  color:var(--ve-color,#fff);font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #000,0 2px 5px #000;
+}
