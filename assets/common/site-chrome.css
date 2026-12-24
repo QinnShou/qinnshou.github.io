@@ -26,9 +26,12 @@ header.topbar.site-topbar .theme-label {font-size:12px}
 header.topbar.site-topbar .language-switch {display:inline-grid;place-items:center;flex:none;min-height:28px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font:500 12px/1.15 "Segoe UI","Microsoft YaHei",sans-serif}
 header.topbar.site-topbar :is(a,button,select):focus-visible,.site-source-footer a:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
 header.topbar.site-topbar .language-switch:hover,.site-source-footer a:hover {border-color:var(--accent);color:var(--accent)}
-.site-source-footer {display:flex;flex-wrap:wrap;gap:8px;margin-block:24px 0;padding:15px 0 6px;border-top:1px solid var(--line)}
+.site-source-footer {margin-block:24px 0;padding:15px 0 6px;border-top:1px solid var(--line);font:13px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--muted)}
 body>.site-source-footer {padding-inline:16px}
-.site-source-footer a {display:inline-flex;align-items:center;min-height:36px;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);font:600 13px/1.3 "Segoe UI","Microsoft YaHei",sans-serif;text-decoration:none}
+.site-source-footer p {margin:0;text-wrap:pretty}
+.site-footer-links {display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+.site-source-footer a {color:var(--text);text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px;line-height:2}
+.site-source-footer a:hover {text-decoration-color:currentColor}
 .about-drawer[id] {scroll-margin-top:115px}
 @media(max-width:760px) {
   header.topbar.site-topbar {flex-wrap:wrap;min-height:0;gap:6px 11px;padding:8px 16px 0}

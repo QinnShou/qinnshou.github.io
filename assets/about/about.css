@@ -89,7 +89,6 @@
 }
 .about-issue {display:inline-flex;gap:10px;align-items:center;min-height:42px;padding:8px 12px;border:1px solid var(--control);border-radius:6px;text-decoration:none;font-weight:650}
 .about-issue svg {width:15px;height:15px}
-.about-footer {padding-top:18px;font-size:.82rem;color:var(--muted)}
 @media(max-width:570px){
   .about-hero {grid-template-columns:minmax(0,1fr) 86px;min-height:148px}
   .about-credits {grid-template-columns:minmax(0,1fr);gap:16px}

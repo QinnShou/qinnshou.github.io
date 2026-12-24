@@ -593,7 +593,7 @@
     const rank=positives.get(trait.label);
     const recommendedNegative=negatives.has(trait.label);
     const tooltip=[show(trait.label),used?tr("已装入","Equipped"):'',rank?tr('社区正面推荐第 '+rank+' 档','Community positive tier '+rank):'',recommendedNegative?tr("社区推荐负面","Community-recommended negative"):'',fused?tr("融合词条","Spliced trait"):''].filter(Boolean).join(' · ');
-    const icons=(fused?'🧬':'')+(rank?'⭐'.repeat(4-rank):'')+(recommendedNegative?'🟣':'');
+    const icons=(rank?'⭐'.repeat(4-rank):'')+(recommendedNegative?'🟣':'')+(fused?'🧬':'');
     return `<button type="button" class="riven-attribute-card ${used?'equipped':''}" draggable="${!used&&!globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches}" data-trait-id="${esc(trait.id)}"${rank?' data-community-positive':''} title="${esc(tooltip)}" aria-label="${esc(tooltip)}"${used?' disabled':''}><span class="riven-attribute-name">${damageIcon(trait.label)}${esc(show(trait.label))}</span>${icons?`<span class="riven-attribute-icons" aria-hidden="true">${icons}</span>`:''}</button>`;
    }).join('')||tr('<p class="riven-note">没有匹配的可用属性。</p>','<p class="riven-note">No eligible attributes match.</p>');
    const excluded=data.families[weapon.family].traits.filter(t=>!eligible(t,weapon,negative));
