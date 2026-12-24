@@ -1,21 +1,26 @@
-# Tenno Arsenal
+[![穿着白金战甲的呆萌猫在飞船里轻点星图，身旁飘着一张紫卡](images/about/damer-star-chart.webp)](https://qinnshou.github.io/)
 
-Warframe 世界状态、仲裁时间表与裂罅工具。
+<h1 align="center">呆萌猫战甲信息库 · Damer Database</h1>
 
-- [首页](https://qinnshou.github.io/)
-- [裂罅工具](https://qinnshou.github.io/rivens.html)
-- [实时情报](https://qinnshou.github.io/world.html)
+<p align="center">
+  给 Warframe 玩家的随身星图。查轮换、挑任务，也帮你看看刚洗出的那张紫卡。<br>
+  <a href="https://qinnshou.github.io/"><strong>打开信息库</strong></a>　·　<a href="https://qinnshou.github.io/en/">English</a>
+</p>
 
-## 许可与第三方声明 · License and third-party notices
+### 今天刷点什么？
 
-© 2026 QinnShou · [CC BY-NC 4.0](LICENSE)
+- [仲裁时间表](https://qinnshou.github.io/world.html)　下一场在哪儿开？看看任务类型和评级，再决定要不要等。
+- [虚空裂缝](https://qinnshou.github.io/world.html?view=fissures)　挑个合适的任务开遗物，顺手看一眼还剩多久。
+- [开放世界周期](https://qinnshou.github.io/world.html?view=cycles)　夜灵平原还有多久天黑？出发前先对个表。
 
-本站有权授权的原创代码、界面设计及文字允许非商业性复制、修改和公开部署。公开分享时须署名、保留许可信息并注明改动。本站品牌使用权、第三方代码、数据和游戏素材不在授权范围内。
+### 这张紫卡洗得怎么样？
 
-[本站许可与协议全文](https://qinnshou.github.io/about.html#about-license) · [第三方许可与署名](https://qinnshou.github.io/about.html#about-third-party)
+把截图拖进[裂罅工具](https://qinnshou.github.io/rivens.html)，就能对照武器的词条范围。截图识别在浏览器本地完成。想看武器最近是涨是跌，可以翻翻[倾向性调整记录](https://qinnshou.github.io/riven-disposition.html)。
 
-Original code, interface design and text that QinnShou has the right to license may be copied, modified and publicly deployed for noncommercial purposes. Give credit, retain license notices and indicate changes when sharing. Branding rights, third-party code, data and game assets are excluded.
+---
 
-[Site license and full terms](https://qinnshou.github.io/en/about.html#about-license) · [Third-party licenses and credits](https://qinnshou.github.io/en/about.html#about-third-party)
+[更新日志](https://qinnshou.github.io/about.html#about-changelog) · [数据来源](https://qinnshou.github.io/about.html#about-sources) · [第三方署名](https://qinnshou.github.io/about.html#about-third-party) · [License & credits](https://qinnshou.github.io/en/about.html#about-license)
+
+© 2026 QinnShou · [CC BY-NC 4.0](LICENSE) 适用于本站有权授权的原创代码、界面设计与文字。分享或改编请署名、保留许可并注明改动。品牌、第三方代码、数据及游戏素材除外。[完整条款](https://qinnshou.github.io/about.html#about-license)
 
 Warframe © Digital Extremes Ltd. This unofficial fan project is not affiliated with or endorsed by Digital Extremes.
