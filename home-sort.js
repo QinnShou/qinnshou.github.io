@@ -9,8 +9,7 @@
     ['live', root.querySelector('section[aria-labelledby="dashboard-live-title"]'), t('仲裁','Arbitration')],
     ['fissures', document.getElementById('dashboard-fissures-fold'), t('虚空裂缝','Void Fissures')],
     ['operations', document.getElementById('dashboard-operations-fold'), t('入侵','Invasions')],
-    ['weekly', root.querySelector('section[aria-labelledby="dashboard-weekly-title"]'), t('本周任务','This Week')],
-    ['dispatch', document.getElementById('dashboard-dispatch-fold'), t('每日与每周','Daily & Weekly')],
+    ['weekly', root.querySelector('section[aria-labelledby="dashboard-weekly-title"]'), t('每日与每周','Daily & Weekly')],
     ['market', root.querySelector('section[aria-labelledby="dashboard-market-title"]'), t('商人','Vendors')],
     ['kuva', root.querySelector('section[aria-labelledby="dashboard-kuva-title"]'), t('本周赤毒获取源','Kuva This Week')],
     ['rotations', root.querySelector('section[aria-labelledby="dashboard-rotation-title"]'), t('武器与战甲轮换','Weapon & Warframe Rotations')],
@@ -200,4 +199,185 @@
     if (Array.isArray(value)) right = value;
   } catch {}
   arrange(cards(),right);
+
+  // Keep handles and ordering on stable slots when mission data refreshes.
+  const tasks = document.getElementById('dashboard-tasks');
+  const taskKey = 'tenno-dashboard-task-order-v1';
+  const order = () => [...tasks.children].map(el => el.dataset.task);
+  const defaults = order();
+  try {
+    const savedTasks = JSON.parse(localStorage.getItem(taskKey));
+    if (Array.isArray(savedTasks)) {
+      const ids = new Set([...savedTasks.filter(id => defaults.includes(id)), ...defaults]);
+      for (const id of ids) tasks.append(tasks.querySelector('[data-task="'+id+'"]'));
+    }
+  } catch {}
+  const hiddenKey = 'tenno-dashboard-hidden-tasks-v1';
+  const visibleTasks = () => [...tasks.children].filter(slot => !slot.hidden);
+  const hiddenIds = new Set();
+  try {
+    const ids = JSON.parse(localStorage.getItem(hiddenKey));
+    if (Array.isArray(ids)) for (const id of ids) if (defaults.includes(id)) hiddenIds.add(id);
+  } catch {}
+  function taskGroup(name,title) {
+    const group = document.createElement('details');
+    group.className = 'task-group task-'+name;
+    const summary = document.createElement('summary');
+    const count = document.createElement('span');
+    summary.append(title,count);
+    group.append(summary);
+    return {group,summary,update(rows) {
+      group.hidden = !rows.length;
+      if (!rows.length) group.open = false;
+      count.textContent = String(rows.length);
+      if (rows.length !== group.childElementCount-1 || rows.some((row,i) => group.children[i+1] !== row)) {
+        group.replaceChildren(summary,...rows);
+      }
+    }};
+  }
+  const completed = taskGroup('completed',t('已完成','Completed'));
+  const hidden = taskGroup('hidden',t('已隐藏','Hidden'));
+  tasks.after(completed.group,hidden.group);
+  const restoreButtons = new Map();
+  const checkFor = slot => slot.querySelector('input[type=checkbox]');
+  function renderGroups() {
+    const skipped = [], done = [];
+    for (const slot of tasks.children) {
+      const skip = hiddenIds.has(slot.dataset.task);
+      slot.hidden = skip || !!checkFor(slot)?.checked;
+      if (!slot.hidden) continue;
+      const button = restoreButtons.get(slot);
+      button.lastElementChild.textContent = skip ? t('恢复','Restore') : t('撤销完成','Undo');
+      (skip ? skipped : done).push(button);
+    }
+    completed.update(done);
+    hidden.update(skipped);
+  }
+  function setHidden(slot,skip) {
+    if (skip) hiddenIds.add(slot.dataset.task);
+    else hiddenIds.delete(slot.dataset.task);
+    renderGroups();
+    try { localStorage.setItem(hiddenKey,JSON.stringify([...hiddenIds])); }
+    catch { announce.textContent = t('浏览器未保存隐藏设置','Could not save hidden tasks in this browser'); }
+  }
+  for (const slot of [...tasks.children]) {
+    const label = slot.querySelector('h3').textContent;
+    const handle = grid.querySelector('.dashboard-sort-handle').cloneNode(true);
+    handle.className = 'task-handle';
+    handle.setAttribute('aria-label',t('移动'+label+'，使用上下键调整顺序','Move '+label+' with the up and down arrows'));
+    const hide = document.createElement('button');
+    hide.type = 'button';
+    hide.className = 'task-hide';
+    hide.title = t('我不打这个，隐藏','I skip this mission. Hide it');
+    hide.setAttribute('aria-label',t('隐藏'+label,'Hide '+label));
+    hide.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>';
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    const action = document.createElement('span');
+    restore.append(label,action);
+    restoreButtons.set(slot,restore);
+    hide.addEventListener('click', () => {
+      const visible = visibleTasks();
+      const index = visible.indexOf(slot);
+      const next = visible[index+1] || visible[index-1];
+      announce.textContent = t('已隐藏'+label,label+' hidden');
+      setHidden(slot,true);
+      (next?.querySelector('.task-hide') || hidden.summary).focus({preventScroll:true});
+    });
+    restore.addEventListener('click', () => {
+      if (hiddenIds.has(slot.dataset.task)) setHidden(slot,false);
+      else checkFor(slot).click();
+      announce.textContent = t('已恢复'+label,label+' restored');
+      // A previously hidden task may also have been marked complete before the split.
+      (slot.hidden ? completed.summary : hide).focus();
+    });
+    slot.prepend(hide,handle);
+    function commit(before) {
+      // Reorder only visible positions, keeping hidden tasks at their saved indices.
+      if (before.some(item => item.hidden)) {
+        const visible = visibleTasks();
+        tasks.replaceChildren(...before.map(item => item.hidden ? item : visible.shift()));
+      }
+      announce.textContent = t(label+'已移动',label+' moved');
+      try { localStorage.setItem(taskKey,JSON.stringify(order())); }
+      catch { announce.textContent = t('浏览器未保存排序','Could not save the task order in this browser'); }
+    }
+    handle.addEventListener('keydown', e => {
+      if (!['ArrowUp','ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      const down = e.key === 'ArrowDown';
+      const visible = visibleTasks();
+      const target = visible[visible.indexOf(slot) + (down ? 1 : -1)];
+      if (!target) return;
+      const before = [...tasks.children];
+      tasks.insertBefore(slot, down ? target.nextElementSibling : target);
+      commit(before);
+      handle.focus();
+    });
+    handle.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      tasks.setPointerCapture(e.pointerId);
+      const original = [...tasks.children];
+      // Use the initial positions so live updates and expanded details cannot move drop targets.
+      const visible = visibleTasks();
+      const start = visible.indexOf(slot);
+      const initialScroll = window.scrollY;
+      const targets = visible.map((el,index) => {
+        const rect = el.getBoundingClientRect();
+        return {el, threshold:index < start ? rect.bottom - 16 : rect.top + 16};
+      }).filter(target => target.el !== slot);
+      let y = e.clientY, frame, moving = false;
+      function reorder() {
+        const position = y + window.scrollY - initialScroll;
+        const next = targets.find(target => position < target.threshold)?.el || null;
+        const current = visibleTasks();
+        if ((current[current.indexOf(slot)+1] || null) !== next) tasks.insertBefore(slot,next);
+        const delta = y < 48 ? -10 : y > innerHeight-48 ? 10 : 0;
+        if (delta) {
+          window.scrollBy(0,delta);
+          frame = requestAnimationFrame(reorder);
+        }
+      }
+      function move(event) {
+        if (event.pointerId !== e.pointerId) return;
+        y = event.clientY;
+        if (!moving && Math.abs(y-e.clientY)<5) return;
+        moving = true;
+        slot.classList.add('is-sorting');
+        cancelAnimationFrame(frame);
+        reorder();
+      }
+      function finish(event) {
+        if (event.pointerId !== e.pointerId) return;
+        cancelAnimationFrame(frame);
+        tasks.removeEventListener('pointermove',move);
+        tasks.removeEventListener('lostpointercapture',finish);
+        tasks.removeEventListener('pointercancel',finish);
+        slot.classList.remove('is-sorting');
+        if (!moving) return;
+        if (event.type === 'pointercancel') tasks.replaceChildren(...original);
+        else commit(original);
+      }
+      tasks.addEventListener('pointermove',move);
+      tasks.addEventListener('lostpointercapture',finish);
+      tasks.addEventListener('pointercancel',finish);
+    });
+  }
+  tasks.addEventListener('task-state',renderGroups);
+  tasks.addEventListener('change',event => {
+    if (!event.target.matches('input[type=checkbox]')) return;
+    const slot = event.target.closest('[data-task]');
+    const focused = slot.contains(document.activeElement);
+    const visible = visibleTasks();
+    const index = visible.indexOf(slot);
+    renderGroups();
+    if (!event.target.checked) return;
+    const label = slot.querySelector('h3').textContent;
+    announce.textContent = t(label+'已完成',label+' completed');
+    if (focused) {
+      const next = visible[index+1] || visible[index-1];
+      (next && checkFor(next) || completed.summary).focus({preventScroll:true});
+    }
+  });
+  renderGroups();
 })();

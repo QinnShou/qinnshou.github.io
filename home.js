@@ -369,15 +369,40 @@
     const key=JSON.stringify([sortie,archon]);
     if (key===dispatchKey) return;
     dispatchKey=key;
-    const chain=(id,title,event)=>compactEntry(id,title,event?.boss || '',
-      event ? endTime(event.end) : t('暂无任务','No missions'),
-      event?.maps?.length ? event.maps.map((task,i)=>row(
-        (i+1)+'. '+missionName(task.type),[place(task.place),task.modifier].filter(Boolean).join(' · ')
-      )) : [empty(t('当前无任务','No current missions'))]);
-    replaceEntries($('dispatch'),[
-      chain('sortie',t('每日突击','Daily Sortie'),sortie),
-      chain('archon',t('执刑官猎杀','Archon Hunt'),archon)
-    ]);
+    for (const [id,event] of [['sortie',sortie],['archon',archon]]) {
+      const card=$(id);
+      const title=card.querySelector('h3');
+      const heading=node('div','dashboard-weekly-heading',[title]);
+      if (!event) {
+        card.replaceChildren(heading,node('p','dashboard-weekly-note',
+          event===undefined ? t('暂时无法获取官方数据','Could not fetch official data') : t('暂无任务','No missions')));
+        continue;
+      }
+      const check=node('input');
+      check.type='checkbox';
+      const storageKey='tenno-'+id+'-done';
+      try { check.checked=localStorage.getItem(storageKey)===String(event.end); } catch {}
+      const label=node('label','dashboard-alert-check',[check,t('完成','Done')]);
+      check.addEventListener('change',()=>{
+        try { localStorage.setItem(storageKey,check.checked ? String(event.end) : ''); }
+        catch { label.title=t('浏览器未保存勾选状态','Could not save this selection in your browser'); }
+      });
+      heading.append(label);
+      const info=node('div','task-meta',[event.boss || '',endTime(event.end)]);
+      const stages=node('ol','dashboard-research-stages');
+      const details=node('details','task-details');
+      details.open=!!card.querySelector('details[open]');
+      const summary=node('summary','',[info,stages]);
+      summary.setAttribute('aria-label',title.textContent+t('任务详情',' mission details'));
+      details.append(summary);
+      for (const task of event.maps || []) {
+        stages.append(node('li','',missionName(task.type)));
+        details.append(node('p','',[missionName(task.type),place(task.place),task.modifier].filter(Boolean).join(' · ')));
+      }
+      card.replaceChildren(heading,stages.childElementCount ? details :
+        node('p','dashboard-weekly-note',t('当前无任务','No current missions')));
+    }
+    $('tasks').dispatchEvent(new Event('task-state'));
   }
   function renderMarket(trader, deal, time) {
     const key=JSON.stringify([trader,deal,trader && trader.start<=time]);
@@ -449,7 +474,8 @@
       dashboardWeekly.render(snapshot?.conquests);
       $('status').textContent=snapshot ? t('同步失败 · 保留 ','Sync failed · Showing data from ')+clock(snapshot.time)+t(' 的数据','') : t("官方数据暂不可用 · 每分钟重试","Official data unavailable. Retrying every minute.");
       if (!snapshot) {
-        for (const id of ['alerts','dispatch','operations','market']) $(id).replaceChildren(empty(t("暂时无法获取官方数据","Could not fetch official data")));
+        renderDispatch();
+        for (const id of ['alerts','operations','market']) $(id).replaceChildren(empty(t("暂时无法获取官方数据","Could not fetch official data")));
       }
     } finally {
       pending=false;
@@ -492,7 +518,7 @@
     if (snapshot || !$('refresh').disabled) renderFissures(snapshot?.fissures,time);
     for (const [timer,end] of fissureTimers) timer.textContent=countdown(end-time);
   }
-  for (const id of ['dispatch-fold','fissures-fold','operations-fold']) {
+  for (const id of ['fissures-fold','operations-fold']) {
     const details=$(id);
     const key='tenno-dashboard-fold-'+id;
     try {

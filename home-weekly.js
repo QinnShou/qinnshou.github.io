@@ -1,6 +1,5 @@
 const dashboardWeekly = (() => {
   const {t, isEn, locale, href, term, zoneTime, timeLeft} = globalThis.WFWorldLocale;
-  const section = document.getElementById('dashboard-research');
   const icebind = document.getElementById('dashboard-icebind-done');
   const icebindStatus = document.getElementById('dashboard-icebind-status');
   const icebindKey = 'tenno-icebind-week';
@@ -45,17 +44,17 @@ const dashboardWeekly = (() => {
   plus.setAttribute('aria-label',t('增加一个铃','Add one Cryobell'));
   const bells = element('output');
   const counter = element('div','','icebind-counter');
-  const done = element('span');
-  icebind.parentElement.replaceChildren(icebind,done);
-  counter.append(minus,bells,plus,icebind.parentElement);
-  icebindStatus.parentElement.after(counter);
+  counter.append(minus,bells,plus);
+  icebindStatus.after(counter);
   let icebindWeek, remaining, previous;
   function showBells() {
     bells.textContent = t('铃 ','Cryobells ')+remaining+' / 9';
     minus.disabled = remaining===0;
     plus.disabled = remaining===9;
-    icebind.checked = remaining===0;
-    done.textContent = remaining===0 ? t('已完成','Completed') : t('全部完成','Finish all');
+    if (icebind.checked !== (remaining===0)) {
+      icebind.checked = remaining===0;
+      icebind.dispatchEvent(new Event('task-state',{bubbles:true}));
+    }
   }
   function setBells(n) {
     if (n===0 && remaining>0) previous=remaining;
@@ -90,8 +89,88 @@ const dashboardWeekly = (() => {
   syncIcebind();
   setInterval(syncIcebind, 1000);
 
+  // IDs match the game's StickerNN textures. Reserve mission-specific picks before fallbacks.
+  const pix = {
+    20: [t('爆发四散！','Fly, Fly!'),t('敌人有机会掉落手雷。投向地狱净化器可立即清除感染。','Enemies can drop grenades. Throw one at a Hell-Scrubber to clear the infection instantly.')],
+    11: [t('氩套餐 #2','Argon Combo #2'),t('弱点击杀提高费洛蒙腺体的掉落几率。交给卡利莫斯可加快搜寻。','Weak point kills improve Pherogland drops. Bring them to Kalymos to speed up the search.')],
+    15: [t('汉堡节','Burgerfest'),t('拾取敌人掉落的氩汉堡盒，为附近的队友和防御目标回血。','Pick up dropped Argon Burger boxes near the defense target to heal it and nearby allies.')],
+    14: [t('叫醒服务','Wakeup Call'),t('从装备轮盘取出装好弹药的热熔火箭炮，攻击坦克。','Deploy a loaded Thermian RPG from the Gear Wheel to attack the tank.')],
+    21: [t('屏息凝神','Breathless'),t('抵抗浓雾中的毒气和毒素。拾取生命球可延长抗性时间。','Resist Gas and Toxin in Dense Fog. Collect Health Orbs to extend the protection.')],
+    17: [t('高分','Hi-Score'),t('击杀累积分数，达到分数目标可获得额外复活次数。弱点击杀得分更高。','Earn extra revives by scoring kills. Weak point kills give more points.')],
+    16: [t('众星捧月', "Spinnin' Around"),t('弱点击杀生成环绕你的粒子，减少受到的伤害。','Weak point kills build up orbiting particles that reduce incoming damage.')],
+    12: [t('千里冰封','XL Frosty'),t('为主要和次要武器增加冰冻伤害。','Adds Cold damage to primary and secondary weapons.')]
+  };
+  function recommendPix(stages) {
+    const byMission = {MT_SURVIVAL:20, MT_ENDLESS_CAPTURE:11, MT_DEFENSE:15, MT_ASSASSINATION:14, MT_EXTERMINATION:17};
+    const used = new Set();
+    const picks = stages.map(stage => {
+      const fog = list(stage.difficulties).some(d => d.deviation==='EfervonFog' || list(d.risks).includes('EfervonFog'));
+      const id = fog && !used.has(21) ? 21 : byMission[stage.missionType];
+      if (!id || used.has(id)) return null;
+      used.add(id);
+      return id;
+    });
+    return picks.map(id => {
+      if (id) return id;
+      const fallback = [17,16,12].find(key => !used.has(key));
+      used.add(fallback);
+      return fallback;
+    });
+  }
+
+  const tip = element('div','','pix-tip');
+  tip.id = 'pix-tip';
+  tip.setAttribute('role','tooltip');
+  tip.hidden = true;
+  document.body.append(tip);
+  let activePix;
+  function closePix() {
+    activePix?.removeAttribute('aria-describedby');
+    activePix = null;
+    tip.hidden = true;
+  }
+  document.addEventListener('pointerdown',e => {
+    if (activePix && !activePix.contains(e.target)) closePix();
+  });
+  document.addEventListener('keydown',e => { if (e.key==='Escape') closePix(); });
+  function positionPix() {
+    if (!activePix) return;
+    const rect = activePix.getBoundingClientRect();
+    if (!rect.width || rect.bottom < 0 || rect.top > innerHeight) return closePix();
+    const x = rect.left + (rect.width-tip.offsetWidth)/2;
+    tip.style.left = Math.max(8,Math.min(x,innerWidth-tip.offsetWidth-8))+'px';
+    tip.style.top = (rect.top > tip.offsetHeight+12 ? rect.top-tip.offsetHeight-8 : rect.bottom+8)+'px';
+  }
+  window.addEventListener('scroll',positionPix,{passive:true});
+  window.addEventListener('resize',closePix);
+
+  function sticker(id,mission) {
+    const [name,description] = pix[id];
+    const button = element('button','','pix-sticker');
+    button.type = 'button';
+    button.setAttribute('aria-label',t(mission+'推荐贴纸，'+name,'Recommended Peely Pix for '+mission+', '+name));
+    const img = element('img');
+    img.alt = '';
+    img.draggable = false;
+    img.src = '/images/peely-pix/'+id+'.webp';
+    button.append(img);
+    function show() {
+      closePix();
+      activePix = button;
+      tip.replaceChildren(element('strong',name),element('span',description));
+      tip.hidden = false;
+      button.setAttribute('aria-describedby',tip.id);
+      positionPix();
+    }
+    button.onpointerenter = e => { if (e.pointerType==='mouse') show(); };
+    button.onpointerleave = e => { if (e.pointerType==='mouse' && activePix===button) closePix(); };
+    button.onfocus = () => { if (button.matches(':focus-visible')) show(); };
+    button.onblur = () => { if (activePix===button) closePix(); };
+    button.onclick = e => { if (e.pointerType==='touch' && activePix===button) closePix(); else show(); };
+    return button;
+  }
+
   function researchCard(type, row) {
-    const card = element('section', '', 'dashboard-group');
     const hero = element('div', '', 'dashboard-weekly-hero ' + (type.id === 'CT_LAB' ? 'weekly-deep' : 'weekly-temporal'));
     const heading = element('div', '', 'dashboard-weekly-heading');
     heading.append(element('h3', type.name));
@@ -108,24 +187,36 @@ const dashboardWeekly = (() => {
     const timer = setInterval(() => {
       if (!checkbox.isConnected) { clearInterval(timer); return; }
       const current = week();
-      if (current !== selectedWeek) { selectedWeek = current; checkbox.checked = read(key) === String(current); }
+      if (current !== selectedWeek) {
+        selectedWeek = current;
+        checkbox.checked = read(key) === String(current);
+        checkbox.dispatchEvent(new Event('task-state',{bubbles:true}));
+      }
     }, 1000);
-    checkLabel.append(checkbox, document.createTextNode(t("本周已完成","Completed this week")));
+    checkLabel.append(checkbox, document.createTextNode(t("完成","Done")));
     heading.append(checkLabel);
     hero.append(heading);
-    card.append(hero);
     if (!row) {
       hero.append(element('p', t("暂时无法获取本周轮换。","This week’s rotation is unavailable."), 'dashboard-weekly-note'));
-      return card;
+      return hero;
     }
     const stages = list(row.Missions);
     const stageList = element('ol', '', 'dashboard-research-stages');
-    for (const stage of stages) {
-      stageList.append(element('li', term(missions[stage.missionType]) || stage.missionType || t("任务类型待确认","Mission type unconfirmed")));
-    }
+    const picks = type.id==='CT_HEX' ? recommendPix(stages) : null;
+    stages.forEach((stage,index) => {
+      const mission = term(missions[stage.missionType]) || stage.missionType || t("任务类型待确认","Mission type unconfirmed");
+      const item = element('li',mission);
+      if (mission==='传承种收割') {
+        const words = element('span');
+        words.append(element('span','传承种','pix-word'),element('span','收割','pix-word'));
+        item.replaceChildren(words);
+      }
+      if (picks) item.append(sticker(picks[index],mission));
+      stageList.append(item);
+    });
     hero.append(stageList);
 
-    return card;
+    return hero;
   }
 
   function validRows(conquests) {
@@ -146,8 +237,12 @@ const dashboardWeekly = (() => {
     if (fresh.some(Boolean)) write(researchKey, JSON.stringify(active.filter(Boolean)));
     const signature = JSON.stringify(active);
     if (signature === rendered) return;
+    closePix();
     rendered = signature;
-    section.replaceChildren(...types.map((type,index) => researchCard(type, active[index])));
+    types.forEach((type,index) => {
+      document.getElementById('dashboard-'+type.id).replaceChildren(researchCard(type, active[index]));
+    });
+    document.getElementById('dashboard-tasks').dispatchEvent(new Event('task-state'));
   }
 
   render();

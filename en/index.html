@@ -14,13 +14,13 @@
   <link rel="stylesheet" href="/arbitration/time/reminders.css?v=20261220">
   <script type="module" src="/arbitration/time/reminders.js?v=4"></script>
   <link rel="stylesheet" href="/shell.css?v=soft-cards-1">
-  <link rel="stylesheet" href="/home.css?v=ve-tint-1">
+  <link rel="stylesheet" href="/home.css?v=pix-1">
   <script defer src="/world-cycles.js?v=cycle-art-1"></script>
-  <script defer src="/home-weekly.js?v=kuva-3"></script>
+  <script defer src="/home-weekly.js?v=pix-1"></script>
   <script defer src="/static-world-state.js?v=20261219-i18n1"></script>
   <script defer src="/cycle-wildlife.js?v=cycles-1"></script>
-  <script defer src="/home.js?v=ve-tint-1"></script>
-  <script defer src="/home-sort.js?v=cycles-1"></script>
+  <script defer src="/home.js?v=tasks-3"></script>
+  <script defer src="/home-sort.js?v=tasks-3"></script>
   <script defer src="/rotation-stats.js?v=2025-1"></script>
   <script defer src="/rotation-art-assets.js?v=1"></script>
   <script defer src="/rotation-item.js?v=rotation-art-1"></script>
@@ -102,24 +102,25 @@
       </div>
       <div class="dashboard-column">
         <section aria-labelledby="dashboard-weekly-title">
-          <div class="dashboard-section-heading"><h2 id="dashboard-weekly-title">This Week</h2></div>
-          <div class="dashboard-panel">
-            <div id="dashboard-research"><p class="dashboard-empty">Loading Archimedea rotation…</p></div>
-            <div class="dashboard-group dashboard-icebind dashboard-weekly-hero weekly-icebind">
-              <div>
-                <h3>The Icebind</h3>
-                <p id="dashboard-icebind-status" class="dashboard-weekly-note" aria-live="polite"></p>
+          <div class="dashboard-section-heading"><h2 id="dashboard-weekly-title">Daily &amp; Weekly</h2></div>
+          <div class="dashboard-panel" id="dashboard-tasks">
+            <div data-task="sortie"><div id="dashboard-sortie" class="dashboard-weekly-hero weekly-sortie"><h3>Daily Sortie</h3></div></div>
+            <div data-task="archon"><div id="dashboard-archon" class="dashboard-weekly-hero weekly-archon"><h3>Archon Hunt</h3></div></div>
+            <div data-task="deep"><div id="dashboard-CT_LAB"></div></div>
+            <div data-task="temporal"><div id="dashboard-CT_HEX"></div></div>
+            <div data-task="icebind">
+              <div class="dashboard-icebind dashboard-weekly-hero weekly-icebind">
+                <div class="dashboard-weekly-heading">
+                  <h3>The Icebind</h3>
+                  <label class="dashboard-alert-check">
+                    <input type="checkbox" id="dashboard-icebind-done" aria-describedby="dashboard-icebind-status">Done
+                  </label>
+                </div>
+                  <p id="dashboard-icebind-status" class="dashboard-weekly-note" aria-live="polite"></p>
               </div>
-              <label class="dashboard-alert-check">
-                <input type="checkbox" id="dashboard-icebind-done" aria-describedby="dashboard-icebind-status">Completed this week
-              </label>
             </div>
           </div>
         </section>
-        <details class="dashboard-fold" id="dashboard-dispatch-fold">
-          <summary class="dashboard-section-heading"><h2>Daily &amp; Weekly</h2></summary>
-          <div class="dashboard-panel" id="dashboard-dispatch"><p class="dashboard-empty">Loading missions…</p></div>
-        </details>
         <section aria-labelledby="dashboard-market-title">
           <div class="dashboard-section-heading"><h2 id="dashboard-market-title">Vendors</h2></div>
           <div class="dashboard-panel">

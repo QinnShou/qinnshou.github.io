@@ -306,8 +306,40 @@
 .dashboard-sort-item .dashboard-group:where(:not(.dashboard-weekly-hero)) {padding:12px 0}
 .dashboard-sort-item .dashboard-section-heading {margin-bottom:12px}
 .dashboard-sort-item > .dashboard-fold > summary {margin-bottom:0}
-#dashboard-research .dashboard-group {padding:0 0 12px}
-#dashboard-research .dashboard-group + .dashboard-group {padding-top:12px}
+section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
+#dashboard-tasks [data-task] {position:relative;min-width:0}
+#dashboard-tasks .is-sorting {opacity:.72;outline:2px dashed var(--accent);outline-offset:-2px;border-radius:12px}
+#dashboard-tasks:has([data-task]:not([hidden])):has(~ .task-group:not([hidden])) {margin-bottom:12px}
+.task-group button {
+  display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;
+  font:inherit;font-size:14px;color:inherit;background:none;border:0;border-top:1px solid var(--line);
+  cursor:pointer;padding:6px 0;box-shadow:none;border-radius:0;
+}
+.task-group button span {color:var(--accent)}
+.task-group button:hover {background:var(--hover)}
+#dashboard-icebind-status:empty {display:none}
+
+#dashboard-tasks :is(.task-handle,.task-hide) {
+  position:absolute;top:12px;right:6px;display:grid;place-items:center;width:36px;height:36px;
+  padding:0;border:none;box-shadow:none;border-radius:6px;background:transparent;color:white;
+  cursor:grab;touch-action:none;user-select:none;
+}
+#dashboard-tasks .task-hide {right:42px;cursor:pointer;touch-action:manipulation}
+.task-hide svg,.task-handle svg {filter:drop-shadow(0 1px 2px #000)}
+#dashboard-tasks :is(.task-handle,.task-hide):hover {background:#0b182580}
+#dashboard-tasks .task-handle:active {cursor:grabbing}
+.task-hide:focus-visible,.task-handle:focus-visible,.task-details summary:focus-visible {outline:2px solid white}
+.task-meta {display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;margin-top:4px;font-size:13px}
+.task-details summary {display:grid;gap:18px;cursor:pointer;list-style:none}
+.task-details summary::-webkit-details-marker {display:none}
+.dashboard-weekly-hero .task-details summary:hover li {background:#0b1825e6}
+.task-meta time {display:inline-flex;align-items:center;gap:8px}
+.task-meta time::after {
+  content:'';width:5px;height:5px;border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;transform:rotate(45deg)
+}
+.task-details[open] time::after {transform:rotate(225deg)}
+.task-details p {margin:6px 0 0;padding:6px 9px;background:#0b1825cc;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
 .dashboard-weekly-hero {
   display:flex;flex-direction:column;justify-content:space-between;gap:12px;
   padding:17px 19px;min-height:154px;border-radius:12px;border:1px solid var(--line);
@@ -315,21 +347,54 @@
   background:#0003 center/cover no-repeat;background-blend-mode:multiply;
 }
 .dashboard-weekly-hero h3 {color:inherit;font-size:20px;font-weight:700;text-shadow:inherit}
+.weekly-sortie {background-image:url('/images/weekly/corpus.webp')}
+/* Warframe – Intro to Archon Hunts, www.warframe.com/en/news/intro-to-archon-hunts */
+.weekly-archon {background-image:url('/images/weekly/archon.webp')}
 .weekly-deep {background-image:url('/images/weekly/laboratory-optimized.webp')}
 .weekly-temporal {background-image:url('/images/weekly/mall-optimized.webp')}
+.weekly-temporal:has(.pix-sticker) {gap:56px}
+.weekly-temporal li {position:relative;text-wrap:balance;--tilt:-17deg}
+.weekly-temporal .pix-word {display:inline-block}
+.weekly-temporal li:nth-child(2) {--tilt:21deg}
+.weekly-temporal li:nth-child(2) .pix-sticker {bottom:calc(100% - 3px)}
+.weekly-temporal li:nth-child(3) {--tilt:-12deg}
+.weekly-temporal .pix-sticker {
+  position:absolute;bottom:calc(100% - 7px);right:4%;width:clamp(44px,34%,60px);aspect-ratio:1;
+  display:block;padding:0;border:0;background:none;box-shadow:none;cursor:help;
+}
+.pix-sticker img {
+  display:block;width:100%;height:100%;transform:rotate(var(--tilt));pointer-events:none;
+  filter:drop-shadow(0 2px 2px #0009);
+}
+.pix-sticker:focus-visible {outline:2px solid white;outline-offset:2px}
+.pix-tip {
+  position:fixed;z-index:1000;pointer-events:none;width:min(260px,calc(100vw - 16px));
+  padding:10px 13px;background:var(--panel);color:var(--text);border:1px solid var(--line);
+  border-radius:8px;box-shadow:0 5px 18px #0003;font-size:14px;line-height:1.5;
+}
+.pix-tip[hidden] {display:none}
+.pix-tip strong {display:block;margin-bottom:3px}
+@media(max-width:700px) {
+  .weekly-temporal:has(.pix-sticker) {gap:46px}
+  .weekly-temporal .pix-sticker {width:44px;right:6%;bottom:calc(100% - 3px)}
+  .weekly-temporal li:nth-child(2) .pix-sticker {bottom:100%}
+}
 .weekly-icebind {background-image:url('/images/weekly/icebind-optimized.webp')}
 .dashboard-weekly-hero .dashboard-research-stages {margin:0;gap:8px}
-.dashboard-weekly-hero .dashboard-research-stages li {border:0;background:#0b1825b3;color:#fff;text-align:center;border-radius:6px;padding:8px 3px;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
+.dashboard-weekly-hero .dashboard-research-stages li {display:grid;align-items:center;border:0;background:#0b1825b3;color:#fff;text-align:center;border-radius:6px;padding:8px 3px;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
 .dashboard-weekly-hero .dashboard-research-stages li::before {content:none}
 .dashboard-weekly-hero .dashboard-weekly-note {color:#fff}
 .dashboard-sort-item .dashboard-icebind {margin-top:0}
 @media(max-width:700px) {
   .dashboard-weekly-hero {padding:13px}
+  #dashboard-tasks :is(.task-handle,.task-hide) {top:8px;right:2px}
+  #dashboard-tasks .task-hide {right:38px}
   .dashboard-weekly-hero h3 {font-size:18px}
 }
 .dashboard-research-fold {border-top:0}
-.dashboard-weekly-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.dashboard-weekly-heading .dashboard-alert-check {font-size:13px}
+.dashboard-weekly-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;padding-right:64px}
+.dashboard-weekly-heading h3 {line-height:26px;overflow-wrap:anywhere;text-wrap:balance}
+.dashboard-weekly-heading .dashboard-alert-check {font-size:13px;min-height:26px}
 #dashboard-circuit > p {text-wrap:balance}
 .dashboard-compact-entry + .dashboard-compact-entry,
 #dashboard-teshin {border-top:1px solid var(--line)}
@@ -503,7 +568,7 @@
 .icebind-counter button {background:#101820cc;border:1px solid #ffffff66;border-radius:5px;width:30px;height:30px;text-align:center;font-size:19px}
 .icebind-counter button:disabled {opacity:.5;cursor:default}
 .icebind-counter output {color:#fff;font-size:17px;font-weight:650}
-.icebind-counter label {color:#fff;margin-left:auto;font-size:13px}
+
 .dashboard-sort-item > section > .kuva-total,
 .dashboard-sort-item > section.is-folded > .kuva-total {
   display:flex;justify-content:space-between;align-items:baseline;gap:8px;
@@ -511,7 +576,7 @@
   font-variant-numeric:tabular-nums
 }
 #dashboard-kuva-total {font-size:1.15em;color:var(--accent);font-weight:700}
-#dashboard-kuva details {border-top:1px solid var(--line)}
-#dashboard-kuva summary {cursor:pointer;padding:9px 0;font-size:14px;font-weight:600}
-#dashboard-kuva summary span {margin-left:8px;color:var(--muted);font-variant-numeric:tabular-nums}
-#dashboard-kuva summary:hover {background:var(--hover)}
+#dashboard-kuva details,.task-group {border-top:1px solid var(--line)}
+:is(#dashboard-kuva,.task-group) summary {cursor:pointer;padding:9px 0;font-size:14px;font-weight:600}
+:is(#dashboard-kuva,.task-group) summary span {margin-left:8px;color:var(--muted);font-variant-numeric:tabular-nums}
+:is(#dashboard-kuva,.task-group) summary:hover {background:var(--hover)}
