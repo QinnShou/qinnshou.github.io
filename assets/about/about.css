@@ -70,12 +70,14 @@
 .change-head input:checked+span,.change-head input:not(:checked)~span:last-child {display:none}
 .about-changes {list-style:none;padding:0;margin:0;position:relative;--axis:85px;--gap:16px}
 .about-changes:before {content:"";position:absolute;left:var(--axis);top:20px;bottom:6px;width:1px;background:var(--line)}
-.about-changes li {font-size:var(--size);line-height:1.5;display:grid;grid-template-columns:calc(var(--axis) - var(--gap)) calc(2 * var(--gap)) minmax(0,1fr);align-items:baseline;padding:.39em 0}
+.about-changes li {font-size:var(--size,16px);line-height:1.5;display:grid;grid-template-columns:calc(var(--axis) - var(--gap)) calc(2 * var(--gap)) minmax(0,1fr);align-items:baseline;padding:.39em 0}
 .about-changes time {text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .about-changes i {width:.42em;height:.42em;justify-self:center;transform:translate(.5px,-.13em) rotate(45deg);background:var(--muted);box-shadow:0 0 0 2px var(--bg)}
 .about-changes span {text-wrap:balance;overflow-wrap:anywhere}
 .about-changes b {font-weight:inherit;color:var(--accent);margin-right:.7em}
-.about-changes .milestone {font-weight:700;font-size:calc(var(--size) + 1px)}
+.about-changes .milestone {font-weight:700}
+#change-archive li {--size:max(0px,calc(15px - var(--step) * 1px))}
+#about-changelog:not(:has(input:checked)) #change-archive li:nth-child(n+16) {display:none}
 #change-list li:first-child i,.about-changes .milestone i {background:var(--accent)}
 #change-list li:first-child i {box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent)}
 #change-list li:first-child time {color:var(--accent)}

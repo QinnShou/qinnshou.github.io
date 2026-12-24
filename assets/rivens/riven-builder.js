@@ -766,7 +766,7 @@
   $('riven-fusion-options').addEventListener('input',event=>{if(event.target.dataset.fusionMaterial!==undefined)changeFusionMaterial(event);});
   $('riven-fusion-options').addEventListener('click',event=>{const button=event.target.closest('[data-fusion-polarity]');if(button&&!button.disabled)changeFusionMaterial({target:button});});
   $('riven-attribute-kind').addEventListener('change',paintLibrary);
-  fetch('/riven-community.json?v=20261224').then(r=>r.ok?r.json():null).then(result=>{
+  fetch('/data/rivens/riven-community.json?v=20261224').then(r=>r.ok?r.json():null).then(result=>{
    communityLoaded=true;
    community=result?.entries&&result?.byWeapon?result:null;
    if(weapon){
@@ -777,8 +777,8 @@
    }
    awaitingRecommendation=false;
   }).catch(()=>{communityLoaded=true;awaitingRecommendation=false;if(weapon)paintCommunity();});
-  fetch('/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();paintFusionPlanner();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
-  fetch('/assets.json?v=webp-1').then(r=>r.ok?r.json():{}).then(map=>{assets=map;if(weapon)paintWeapon();}).catch(()=>{});
+  fetch('/data/rivens/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();paintFusionPlanner();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
+  fetch('/data/common/assets.json?v=webp-1').then(r=>r.ok?r.json():{}).then(map=>{assets=map;if(weapon)paintWeapon();}).catch(()=>{});
   function paintWeapon(){const art=assets[weapon.id];$('riven-weapon-art').hidden=!art;if(art)$('riven-weapon-art').src=art;$('riven-weapon-title').textContent=en()?weapon.name:weapon.zh;$('riven-weapon-en').textContent=en()?'':weapon.name;$('riven-variant-label').textContent=show(variantNames[variant(weapon.name)]);}
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){

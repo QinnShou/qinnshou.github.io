@@ -1,5 +1,5 @@
-@import url("/style.css") layer(base);
-@import url("/themes.css") layer(base);
+@import url("/assets/common/style.css") layer(base);
+@import url("/assets/themes/themes.css") layer(base);
 @import url("/arbitration/time/reminders.css?v=20261220");
 
 @import url("/arbitration/time/cards.css?v=2");

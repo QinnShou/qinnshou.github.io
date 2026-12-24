@@ -4,7 +4,7 @@
  const $=id=>document.getElementById(id),search=$('weapon-search'),category=$('weapon-category'),sort=$('weapon-sort');
  let rows,selected='all',order='change';
  try {
-  const response=await fetch('/riven-disposition-data.json');
+  const response=await fetch('/data/rivens/riven-disposition-data.json');
   if(!response.ok)throw Error(response.status);
   rows=await response.json();
  } catch {

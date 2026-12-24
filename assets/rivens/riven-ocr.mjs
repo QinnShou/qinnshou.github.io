@@ -3,13 +3,11 @@ const progress = document.getElementById('riven-ocr-progress');
 const indicator = document.getElementById('riven-ocr-ready');
 const availability = document.getElementById('riven-ocr-availability-text');
 const errorDetail = document.getElementById('riven-ocr-error-detail');
-// The static builder replaces this marker with a shared payload and two script slices.
-const splitScripts = [["shared-75fa0aa0c8d9347a.bin",10154696,"application/octet-stream","shared"],["sdk-f3511b7419c16343.bin",329516,"text/javascript",152682],["worker-cc5ff81a2c9de7d9.bin",1186790,"text/javascript",354021]];
 const assets = [
-  ...(splitScripts || [
-  ['sdk.mjs', 10484212, 'text/javascript'],
-  ['worker.js', 11341486, 'text/javascript'],
-  ]),
+  // Shared WebAssembly and script slices, identical on localhost and Pages.
+  ["shared-75fa0aa0c8d9347a.bin",10154696,"application/octet-stream","shared"],
+  ["sdk-f3511b7419c16343.bin",329516,"text/javascript",152682],
+  ["worker-cc5ff81a2c9de7d9.bin",1186790,"text/javascript",354021],
   ['det-model.txt', 1792000, 'application/octet-stream'],
   ['rec-model.txt', 4526080, 'application/octet-stream'],
   ['ort-wasm-simd-threaded.mjs', 24274, 'text/javascript'],
@@ -36,7 +34,7 @@ const openCache = () => globalThis.caches?.open('tenno-riven-ocr-0.4.2-v1').catc
 
 function readAssets(cache) {
   return Promise.all(assets.map(async ([name, size, type, offset]) => {
-    const url = new URL(`./ocr-v6-tiny/${name}`, import.meta.url).href;
+    const url = new URL(`/ocr-v6-tiny/${name}`, import.meta.url).href;
     const cached = await cache?.match(url).catch(() => undefined);
     if (cached && Number(cached.headers.get('Content-Length')) !== size) {
       await cache.delete(url).catch(() => {});
