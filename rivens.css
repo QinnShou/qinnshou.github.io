@@ -8,7 +8,7 @@
 @media(max-width:1250px){.riven-build-workspace{grid-template-columns:200px minmax(310px,1fr) 260px;gap:16px}.riven-weapon-sidebar{padding:17px 14px}.riven-attribute-library{padding:17px 12px}.riven-slot-select{padding:12px}.riven-slot-select>strong{font-size:13px}.riven-bottom-grid{grid-template-columns:1fr}.riven-heading p{font-size:12px}}
 @media(max-width:1000px){.riven-build-workspace{grid-template-columns:210px minmax(0,1fr)}.riven-attribute-library{grid-column:1/-1;position:static;max-height:none}.riven-attribute-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.riven-build-workspace .riven-attribute-library .riven-note{grid-column:1/-1}.riven-library-controls{justify-content:start}.riven-bottom-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.riven-build-workspace{display:flex;flex-direction:column}.riven-weapon-sidebar,.riven-builder-center,.riven-attribute-library{width:100%;position:static}.riven-weapon-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.riven-weapon-sidebar>.riven-panel-heading,.riven-weapon-sidebar>.riven-weapon-filters,.riven-weapon-sidebar>label,.riven-weapon-sidebar>input,.riven-weapon-sidebar>select,.riven-weapon-sidebar>.riven-note,.riven-weapon-sidebar>.riven-status{grid-column:1/-1}.riven-weapon-sidebar .riven-weapon-filters label{margin-top:0}.riven-weapon-sidebar #riven-weapon{height:134px}.riven-weapon-portrait{margin:0;height:153px}.riven-weapon-portrait img{height:100px}.riven-sidebar-facts{align-content:center}.riven-build-slots{gap:9px}.riven-slot-select{min-height:158px}.riven-build-slot{min-height:158px}.riven-slot-name{font-size:13px}.riven-slot-select>strong{font-size:12px}.riven-bottom-grid{grid-template-columns:1fr}.riven-attribute-list{grid-template-columns:repeat(2,minmax(0,1fr))}.riven-secondary-heading{align-items:start;flex-direction:column;margin-top:24px}.riven-heading h1{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.riven-build-slot,.riven-attribute-card{transition:none}}
+:root[data-motion="off"] {.riven-build-slot,.riven-attribute-card{transition:none}}
 /* Fusion context stays with its installed trait; details expand only on request. */
 .riven-build-slot{display:flex;flex-direction:column}.riven-slot-select{height:auto;flex:1}.riven-slot-fusions{position:relative;z-index:1;margin:0 13px;padding:6px 0;border-top:1px solid var(--line);font-size:11px;line-height:1.5;color:var(--muted)}.riven-fusion-entry{padding:3px 0;overflow-wrap:anywhere}.riven-fusion-entry b{font-weight:500;color:var(--text)}.riven-community-number{display:block;font-size:8px;letter-spacing:1px;color:var(--muted);margin-bottom:10px}.riven-community-positives{display:flex;flex-direction:column;gap:7px}.riven-community-positives>span{display:block;border:1px solid var(--line);border-radius:5px;background:var(--raised);padding:7px 8px;color:var(--accent);font-size:11px;line-height:1.7;overflow-wrap:anywhere}.riven-build-recipes .riven-community-negative{font-size:10px;line-height:1.8;margin:10px 0 0;color:var(--text)}.riven-community-source{display:inline-block;margin-top:13px;font-size:10px;line-height:1.7;color:var(--accent);text-decoration:none}.riven-community-source:hover{text-decoration:underline}#riven-community-reference details{font-size:10px;line-height:1.8;margin-top:12px;color:var(--muted)}#riven-community-reference summary{cursor:pointer;color:var(--accent)}#riven-community-note{border-top:1px solid var(--line);padding-top:12px;font-size:9px;line-height:1.9}
 @media(max-width:700px){.riven-slot-fusions{margin-inline:10px}}
@@ -75,7 +75,7 @@
 .riven-preview-copy ul {list-style:none;padding:0;margin:auto 0;color:#ddc1ee;font-size:clamp(16px,1.6vw,20px);line-height:1.5;font-variant-numeric:tabular-nums}
 .riven-preview-empty,.riven-preview-incomplete {color:#bdabc8;font-size:12px}.riven-preview-incomplete {margin:14px 0 0}
 .riven-preview-footer {display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border:2px solid #7d6590;border-top:0;border-radius:0 0 9px 9px;background:#120e18;color:#ceb0e1;font-size:12px}
-@media(prefers-reduced-motion:reduce){.riven-preview-art img{animation:none;opacity:0}.riven-preview-art img:first-child{opacity:1}}
+:root[data-motion="off"] {.riven-preview-art img{animation:none;opacity:0}.riven-preview-art img:first-child{opacity:1}}
 /* Game UI components mirrored from Overframe; see images/riven-ui/README.md. */
 .riven-preview-card {width:min(100%,360px);min-height:530px;padding:30px 24px 58px;border:0;border-radius:0;background:#0c0a10 url('/images/riven-ui/SilverBackground.png') center / 100% 100% no-repeat;box-shadow:none;overflow:visible}
 .riven-preview-art {height:190px;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 25%,#546077,#243145 46%,#18111f 100%)}
@@ -88,7 +88,7 @@ body {transition:background-color .4s ease}
 .riven-preview-copy {justify-content:flex-start;padding:7px 8px 12px}
 .riven-preview-copy h3 {font-size:clamp(26px,3vw,34px);line-height:1.16;margin:0 0 5px}
 .riven-preview-copy ul {margin:0;color:#c69cde;font-size:clamp(17px,1.7vw,21px);line-height:1.32}
-@media(prefers-reduced-motion:reduce){body{transition:none}}
+:root[data-motion="off"] {body{transition:none}}
 
 /* Reserve room for a larger remove target without covering the slot name. */
 .riven-slot-remove {width:44px;height:44px;right:0;top:0}
@@ -222,7 +222,7 @@ riven-card-frame.playing canvas {display:block}
             radial-gradient(ellipse 41% 50%,#50caffb8,#47b8fc42 65%,transparent);
  opacity:.78;
 }
-@media(prefers-reduced-motion:no-preference){
+:root[data-motion="on"] {
  riven-card-frame.playing ~ .riven-preview-rank:after {animation:riven-rank-glow 1.8s steps(45) infinite alternate}
 }
 @keyframes riven-rank-glow {from{opacity:.55}to{opacity:1}}
@@ -336,7 +336,7 @@ riven-card-frame.playing canvas {display:block}
 @keyframes riven-overall-stamp {0%{opacity:0;transform:scale(2) rotate(-12deg);filter:brightness(1.8)}55%{opacity:1;transform:scale(.88) rotate(2deg);filter:brightness(1.5)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
 .riven-exporting .riven-preview-card,.riven-exporting .riven-review-cat,.riven-exporting .riven-review h3,.riven-exporting .riven-review li,.riven-exporting .riven-review li>strong,.riven-exporting .riven-review-overall,.riven-exporting .riven-review-overall>strong,.riven-exporting .riven-review-meter-fill {animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 .riven-exporting .riven-review-meter-dot {animation:none!important;left:var(--progress)!important}
-@media(prefers-reduced-motion:reduce){.riven-preview-enter .riven-preview-card,.riven-preview-enter .riven-review-cat,.riven-preview-enter .riven-review h3,.riven-preview-enter .riven-review li,.riven-preview-enter .riven-review li>strong,.riven-preview-enter .riven-review-overall,.riven-preview-enter .riven-review-overall>strong,.riven-preview-enter .riven-review-meter-fill,.riven-preview-enter .riven-review-meter-dot{animation:none}}
+:root[data-motion="off"] {.riven-preview-enter .riven-preview-card,.riven-preview-enter .riven-review-cat,.riven-preview-enter .riven-review h3,.riven-preview-enter .riven-review li,.riven-preview-enter .riven-review li>strong,.riven-preview-enter .riven-review-overall,.riven-preview-enter .riven-review-overall>strong,.riven-preview-enter .riven-review-meter-fill,.riven-preview-enter .riven-review-meter-dot{animation:none}}
 .riven-cat-window {flex:none;width:100%;height:90px;margin:0 0 -16px;overflow:hidden}
 .riven-cat-window .riven-review-cat {height:100%;margin:0}
 .riven-review strong.riven-grade-sss {color:#ffe3a1;text-shadow:0 0 5px #ffd784,0 0 14px #f1a93a,0 0 24px #e28b46a6}

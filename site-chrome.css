@@ -48,3 +48,35 @@ body>.site-source-footer {padding-inline:16px}
   header.topbar.site-topbar nav > a,header.topbar.site-topbar nav .intel-menu > a {font-size:12px;padding-inline:2px}
 }
 
+
+header.site-topbar .site-controls {display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+header.site-topbar .site-controls :is(.palette-trigger,.motion-switch,.language-switch) {
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;min-height:36px;margin:0;padding:0;flex:none;
+  border:1px solid var(--control,var(--line));border-radius:6px;background:var(--panel);color:var(--text);cursor:pointer
+}
+header.site-topbar .site-controls :is(.palette-trigger,.motion-switch,.language-switch):hover {border-color:var(--accent)}
+header.site-topbar .site-controls .palette-trigger {background:var(--bg);font:600 12px/1 "Segoe UI",sans-serif}
+.palette-picker {position:relative;display:flex}
+#theme-swatches:not([hidden]) {
+  position:absolute;top:calc(100% + 8px);right:-44px;z-index:5;display:grid;grid-template-columns:repeat(3,44px);
+  gap:8px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 6px 22px #0003
+}
+#theme-swatches button {
+  width:44px;height:44px;padding:0;border:1px solid #8886;border-radius:6px;
+  font:600 13px/1 "Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer
+}
+#theme-swatches button[data-palette=system] {grid-column:1/-1;width:100%;height:34px}
+#theme-swatches button[aria-pressed=true] {outline:2px solid var(--accent);outline-offset:2px}
+#theme-swatches button:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px currentColor}
+.motion-switch svg {width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.motion-switch[aria-pressed=true] .motion-slash {display:none}
+.motion-switch[aria-pressed=false] svg {color:var(--muted)}
+.motion-switch .motion-slash {stroke-width:2.4;filter:drop-shadow(1px -1px var(--panel))}
+@media(max-width:480px){
+  header.site-topbar .site-controls {gap:5px}
+}
+@media(max-width:359px){
+  header.topbar.site-topbar .brand span {display:none}
+}

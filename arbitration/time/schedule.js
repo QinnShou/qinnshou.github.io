@@ -18,7 +18,7 @@ function run(grid, date) {
         : t('当前时间超出排程数据范围','The current time is outside the schedule range');
       document.querySelector('.status-lamp').classList.toggle('is-stale', !valid);
       renderCards(current,next);
-      if (valid && shown !== undefined && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if (valid && shown !== undefined && !(globalThis.TennoMotion||matchMedia('(prefers-reduced-motion: reduce)')).matches)
         document.querySelector('.live-grid').animate([{opacity:.6},{opacity:1}],320);
       shown = hour;
       rail?.draw();

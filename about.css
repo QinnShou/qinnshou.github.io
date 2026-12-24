@@ -33,8 +33,37 @@
 .about-page a {color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.22em}
 .about-page a:hover {text-decoration:underline}
 .about-page a:focus-visible,.about-drawer summary:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
-.change-head {display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
-.change-head strong {font-size:1.3rem}
+.change-head {display:flex;align-items:center;gap:clamp(6px,2vw,12px);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+#about-changelog {padding:16px clamp(8px,2vw,18px) 0;scroll-margin-top:100px}
+.change-head h2 {font-size:1.2rem;margin:0}
+.change-head small {color:var(--muted)}
+#change-more {display:flex;flex-direction:column}
+#change-more summary {order:1;min-height:44px;justify-content:center;font-size:.94rem;font-weight:400;gap:8px;color:var(--accent)}
+#change-more[open] summary span:first-child,#change-more:not([open]) summary span:nth-child(2) {display:none}
+#change-archive {min-height:0;overflow:hidden}
+#change-archive:before {top:0}
+.change-reveal {display:grid;grid-template-rows:0fr;overflow:hidden}
+#change-more[open] .change-reveal {grid-template-rows:1fr}
+:root[data-motion="on"] {
+  /* Keep the native disclosure visible until the last row folds away. */
+  #change-more::details-content {transition:content-visibility .72s allow-discrete}
+  .change-reveal {transition:grid-template-rows .72s cubic-bezier(.75,0,.7,.4)}
+  #change-more[open] .change-reveal {transition-timing-function:cubic-bezier(.3,.6,.25,1)}
+  #change-archive li {
+    opacity:0;transform:translateY(-12px) scale(1.06);transform-origin:var(--axis) center;
+    transition:opacity .3s ease-in,transform .3s ease-in;
+    transition-delay:max(0ms,calc(420ms - var(--step) * 20ms))
+  }
+  #change-more[open] li {
+    opacity:1;transform:none;transition-timing-function:ease-out;
+    transition-delay:calc(var(--step) * 20ms)
+  }
+  /* A closed details element may skip layout until its first expansion. */
+  @starting-style {
+    #change-more[open] .change-reveal {grid-template-rows:0fr}
+    #change-more[open] li {opacity:0;transform:translateY(-12px) scale(1.06)}
+  }
+}
 .change-head label {position:relative;margin-left:auto;background:var(--panel);border:1px solid var(--control);color:var(--accent);padding:10px 13px;font-size:14px;border-radius:6px;cursor:pointer}
 .change-head label:hover,.change-head label:focus-within {outline:2px solid var(--accent)}
 .change-head input {position:absolute;opacity:0;width:1px;height:1px}
@@ -45,12 +74,13 @@
 .about-changes time {text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .about-changes i {width:.42em;height:.42em;justify-self:center;transform:translate(.5px,-.13em) rotate(45deg);background:var(--muted);box-shadow:0 0 0 2px var(--bg)}
 .about-changes span {text-wrap:balance;overflow-wrap:anywhere}
-.about-changes b {font-weight:600;color:var(--accent);margin-right:.7em}
-.about-changes li:first-child {font-weight:600}
-.about-changes li:first-child i,.about-changes li:has(b) i {background:var(--accent)}
-.about-changes li:first-child i {box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent)}
-.about-changes li:first-child time {color:var(--accent)}
-.change-head:has(input:checked)+.about-changes li {font-size:16px}
+.about-changes b {font-weight:inherit;color:var(--accent);margin-right:.7em}
+.about-changes .milestone {font-weight:700;font-size:calc(var(--size) + 1px)}
+#change-list li:first-child i,.about-changes .milestone i {background:var(--accent)}
+#change-list li:first-child i {box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent)}
+#change-list li:first-child time {color:var(--accent)}
+#about-changelog:has(input:checked) li {font-size:16px}
+@media(max-width:420px){.change-head img {display:none}.change-head label {padding:9px 7px}.change-head h2 {font-size:1rem}}
 @media(max-width:600px){
   .about-changes {--axis:60px;--gap:12px}
   .about-changes time {font-size:.85em}

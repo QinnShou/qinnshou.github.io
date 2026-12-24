@@ -1,7 +1,7 @@
 // Both Omega variants use the same two shard tracks in the game UI.
 (() => {
  const root='/images/riven-ui/';
- const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const motion=globalThis.TennoMotion||matchMedia('(prefers-reduced-motion: reduce)');
  const period=1000/30;
  const lightSpeed=.00086*1.2;
  let shared;

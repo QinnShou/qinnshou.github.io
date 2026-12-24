@@ -1,5 +1,5 @@
 (() => {
-  const {t, isEn, locale, href, term, zoneTime, localDateTime, offsetAt, timeLeft} = globalThis.WFWorldLocale;
+  const {t, isEn, locale, href, term, localClock, zoneTime, localDateTime, offsetAt, timeLeft} = globalThis.WFWorldLocale;
   const $ = id => document.getElementById('dashboard-'+id);
   const clock = seconds => localDateTime.format(seconds*1000);
   const now = () => Date.now()/1000;
@@ -469,7 +469,8 @@
       dashboardWeekly.render(data.conquests);
       snapshot=data;
       if (data.loadInvasions) void supplementInvasions(data);
-      $('status').textContent=t('官方镜像','Official feed mirror')+' · '+clock(data.time)+' · '+zoneTime+' ('+offsetAt(data.time*1000)+')';
+      $('status').textContent=t('信息更新时间 ','Last updated ')+localClock.format(data.time*1000);
+      $('status').title=clock(data.time)+' · '+zoneTime+' ('+offsetAt(data.time*1000)+')';
     } catch {
       dashboardWeekly.render(snapshot?.conquests);
       $('status').textContent=snapshot ? t('同步失败 · 保留 ','Sync failed · Showing data from ')+clock(snapshot.time)+t(' 的数据','') : t("官方数据暂不可用 · 每分钟重试","Official data unavailable. Retrying every minute.");
@@ -493,7 +494,7 @@
       updateEarthTime(state);
       const art=worldCycles.artUrl(zone,state.art,time);
       if (card.dataset.art!==art) {
-        if (card.dataset.phase && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (card.dataset.phase && !(globalThis.TennoMotion||matchMedia('(prefers-reduced-motion: reduce)')).matches) {
           const old=node('div','cycle-previous');
           old.style.backgroundImage=card.style.getPropertyValue('--dashboard-art');
           card.prepend(old);

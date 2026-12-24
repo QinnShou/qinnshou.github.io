@@ -110,7 +110,7 @@
       toggle.type = 'button';
       // Match native summary clicks without intercepting links or other controls.
       heading.addEventListener('click', event => {
-        if (!event.target.closest('a, button')) toggle.click();
+        if (!event.target.closest('a, button, .dashboard-sync')) toggle.click();
       });
       let open = true;
       try { open = localStorage.getItem(foldKey) !== 'closed'; } catch {}
