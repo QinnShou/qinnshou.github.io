@@ -31,7 +31,15 @@ async function rivenPreviewPng(preview) {
  }
  const jobs=[];
  originals.forEach((node,index)=>{
-  const copy=copies[index];
+  let copy=copies[index];
+  // cloneNode does not preserve the bitmap of a live canvas.
+  if(node.matches('riven-card-frame canvas')){
+   if(getComputedStyle(node).display==='none'){copy.remove();return;}
+   const snapshot=new Image();
+   snapshot.src=node.toDataURL();
+   copy.replaceWith(snapshot);
+   copy=snapshot;
+  }
   if(node.matches('#riven-copy-image, #riven-copy-status')){copy.remove();return;}
   const computed=getComputedStyle(node);
   if(node.tagName==='IMG'&&Number(computed.opacity)===0){copy.remove();return;}
@@ -45,7 +53,7 @@ async function rivenPreviewPng(preview) {
     copy.style.width='auto';
     copy.style.height='auto';
    }
-   if(node.matches('.riven-preview-copy li, .riven-preview-footer span')){
+   if(node.matches('.riven-preview-footer span')){
     copy.style.whiteSpace='nowrap';
     copy.style.width='auto';
     copy.style.height='auto';
@@ -58,7 +66,7 @@ async function rivenPreviewPng(preview) {
    const style=getComputedStyle(node,pseudo);
    if(style.content==='none'||style.content==='normal')continue;
    jobs.push(inlineImages(styleText(style)).then(value=>{
-    styles.push(`[data-capture="${index}"]${pseudo}{${value}}`);
+    styles.push(`[data-capture="${index}"]${pseudo}{${value}animation:none;}`);
    }));
   }
  });

@@ -337,7 +337,48 @@
   }
   return null;
  }
+ // Interpolate the two measured layouts in 343px card coordinates.
+ function cardLayout(titleRows,statRows,titleStep,statStep){
+  const extra=(titleRows-1)*titleStep+(statRows-3)*statStep;
+  const t=Math.max(0,Math.min(1,extra/(titleStep+3*statStep)));
+  const mix=(a,b)=>Math.round((a+(b-a)*t)*10)/10;
+  return {
+   height:mix(462.7,466.7),fade:mix(-15,-19),text:mix(-12,-17),
+   badge:mix(104,103)/100,mrX:mix(3,4),footer:mix(-4,-7),
+   box:mix(-2.5,-5.5),rank:mix(-6,-8)
+  };
+ }
+ function observeCard(heading){
+  if(!heading)return;
+  const card=heading.closest('.riven-preview-card'),stats=card.querySelector('ul');
+  const update=()=>{
+   if(!card.offsetWidth)return;
+   const titleStep=parseFloat(getComputedStyle(heading).lineHeight);
+   const statStep=parseFloat(getComputedStyle(stats).lineHeight);
+   const layout=cardLayout(Math.max(1,Math.round(heading.offsetHeight/titleStep)),
+    Math.max(1,Math.round(stats.offsetHeight/statStep)),titleStep,statStep);
+   for(const [name,value] of Object.entries(layout)){
+    const key='--card-'+name;
+    if(card.style.getPropertyValue(key)!==String(value))card.style.setProperty(key,value);
+   }
+  };
+  update();
+  if(typeof ResizeObserver==='undefined')return;
+  const observer=new ResizeObserver(update);
+  observer.observe(heading);
+  observer.observe(stats);
+  return observer;
+ }
+
  function create(data){
+  let cardObserver;
+  function previewLabel(label){
+   if(/Melee/.test(weapon.family)){
+    if(label==='暴击几率')return tr('暴击几率（重击时 x2）','Critical Chance (x2 for Heavy Attacks)');
+    if(label==='射速 / 攻击速度')return tr('攻击速度','Attack Speed');
+   }
+   return show(label);
+  }
   const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let weapon=null,slots=[null,null,null,null],active=0,pool=[],assets={},sourceId=null,community=null,communityLoaded=false,awaitingRecommendation=false,qualities=[50,50,50,50],artCatalog=null;
   const show=label=>R.displayLabel(label,weapon?.family);
@@ -600,7 +641,7 @@
    const chosen=slots.map((trait,index)=>trait?{trait,index}:null).filter(Boolean);
    const layout=layoutFor(slots),art=chosen.map(({trait})=>artFor(trait)).filter(Boolean);
    const frames=art.length?Array.from({length:4},(_,index)=>`<img src="${esc(art[index%art.length])}" alt="" style="--frame:${index}">`).join(''):'';
-   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(displayedValue(trait,layout.layout,index),trait))} ${damageIcon(trait.label)}${esc(show(trait.label))}</li>`).join('');
+   const stats=chosen.map(({trait,index})=>`<li>${esc(R.formatValue(displayedValue(trait,layout.layout,index),trait))} ${damageIcon(trait.label)}${esc(previewLabel(trait.label))}</li>`).join('');
    const builds=community?.entries[community.byWeapon[weapon.id]]?.builds;
    const priorities=builds?communityPriorities(builds,weapon,traitList()):null;
    const negativeLabel=slots[3]?.label;
@@ -608,8 +649,10 @@
    const damagePenalty=!recommendedNegative&&/^(伤害|近战伤害|暴击几率|暴击伤害|多重射击|射速 \/ 攻击速度)$/.test(negativeLabel??'');
    const acceptable=recommendedNegative||/^(变焦|武器后坐力)$/.test(negativeLabel??'');
    const negativeNote=damagePenalty?tr("影响主要输出 · 降一档","Reduces primary damage output · lowers overall grade"):acceptable?tr("可接受","Acceptable"):tr("影响视配装或攻击方式而定","Depends on loadout or attack mode");
-   const ice=chosen.some(({trait})=>trait.id.startsWith('splice:'))?'<span class="riven-ice riven-ice-top" aria-hidden="true"></span><span class="riven-ice riven-ice-bottom" aria-hidden="true"></span>':'';
-   $('riven-preview-content').innerHTML=`<div class="riven-preview-card" data-layout="${layout.layout.id}"><div class="riven-preview-texture" aria-hidden="true"></div><div class="riven-preview-art" aria-hidden="true">${frames}</div>${ice}<span class="riven-drain" aria-label="${tr("容量 18，极性 ","Drain 18, polarity ")}${previewDetails.polarity}">18<i aria-hidden="true" style="--icon:url(/images/polarities/${previewDetails.polarity}.png)"></i></span><div class="riven-preview-copy"><h3><span class="riven-title-weapon">${esc(previewWeaponName)}</span> ${esc(rivenSuffix(slots,qualities))}</h3><ul>${stats||tr('<li class="riven-preview-empty">请先选择属性</li>','<li class="riven-preview-empty">Select attributes first</li>')}</ul>${layout.complete?'':tr('<p class="riven-preview-incomplete">尚未成形 · 数值按当前组合预览</p>','<p class="riven-preview-incomplete">Incomplete · Values are a preview</p>')}</div><div class="riven-preview-footer"><span>${tr("段位 ","MR ")}${previewDetails.rank}</span><span aria-label="${tr("循环 ","Roll count ")}${previewDetails.rolls}${tr(' 次','')}">⟲ ${previewDetails.rolls}</span></div><div class="riven-preview-rank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
+   const ice=chosen.some(({trait})=>trait.id.startsWith('splice:'));
+   const frameType=ice?'ice':'metal';
+   const frameMarkup=`<riven-card-frame aria-hidden="true"><span class="riven-${frameType}-top"></span><span class="riven-${frameType}-bottom"></span></riven-card-frame>`;
+   $('riven-preview-content').innerHTML=`<div class="riven-preview-card" ${ice?'data-ice':''} data-layout="${layout.layout.id}"><div class="riven-preview-texture" aria-hidden="true"></div><div class="riven-preview-art" aria-hidden="true">${frames}</div>${frameMarkup}<span class="riven-drain" aria-label="${tr("容量 18，极性 ","Drain 18, polarity ")}${previewDetails.polarity}">18<i aria-hidden="true" style="--icon:url(/images/polarities/${previewDetails.polarity}.png)"></i></span><div class="riven-preview-copy"><h3><span class="riven-title-weapon">${esc(previewWeaponName)}</span> ${esc(rivenSuffix(slots,qualities))}</h3><ul>${stats||tr('<li class="riven-preview-empty">请先选择属性</li>','<li class="riven-preview-empty">Select attributes first</li>')}</ul>${layout.complete?'':tr('<p class="riven-preview-incomplete">尚未成形 · 数值按当前组合预览</p>','<p class="riven-preview-incomplete">Incomplete · Values are a preview</p>')}</div><div class="riven-preview-footer"><span>${tr("段位 ","MR ")}${previewDetails.rank}</span><span aria-label="${tr("循环 ","Roll count ")}${previewDetails.rolls}${tr(' 次','')}">⟲ ${previewDetails.rolls}</span></div><div class="riven-preview-rank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
    $('riven-quality-review').innerHTML=chosen.map(({trait,index})=>{
     const quality=Number(sliderQuality(qualities[index],index).toFixed(1));
     const negative=index===3;
@@ -637,8 +680,10 @@
     heading.innerHTML=`<span class="riven-title-first">${esc(previewWeaponName)} ${esc(suffix.slice(0,dash+1))}</span><wbr>${esc(suffix.slice(dash+1))}`;
     if(heading.querySelector('.riven-title-first').getBoundingClientRect().width>heading.getBoundingClientRect().width)heading.innerHTML=original;
    }
+   cardObserver?.disconnect();
+   cardObserver=observeCard(heading);
   }
-  function closePreview(){$('riven-preview').hidden=true;$('riven-copy-controls').hidden=true;$('riven-build-slots').hidden=false;document.body.classList.remove('riven-preview-active');$('riven-preview-open').setAttribute('aria-pressed','false');$('riven-preview-open').textContent=tr("预览当前组合的裂罅卡","Preview Riven card");}
+  function closePreview(){cardObserver?.disconnect();$('riven-preview').hidden=true;$('riven-copy-controls').hidden=true;$('riven-build-slots').hidden=false;document.body.classList.remove('riven-preview-active');$('riven-preview-open').setAttribute('aria-pressed','false');$('riven-preview-open').textContent=tr("预览当前组合的裂罅卡","Preview Riven card");}
   function applyCommunityBuild(){
    const builds=community?.entries[community.byWeapon[weapon.id]]?.builds;
    if(!builds)return false;
@@ -733,7 +778,7 @@
    awaitingRecommendation=false;
   }).catch(()=>{communityLoaded=true;awaitingRecommendation=false;if(weapon)paintCommunity();});
   fetch('/riven-art.json').then(r=>r.ok?r.json():null).then(result=>{artCatalog=result;if(weapon){paintSlots();paintFusionPlanner();if($('riven-preview').hidden===false)previewCard(false);}}).catch(()=>{});
-  fetch('/assets.json?v=20261218').then(r=>r.ok?r.json():{}).then(map=>{assets=map;if(weapon)paintWeapon();}).catch(()=>{});
+  fetch('/assets.json?v=webp-1').then(r=>r.ok?r.json():{}).then(map=>{assets=map;if(weapon)paintWeapon();}).catch(()=>{});
   function paintWeapon(){const art=assets[weapon.id];$('riven-weapon-art').hidden=!art;if(art)$('riven-weapon-art').src=art;$('riven-weapon-title').textContent=en()?weapon.name:weapon.zh;$('riven-weapon-en').textContent=en()?'':weapon.name;$('riven-variant-label').textContent=show(variantNames[variant(weapon.name)]);}
   function setWeapon(next){if(!next){weapon=null;$('riven-builder-center').hidden=true;$('riven-builder-library').hidden=true;return;}const changed=weapon?.id!==next.id;weapon=next;$('riven-builder-center').hidden=false;$('riven-builder-library').hidden=false;
    if(changed){
@@ -751,5 +796,5 @@
   }
   return {setWeapon,prepareImport,applyImport};
  }
- const api={readyFusions,fusionHints,communityExpression,communityPriorities,variant,variantNames,matchOcrWeapon,ocrWeaponCandidates,layoutFor,eligible,extremes,insert,create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else scope.RivenBuilder=api;
+ const api={cardLayout,readyFusions,fusionHints,communityExpression,communityPriorities,variant,variantNames,matchOcrWeapon,ocrWeaponCandidates,layoutFor,eligible,extremes,insert,create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else scope.RivenBuilder=api;
 })(globalThis);
