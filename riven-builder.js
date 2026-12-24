@@ -721,7 +721,7 @@
   $('riven-fusion-options').addEventListener('input',event=>{if(event.target.dataset.fusionMaterial!==undefined)changeFusionMaterial(event);});
   $('riven-fusion-options').addEventListener('click',event=>{const button=event.target.closest('[data-fusion-polarity]');if(button&&!button.disabled)changeFusionMaterial({target:button});});
   $('riven-attribute-kind').addEventListener('change',paintLibrary);
-  fetch('/riven-community.json?v=20261218').then(r=>r.ok?r.json():null).then(result=>{
+  fetch('/riven-community.json?v=20261224').then(r=>r.ok?r.json():null).then(result=>{
    communityLoaded=true;
    community=result?.entries&&result?.byWeapon?result:null;
    if(weapon){
