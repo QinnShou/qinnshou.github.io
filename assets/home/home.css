@@ -111,10 +111,12 @@
   white-space:pre-line;font-size:13px;line-height:1.55;box-shadow:0 4px 14px #0004;
 }
 .cycle-wildlife-tip::first-line {font-weight:700;color:#c1dfff}
-@media (min-width:541px) and (max-width:960px) {
-  .dashboard-cycles {grid-template-columns:1fr}
-  .dashboard-cycles .dashboard-cycle {min-height:118px}
-  .dashboard-cycles .dashboard-cycle[data-art*="/deimos-"] {min-height:44vw}
+@media (max-width:960px) {
+  .dashboard-cycles {grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+  .dashboard-cycles .dashboard-cycle {min-height:clamp(158px,32vw,214px)}
+  .dashboard-cycle[data-art*="/cetus-"] {background-position:center 55%}
+  .dashboard-cycle[data-art*="/venus-"] {background-position:center 62%}
+  .dashboard-cycle[data-art*="/deimos-fass"] {background-position:center 43%}
 }
 .dashboard-cycle {
   min-height:clamp(174px,15vw,230px);
@@ -206,11 +208,7 @@
 }
 @media(max-width:540px) {
   .arsenal-dashboard {padding-top:24px}
-  .dashboard-cycles {grid-template-columns:1fr;gap:8px}
-  .dashboard-cycle {min-height:118px;background-position:center 49%}
-  .dashboard-cycle[data-art*="/cetus-"] {min-height:144px;background-position:center 55%}
-  .dashboard-cycle[data-art*="/deimos-"] {min-height:180px}
-  .dashboard-cycle[data-art*="/venus-"] {min-height:166px;background-position:center 62%}
+  .dashboard-cycles {gap:8px}
   .dashboard-layout {margin-top:23px}
   .dashboard-row {gap:8px}
 }
