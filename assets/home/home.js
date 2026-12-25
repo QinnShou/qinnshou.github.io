@@ -145,6 +145,12 @@
     return {button,tip,check};
   }
 
+  const cycleMotion=globalThis.TennoMotion || matchMedia('(prefers-reduced-motion: reduce)');
+  const phaseColors={
+    day:'#f2cf88', night:'#132941',
+    warm:'#d88d59', cold:'#92bdd9',
+    fass:'#bd542c', vome:'#165464'
+  };
   const cycleCards=worldCycles.zones.map(zone => {
     const phase=node('h3','dashboard-cycle-current');
     const time=node('time');
@@ -161,7 +167,62 @@
     ]);
     cycleWildlife.attach(zone,card,wildlife);
     $('cycles').append(card);
-    return {zone,card,phase,time,progress,reminder,updateEarthTime:worldCycles.addEarthTimeHint(card)};
+    const updateEarthTime=worldCycles.addEarthTimeHint(card);
+    let veil, animation, target;
+    function clearTransition() {
+      animation?.cancel();
+      veil?.remove();
+      animation=veil=target=null;
+    }
+    function paint(at,state,art) {
+      if (card.dataset.art!==art) {
+        card.dataset.phase=state.art;
+        card.dataset.art=art;
+        card.style.setProperty('--dashboard-art','url("'+art+'")');
+        const opposite=state.isActive ? zone.inactive : zone.active;
+        new Image().src=worldCycles.artUrl(zone,opposite[1],at);
+        card.style.setProperty('--cycle-tint',state.tint);
+        phase.textContent=term(state.name);
+        cycleWildlife.update(card,state.name);
+      }
+      updateEarthTime(state);
+      time.textContent=countdown(state.remaining);
+      time.dateTime=new Date((at+state.remaining)*1000).toISOString();
+      const fraction=1-state.remaining/state.duration;
+      progress.setAttribute('aria-valuenow',String(Math.round(100*fraction)));
+      progress.firstChild.style.transform='scaleX('+fraction+')';
+    }
+    function update(at) {
+      const state=worldCycles.phaseAt(at,zone);
+      const art=worldCycles.artUrl(zone,state.art,at);
+      reminder.check(at);
+      const instant=cycleMotion.matches || document.hidden || !card.animate;
+      if (veil && (instant || target!==art)) clearTransition();
+      if (instant || !card.dataset.phase || card.dataset.phase===state.art) {
+        paint(at,state,art);
+        return;
+      }
+      if (veil) return;
+      target=art;
+      veil=node('div','cycle-veil');
+      veil.setAttribute('aria-hidden','true');
+      veil.style.backgroundColor=phaseColors[state.art] || state.tint;
+      card.append(veil);
+      animation=veil.animate({opacity:[0,1]}, {duration:520,easing:'ease-in-out'});
+      animation.onfinish=()=>{
+        if (!veil || target!==art) return;
+        // Swap the full card at peak opacity, using a fresh countdown.
+        const current=now();
+        const next=worldCycles.phaseAt(current,zone);
+        paint(current,next,worldCycles.artUrl(zone,next.art,current));
+        animation=veil.animate({opacity:[1,0]}, {duration:720,easing:'ease-in-out',fill:'forwards'});
+        animation.onfinish=clearTransition;
+      };
+    }
+    cycleMotion.addEventListener('change',()=>{
+      if (cycleMotion.matches && veil) update(now());
+    });
+    return update;
   });
 
   let schedule, renderedArbitration;
@@ -488,33 +549,7 @@
     const time=now();
     if (snapshot) renderAlerts(snapshot.alerts,time);
     for (const update of marketTimers) update(time);
-    for (const {zone,card,phase,time:timer,progress,reminder,updateEarthTime} of cycleCards) {
-      const state=worldCycles.phaseAt(time,zone);
-      reminder.check(time);
-      updateEarthTime(state);
-      const art=worldCycles.artUrl(zone,state.art,time);
-      if (card.dataset.art!==art) {
-        if (card.dataset.phase && !(globalThis.TennoMotion||matchMedia('(prefers-reduced-motion: reduce)')).matches) {
-          const old=node('div','cycle-previous');
-          old.style.backgroundImage=card.style.getPropertyValue('--dashboard-art');
-          card.prepend(old);
-          old.addEventListener('animationend',()=>old.remove(),{once:true});
-        }
-        card.dataset.phase=state.art;
-        card.dataset.art=art;
-        card.style.setProperty('--dashboard-art','url("'+art+'")');
-        const opposite=state.isActive ? zone.inactive : zone.active;
-        new Image().src=worldCycles.artUrl(zone,opposite[1],time);
-        card.style.setProperty('--cycle-tint',state.tint);
-        phase.textContent=term(state.name);
-        cycleWildlife.update(card,state.name);
-      }
-      timer.textContent=countdown(state.remaining);
-      timer.dateTime=new Date((time+state.remaining)*1000).toISOString();
-      const fraction=1-state.remaining/state.duration;
-      progress.setAttribute('aria-valuenow',String(Math.round(100*fraction)));
-      progress.firstChild.style.transform='scaleX('+fraction+')';
-    }
+    for (const update of cycleCards) update(time);
     renderArbitration();
     if (snapshot || !$('refresh').disabled) renderFissures(snapshot?.fissures,time);
     for (const [timer,end] of fissureTimers) timer.textContent=countdown(end-time);

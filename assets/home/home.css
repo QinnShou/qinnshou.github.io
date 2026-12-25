@@ -84,14 +84,10 @@
 @container (max-width:355px) {
   .cycle-top .cycle-wildlife a {width:clamp(20px,calc((100cqw - 96px) / 8),24px)}
 }
-.cycle-previous {position:absolute;inset:0;z-index:-1;background-size:cover;background-position:inherit;animation:cycle-fade 1.1s ease-in-out forwards}
-@keyframes cycle-fade {to {opacity:0}}
+.cycle-veil {position:absolute;inset:0;z-index:5;pointer-events:none}
 .cycle-progress {height:4px;border-radius:4px;overflow:hidden;background:var(--cycle-track,#172536)}
 .cycle-progress span {display:block;height:100%;background:var(--cycle-tint,#fff);transform-origin:left}
-:root[data-motion="on"] {
-  .cycle-progress span {transition:transform .9s ease-in-out,background-color 1s}
-  .dashboard-cycle-footer :is(time,h3) {transition:color 1s}
-}
+:root[data-motion="on"] .dashboard-cycle:not(:has(.cycle-veil)) .cycle-progress span {transition:transform .9s ease-in-out}
 .cycle-actions {display:flex;align-items:flex-start;justify-content:flex-end;gap:2px;min-width:0}
 .cycle-top .cycle-bell {position:relative;display:grid;place-items:center;flex:none;width:28px;height:26px;padding:0;background:transparent;border:0;color:white;border-radius:5px;cursor:pointer;font-size:20px;line-height:1}
 .cycle-bell[aria-pressed=false] span {filter:grayscale(1);opacity:.84}
@@ -568,8 +564,6 @@ section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
 :is(#dashboard-kuva,.task-group) summary {cursor:pointer;padding:9px 0;font-size:14px;font-weight:600}
 :is(#dashboard-kuva,.task-group) summary span {margin-left:8px;color:var(--muted);font-variant-numeric:tabular-nums}
 :is(#dashboard-kuva,.task-group) summary:hover {background:var(--hover)}
-
-:root[data-motion="off"] .cycle-previous {animation:none;opacity:0}
 
 /* Dashboard layout selector, next to theme and motion controls. */
 header.site-topbar .dashboard-mode {
