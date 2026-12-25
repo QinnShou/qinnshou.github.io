@@ -570,3 +570,25 @@ section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
 :is(#dashboard-kuva,.task-group) summary:hover {background:var(--hover)}
 
 :root[data-motion="off"] .cycle-previous {animation:none;opacity:0}
+
+/* Dashboard layout selector, next to theme and motion controls. */
+header.site-topbar .dashboard-mode {
+  width:64px; margin:0; height:36px; padding:0 6px; cursor:pointer; white-space:nowrap;
+  color:var(--text); background:var(--panel); border:1px solid var(--control,var(--line));
+  border-radius:6px; font:500 13px "Segoe UI","Microsoft YaHei",sans-serif;
+}
+html[lang="en"] header.site-topbar .dashboard-mode {width:85px}
+header.site-topbar .dashboard-mode:hover {border-color:var(--accent)}
+@media(max-width:420px) {
+  header.site-topbar .dashboard-mode {font-size:12px;padding-inline:2px}
+}
+.arsenal-dashboard > .visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:399px) {
+  body header.topbar.site-topbar {gap:6px;padding-inline:8px}
+  body header.site-topbar .site-controls {gap:4px}
+  html[lang="en"] header.topbar.site-topbar .brand {font-size:12px;letter-spacing:0;gap:4px}
+}
+@media(min-width:761px) and (max-width:810px) {
+  body header.topbar.site-topbar {gap:12px;padding-inline:16px}
+  body header.topbar.site-topbar .brand {font-size:15px}
+}

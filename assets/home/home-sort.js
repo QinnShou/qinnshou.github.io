@@ -15,14 +15,62 @@
     ['rotations', root.querySelector('section[aria-labelledby="dashboard-rotation-title"]'), t('武器与战甲轮换','Weapon & Warframe Rotations')],
     ['news', document.getElementById('dashboard-news-section'), t('官方公告','Official News')]
   ];
+  const presets = {
+    new: {
+      left: ['alerts', 'weekly', 'operations', 'live', 'fissures'],
+      right: ['news', 'market', 'rotations', 'kuva'],
+      collapsed: ['fissures']
+    },
+    veteran: {
+      left: ['alerts', 'weekly', 'live', 'fissures', 'operations', 'market'],
+      right: ['news', 'kuva', 'rotations'],
+      collapsed: ['fissures', 'operations', 'market']
+    }
+  };
+  const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  function readList(key) {
+    try {
+      const list = JSON.parse(read(key));
+      if (Array.isArray(list)) return list;
+    } catch {}
+  }
   const key = 'tenno-dashboard-order-v1';
-  let saved = [];
-  try { const value = JSON.parse(localStorage.getItem(key)); if (Array.isArray(value)) saved = value; } catch {}
+  const sideKey = 'tenno-dashboard-right-v1';
+  const taskKey = 'tenno-dashboard-task-order-v1';
+  const modeKey = 'tenno-dashboard-mode-v1';
+  const tasks = document.getElementById('dashboard-tasks');
+  const order = () => [...tasks.children].map(el => el.dataset.task);
+  const defaults = ['sortie','archon','icebind','temporal','deep'];
+  const saved = readList(key) || [];
+  const savedTasks = readList(taskKey);
+  const savedMode = read(modeKey);
+  const modes = ['new','veteran','custom'];
+  const labels = {new:t('新玩家','New player'), veteran:t('老玩家','Veteran'), custom:t('自定义','Custom')};
+  let mode = modes.includes(savedMode) ? savedMode :
+    (saved.length || savedTasks?.length ? 'custom' : 'new');
+  const picker = document.createElement('button');
+  picker.type = 'button';
+  picker.className = 'dashboard-mode';
+  const nextMode = () => modes[(modes.indexOf(mode)+1) % modes.length];
+  function updatePicker() {
+    picker.value = mode;
+    picker.textContent = labels[mode];
+    picker.title = t('切换到'+labels[nextMode()]+'布局','Switch to '+labels[nextMode()]+' layout');
+    picker.setAttribute('aria-label',t('首页布局：','Dashboard layout: ')+labels[mode]+' · '+picker.title);
+  }
+  updatePicker();
+  function mountPicker() {
+    const controls = document.querySelector('.site-topbar .site-controls');
+    if (controls) controls.prepend(picker);
+    else document.querySelector('.site-topbar nav').after(picker);
+  }
+  if (document.readyState === 'complete') mountPicker();
+  else document.addEventListener('DOMContentLoaded',mountPicker,{once:true});
+  const folds = new Map();
+  const foldKey = id => 'tenno-dashboard-fold-'+id+'-fold'+(mode === 'custom' ? '' : '-'+mode);
+  // Preserve the order of dashboards saved before fissures, Kuva and rotations moved out.
   if (saved.includes('live') && !saved.includes('fissures')) saved.splice(saved.indexOf('live') + 1, 0, 'fissures');
-  const rank = new Map(saved.map((id, index) => [id, index]));
-  if (rank.has('market') && !rank.has('kuva')) rank.set('kuva', rank.get('market') + 0.25);
-  if (rank.has('market') && !rank.has('rotations')) rank.set('rotations', rank.get('market') + 0.5);
-  items.sort((a, b) => (rank.get(a[0]) ?? 100) - (rank.get(b[0]) ?? 100));
+  const custom = {ids:saved, right:readList(sideKey), tasks:savedTasks};
   const grid = document.createElement('div');
   grid.className = 'dashboard-sort-grid';
   layout.before(grid);
@@ -31,7 +79,6 @@
   announce.setAttribute('aria-live', 'polite');
   root.append(announce);
   // One pair of independent stacks on either side of the full-width cycles card.
-  const sideKey = 'tenno-dashboard-right-v1';
   const mobile = matchMedia('(max-width:780px)');
   const cards = () => [...grid.querySelectorAll('.dashboard-sort-item')];
   const stack = () => {
@@ -46,9 +93,7 @@
     groups.forEach((group,i) => {
       // Old preferences contain only a sequence. Keep it intact, left then right.
       const boundary = right ? group.findIndex(el => right.includes(el.dataset.dashboardId)) : -1;
-      const defaultSplit = group.findIndex(el => el.dataset.dashboardId === 'market');
-      const n = right ? (boundary < 0 ? group.length : boundary) :
-        (!saved.length && defaultSplit > 0 ? defaultSplit : Math.ceil(group.length/2));
+      const n = right ? (boundary < 0 ? group.length : boundary) : Math.ceil(group.length/2);
       stacks[2*i].replaceChildren(...group.slice(0,n));
       stacks[2*i+1].replaceChildren(...group.slice(n));
     });
@@ -68,13 +113,24 @@
       target.parentElement.insertBefore(card,after ? target.nextSibling : target);
     }
   }
+  function persist(name,value) {
+    try { localStorage.setItem(name,value); }
+    catch { announce.textContent = t('浏览器未保存布局','Could not save the layout in this browser'); }
+  }
+  function selectMode(next) {
+    mode = next;
+    updatePicker();
+    persist(modeKey,next);
+  }
   function save() {
-    try {
-      localStorage.setItem(key, JSON.stringify(cards().map(el => el.dataset.dashboardId)));
-      const right = [...stacks[1].children,...stacks[3].children];
-      localStorage.setItem(sideKey, JSON.stringify(right.map(el => el.dataset.dashboardId)));
-    }
-    catch { announce.textContent = t('浏览器未保存排序','Could not save the dashboard order in this browser'); }
+    custom.ids = cards().map(el => el.dataset.dashboardId);
+    custom.right = [...stacks[1].children,...stacks[3].children].map(el => el.dataset.dashboardId);
+    custom.tasks = order();
+    selectMode('custom');
+    persist(key,JSON.stringify(custom.ids));
+    persist(sideKey,JSON.stringify(custom.right));
+    persist(taskKey,JSON.stringify(custom.tasks));
+    for (const fold of folds.values()) fold.save();
   }
   for (const [id, item, label, wide] of items) {
     const wrapper = document.createElement('div');
@@ -93,7 +149,21 @@
     toggle.className = 'dashboard-fold-control';
     toggle.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 10.25 8 5.75 12.5 10.25" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     heading.append(toggle);
-    const foldKey = 'tenno-dashboard-fold-'+id+'-fold';
+    let open, autoClosed = false;
+    function saveFold() {
+      persist(foldKey(id), open || autoClosed ? 'open' : 'closed');
+    }
+    folds.set(id, {
+      save:saveFold,
+      apply(collapsed) {
+        const preference = read(foldKey(id));
+        open = preference === null ? !collapsed.includes(id) : preference === 'open';
+        autoClosed = open && item.hasAttribute('data-all-done');
+        if (autoClosed) open = false;
+        if (native) item.open = open;
+        renderFold(open);
+      }
+    });
     function renderFold(open) {
       const action = open ? t('收起','Collapse ') : t('展开','Expand ');
       toggle.title = action + label;
@@ -104,18 +174,19 @@
       }
     }
     if (native) {
-      renderFold(item.open);
-      item.addEventListener('toggle', () => renderFold(item.open));
+      item.addEventListener('toggle', () => {
+        if (open === item.open) return;
+        open = item.open;
+        renderFold(open);
+        saveFold();
+      });
     } else {
       toggle.type = 'button';
       // Match native summary clicks without intercepting links or other controls.
       heading.addEventListener('click', event => {
         if (!event.target.closest('a, button, .dashboard-sync')) toggle.click();
       });
-      let open = true;
-      try { open = localStorage.getItem(foldKey) !== 'closed'; } catch {}
       // Automatic closure must not overwrite the user's saved preference.
-      let autoClosed = false;
       if (id === 'alerts' || id === 'kuva') {
         const syncCompletion = () => {
           if (item.hasAttribute('data-all-done')) {
@@ -128,13 +199,12 @@
           renderFold(open);
         };
         item.addEventListener(id+'-completion', syncCompletion);
-        syncCompletion();
-      } else renderFold(open);
+      }
       toggle.addEventListener('click', () => {
         autoClosed = false;
         open = !open;
         renderFold(open);
-        try { localStorage.setItem(foldKey,open ? 'open' : 'closed'); } catch {}
+        saveFold();
       });
     }
     wrapper.append(handle, item);
@@ -193,25 +263,34 @@
   }
   columns.forEach(column => column.remove());
   layout.remove();
-  let right;
-  try {
-    const value = JSON.parse(localStorage.getItem(sideKey));
-    if (Array.isArray(value)) right = value;
-  } catch {}
-  arrange(cards(),right);
-
-  // Keep handles and ordering on stable slots when mission data refreshes.
-  const tasks = document.getElementById('dashboard-tasks');
-  const taskKey = 'tenno-dashboard-task-order-v1';
-  const order = () => [...tasks.children].map(el => el.dataset.task);
-  const defaults = order();
-  try {
-    const savedTasks = JSON.parse(localStorage.getItem(taskKey));
-    if (Array.isArray(savedTasks)) {
-      const ids = new Set([...savedTasks.filter(id => defaults.includes(id)), ...defaults]);
-      for (const id of ids) tasks.append(tasks.querySelector('[data-task="'+id+'"]'));
+  function applyLayout() {
+    const preset = presets[mode] || presets.new;
+    const personal = mode === 'custom';
+    const useSaved = personal && custom.ids.length;
+    const ids = useSaved ? custom.ids : ['cycles',...preset.left,...preset.right];
+    const rank = new Map(ids.map((id,i) => [id,i]));
+    if (rank.has('market') && !rank.has('kuva')) rank.set('kuva', rank.get('market') + 0.25);
+    if (rank.has('market') && !rank.has('rotations')) rank.set('rotations', rank.get('market') + 0.5);
+    const index = el => rank.get(el.dataset.dashboardId) ?? 100;
+    arrange(cards().sort((a,b) => index(a)-index(b)),useSaved ? custom.right : preset.right);
+    for (const fold of folds.values()) fold.apply(preset.collapsed);
+    const taskIds = personal && custom.tasks ? custom.tasks : defaults;
+    const slots = new Map([...tasks.children].map(el => [el.dataset.task,el]));
+    for (const id of new Set([...taskIds,...slots.keys()])) {
+      if (slots.has(id)) tasks.append(slots.get(id));
     }
-  } catch {}
+  }
+  applyLayout();
+  picker.addEventListener('click', () => {
+    const next = nextMode();
+    if (next === 'custom' && !custom.ids.length) save();
+    else {
+      selectMode(next);
+      applyLayout();
+      renderGroups();
+    }
+  });
+
   const hiddenKey = 'tenno-dashboard-hidden-tasks-v1';
   const visibleTasks = () => [...tasks.children].filter(slot => !slot.hidden);
   const hiddenIds = new Set();
@@ -299,8 +378,7 @@
         tasks.replaceChildren(...before.map(item => item.hidden ? item : visible.shift()));
       }
       announce.textContent = t(label+'已移动',label+' moved');
-      try { localStorage.setItem(taskKey,JSON.stringify(order())); }
-      catch { announce.textContent = t('浏览器未保存排序','Could not save the task order in this browser'); }
+      save();
     }
     handle.addEventListener('keydown', e => {
       if (!['ArrowUp','ArrowDown'].includes(e.key)) return;

@@ -60,14 +60,14 @@
     list.append(...window.rotationItems(items, weaponsOnly ? en => upgrades[en] || en : undefined));
     return list;
   }
-  function rotation(parent, title, list, hint, theme, display = roster) {
+  function rotation(parent, title, list, theme, display = roster) {
     const section = element('div', '', 'dashboard-rotation dashboard-group');
     if (theme) section.dataset.rotation = theme;
     const head = element('div', '', 'dashboard-group-head');
     const current = element('p');
     const details = element('details');
     const rows = element('div');
-    head.append(element('h3', title), element('span', hint));
+    head.append(element('h3', title));
     const weeks = parent === circuit ? 8 : list.length - 1;
     details.append(element('summary', isEn ? 'Next '+weeks+' weeks' : '查看未来 ' + weeks + ' 周排期'), rows);
     section.append(head, current, details);
@@ -89,8 +89,8 @@
   const shop = document.getElementById('dashboard-teshin');
   const reset = element('p', '', 'dashboard-weekly-note');
   circuit.append(reset);
-  const renderFrames = rotation(circuit, t("普通回廊战甲","The Circuit: Warframes"), frames, t("三选一","Choose one of three"), 'circuit');
-  const renderWeapons = rotation(circuit, t("钢铁回廊灵化武器","Steel Path Circuit: Incarnon Genesis Adapters"), weapons, t("五选二","Choose two of five"), 'steel', items => roster(items, true));
+  const renderFrames = rotation(circuit, t("普通回廊战甲","The Circuit: Warframes"), frames, 'circuit');
+  const renderWeapons = rotation(circuit, t("钢铁回廊灵化武器","Steel Path Circuit: Incarnon Genesis Adapters"), weapons, 'steel', items => roster(items, true));
   const englishOffer = {[umbra]:'Umbra Forma Blueprint','30,000 内融核心':'30,000 Endo','步枪裂罅 MOD':'Rifle Riven Mod','霰弹枪裂罅 MOD':'Shotgun Riven Mod','50,000 赤毒':'50,000 Kuva','组合枪裂罅 MOD':'Kitgun Riven Mod','福马 × 3':'Forma × 3','Zaw 裂罅 MOD':'Zaw Riven Mod'};
   const offerName = ([name]) => isEn ? englishOffer[name] || name : name;
   const offerPrice = ([,price]) => price+t(' 钢铁精华',' Steel Essence');

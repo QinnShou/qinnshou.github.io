@@ -519,17 +519,6 @@
     if (snapshot || !$('refresh').disabled) renderFissures(snapshot?.fissures,time);
     for (const [timer,end] of fissureTimers) timer.textContent=countdown(end-time);
   }
-  for (const id of ['fissures-fold','operations-fold']) {
-    const details=$(id);
-    const key='tenno-dashboard-fold-'+id;
-    try {
-      const saved=localStorage.getItem(key);
-      if (saved !== null) details.open=saved === 'open';
-    } catch {}
-    details.addEventListener('toggle',()=>{
-      try { localStorage.setItem(key,details.open ? 'open' : 'closed'); } catch {}
-    });
-  }
   $('refresh').addEventListener('click',refresh);
   refresh();
   loadArbitration();
