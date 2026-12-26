@@ -27,6 +27,9 @@
   const fragments=title.map(line=>line.normalize('NFKC').match(/^\s*([\p{Script=Han}·]{2,})/u)?.[1]?.replace(/·/g,'')).filter(Boolean);
   if(!fragments.length)return [];
   const fragment=fragments.reduce((a,b)=>b.length>a.length?b:a);
+  // Known visual/localization variants: confirm candidates, not short-name guesses.
+  const alias={'冰淞':'冰凇','冰松':'冰凇'}[fragment];
+  if(alias)return weapons.filter(weapon=>weapon.zh===alias||weapon.zh===alias+' Prime');
   return weapons.filter(weapon=>{
    const name=weapon.zh.replace(/[\s·]/g,'');
    if(name.includes(fragment))return true;
@@ -393,14 +396,14 @@
    // International client strings and community/market aliases; provenance in RIVENS.md.
    const aliases={
     '触发时间':'异常状态持续时间','触发持续时间':'异常状态持续时间','秒连击持续时间':'连击持续时间',
-    '暴击率':'暴击几率','额外连击数几率':'额外连击几率','的几率获得额外连击数':'额外连击几率',
+    '暴击率':'暴击几率','暴击儿率':'暴击几率','多量射击':'多重射击','额外连击数几率':'额外连击几率','的几率获得额外连击数':'额外连击几率',
     '的几率来获得连击数':'连击获取几率','重击准备速度':'重击蓄力速度','招架角度':'格挡角度',
     '震地攻击伤害':'震地伤害','在重击时的近战伤害':'重击伤害',
     '收起武器时弹匣每秒自动装填':'收起时装填弹匣',
     '对奥罗金伤害':'对Orokin伤害','对科腐者伤害':'对Techrot伤害','对炽蛇军伤害':'对Scaldra伤害',
     '对科普斯伤害':'对Corpus伤害','对克隆尼伤害':'对Grineer伤害','对感染者伤害':'对Infested伤害'
    };
-   const key=label=>label.normalize('NFKC').replace(/\s+/g,'').replace(/^(对.+)的伤害$/i,'$1伤害').toLowerCase();
+   const key=label=>label.normalize('NFKC').replace(/\s+/g,'').replace(/^(对.+)的伤(?:害)?$/i,'$1伤害').toLowerCase();
    const englishAliases={
     'Puncture Damage':'穿刺伤害','Impact Damage':'冲击伤害','Slash Damage':'切割伤害',
     'Electricity Damage':'电击伤害','Heat Damage':'火焰伤害','Cold Damage':'冰冻伤害','Toxin Damage':'毒素伤害',

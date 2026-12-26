@@ -121,7 +121,38 @@ async function loadEngine() {
   }
 }
 
-const valuePattern = /(?:[+\-−]\s*\d[\d,.]*\s*%?|^[×xX]\s*\d[\d,.]*)/;
+const signedPattern=/[+\-−]\s*\d+(?:[.,]\d+)?\s*%?/g;
+function readStat(line){
+ const holstered=/^收起武器时弹匣每秒自动装填$|^Magazine (?:Reload|Refill)(?: per second)? While Holstered$/i;
+ const matches=[...line.matchAll(signedPattern)];
+ let m,preview=false,suspect=false;
+ if(matches.length>1){
+  // Level-up preview explicitly displays old and new signed percentages on
+  // the same row; the rightmost value is the target (largest magnitude).
+  if(matches.length!==2||!matches.every(x=>x[0].includes('%'))||
+     matches[0][0][0].replace('−','-')!==matches[1][0][0].replace('−','-')||
+     Math.abs(parseValue(matches[1][0]))<Math.abs(parseValue(matches[0][0])))return {suspect:true};
+  m=matches[1];preview=true;
+ }else m=matches[0];
+ if(!m){
+  const faction=line.match(/^(?:[0-9○〇Ooθ]\s*)?([×xX]\s*\d+(?:[.,]\d+)?)(?=\s*对|\s*Damage)/i);
+  if(faction){m=[faction[1]];m.index=faction[0].indexOf(faction[1]);}
+  else{
+   const leading=line.match(/^(.*?)\s+(\d+(?:[.,]\d+)?\s*%)$/);
+   if(leading&&holstered.test(leading[1])){m=[leading[2]];m.index=leading[0].lastIndexOf(leading[2]);}
+   else if(/^收起武器时弹匣每秒自动装填\s*\d/.test(line))m=/\d+(?:[.,]\d+)?\s*%?/.exec(line);
+   else return null;
+  }
+ }
+ const prefix=line.slice(0,m.index).trim();
+ const name=holstered.test(prefix)?prefix:line.slice(m.index+m[0].length).replace(/^[^\p{L}\p{N}]+/u,'').replace(/^本(?=冰冻伤害)/,'');
+ const value=parseValue(m[0]);
+ return {name,value,preview,suspect:!Number.isFinite(value)};
+}
+function parseValue(s){
+ const value=s.replace(/[\s%]/g,'').replace('−','-').replace(',','.');
+ return /^[×xX]/.test(value)?Math.round((Number(value.slice(1))-1)*10000)/100:Number(value);
+}
 const bounds = item => {
   if (!item.poly?.length) return null;
   const xs = item.poly.map(point => point[0]), ys = item.poly.map(point => point[1]);
@@ -140,6 +171,10 @@ function readFooter(items, firstStat) {
     return center >= statBox.left - width * 0.5 && center <= statBox.right + width * 0.5;
   });
   const rankMatch = rankItem?.text.match(rankPattern);
+  if(rankItem&&Object.prototype.hasOwnProperty.call(rankItem,'rollDigits')){
+    const rank=Number(rankMatch?.[1]),rolls=rankItem.rollDigits===null?undefined:Number(rankItem.rollDigits);
+    return {rank:rank>=8&&rank<=16?rank:undefined,rolls:Number.isSafeInteger(rolls)&&rolls>=0?rolls:undefined,...(rolls===undefined?{rollsUncertain:true}:{})};
+  }
   const rank = Number(rankMatch?.[1]);
   const inlineCount = rankMatch ? rankItem.text.slice(rankMatch[0].length).trim() : '';
   const rankBox = bounds(rankItem || {});
@@ -153,29 +188,12 @@ function readFooter(items, firstStat) {
   const labeledRolls = [inlineCount, ...row.map(item => item.text)]
     .map(text => text?.match(rollPattern)?.[1]).find(value => value !== undefined);
 
-  let rolls = Number(labeledRolls ?? inlineCount.match(/^\d+$/)?.[0]);
-  let rollsUncertain = false;
-  // Tiny sometimes reads the circular arrow as a leading zero.
-  // A bare number is only treated as the count when it lines up with the rank.
-  if (!Number.isSafeInteger(rolls) && rankItem?.poly?.length) {
-    const xs = rankItem.poly.map(point => point[0]);
-    const ys = rankItem.poly.map(point => point[1]);
-    const middle = (Math.min(...ys) + Math.max(...ys)) / 2;
-    const counts = row.filter(({ text, poly }) => /^\d+$/.test(text) && poly?.length &&
-      Math.min(...poly.map(point => point[0])) > Math.max(...xs) &&
-      Math.min(...poly.map(point => point[1])) <= middle &&
-      Math.max(...poly.map(point => point[1])) >= middle);
-    if (counts.length === 1) {
-      const count = counts[0];
-      if (/^[1-9]\d{2,}$/.test(count.text) && Number.isFinite(count.score) && count.score < 0.9) rollsUncertain = true;
-      else rolls = Number(count.text);
-    }
-  }
-  return {
-    rank: rank >= 8 && rank <= 16 ? rank : undefined,
-    rolls: Number.isSafeInteger(rolls) && rolls >= 0 ? rolls : undefined,
-    ...(rollsUncertain ? { rollsUncertain: true } : {}),
-  };
+  // Do not guess a naked number from the footer. The circular glyph can
+  // look like a digit; the pixel recrop above or an explicit label is needed.
+  const rolls=labeledRolls===undefined?undefined:Number(labeledRolls);
+  return {rank:rank>=8&&rank<=16?rank:undefined,
+    rolls:Number.isSafeInteger(rolls)&&rolls>=0?rolls:undefined,
+    ...(rolls===undefined?{rollsUncertain:true}:{})};
 }
 
 export function readCard(items) {
@@ -184,21 +202,21 @@ export function readCard(items) {
   const titleItems = [];
   const lines = items.map(item => ({ ...item, text: item.text.trim().normalize('NFKC') }));
   let lastStat = -1;
-  let firstStat;
+  let firstStat, incomplete=false, preview=false;
   for (const [index, { text: line }] of lines.entries()) {
     const itemBox = bounds(lines[index]), firstBox = bounds(firstStat || {});
     const inColumn = !firstBox || !itemBox || (itemBox.left + itemBox.right) / 2 >= firstBox.left - (firstBox.right - firstBox.left) * 0.5 && (itemBox.left + itemBox.right) / 2 <= firstBox.right + (firstBox.right - firstBox.left) * 0.5;
     if (stats.length && inColumn && /^(?:段位|MR|Mastery\s+Rank)\s*[:：]?\s*\d{1,2}(?=\s|[⟲↻↺]|$)/i.test(line)) break;
-    const holstered=/^收起武器时弹匣每秒自动装填$|^Magazine (?:Reload|Refill)(?: per second)? While Holstered$/i;
-    const leadingName=line.match(/^(.*?)\s+([+\-−]?\s*\d[\d,.]*%)$/)?.[1];
-    const match = valuePattern.exec(line) ?? (leadingName && holstered.test(leadingName) ? /\d[\d,.]*\s*%/.exec(line) : null) ?? (/^收起武器时弹匣每秒自动装填\s*(\d[\d,.]*\s*%?)$/.test(line) ? /\d[\d,.]*\s*%?/.exec(line) : null);
-    if (match) {
+    const matched=inColumn&&readStat(line);
+    if(matched?.suspect){incomplete=true;continue;}
+    if(matched){
       firstStat ??= lines[index];
-      const prefix = line.slice(0, match.index).trim();
-      const name = holstered.test(prefix) ? prefix : line.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}]+/u, '').replace(/^本(?=冰冻伤害)/, '');
-      const value = match[0].replace(/[\s,%]/g, '').replace('−', '-');
-      stats.push({ name, value: /^[×xX]/.test(value) ? (Number(value.slice(1)) - 1) * 100 : Number(value) });
-      lastStat = index;
+      stats.push({name:matched.name,value:matched.value});
+      preview ||= matched.preview;
+      lastStat=index;
+    } else if(stats.length&&inColumn&&(/^[^\p{L}]{0,3}\d+(?:[.,]\d+)?\s*%/.test(line)||/^[A-Za-z]\.\d+.*对/.test(line))){
+      // A stat-like row with a damaged sign/multiplier must not silently vanish.
+      incomplete=true;
     } else if (stats.length && inColumn && (/^\p{Script=Han}{1,3}$/u.test(line) || /^时\s*[×xX]\s*2\s*\)$/.test(line) || /^[\p{Script=Latin} ]{2,32}$/u.test(line) && /^(?:damage|chance|duration|count|speed|reload|while holstered|per second while holstered|for bows)\b/i.test(line)) &&
       (!itemBox || !bounds(lines[lastStat]) || itemBox.top - bounds(lines[lastStat]).bottom <= (bounds(lines[lastStat]).bottom - bounds(lines[lastStat]).top) * 1.5)) {
       stats.at(-1).name += (/^[\p{Script=Latin} ]{2,}$/u.test(line) ? ' ' : '') + line;
@@ -224,7 +242,114 @@ export function readCard(items) {
         title.unshift(nearby[i].text + nearby[j].text);
     }
   }
-  return { title, stats, footer: readFooter(lines.slice(lastStat + 1), firstStat) };
+  let region;
+  if(firstStat?.poly?.length){
+    const first=bounds(firstStat),h=first.bottom-first.top;
+    const nearby=lines.filter(item=>{
+      const box=bounds(item);if(!box)return false;
+      const middle=(box.left+box.right)/2;
+      return Math.abs(middle-(first.left+first.right)/2)<(first.right-first.left)*.6&&
+       box.top>=first.top-h*4.2&&box.top<=first.top+h*7.5;
+    }).map(bounds);
+    const main=nearby.filter(box=>box.right-box.left>h*2.2);
+    const xs=main.map(box=>(box.left+box.right)/2).sort((a,b)=>a-b);
+    const center=xs.length?xs[Math.floor(xs.length/2)]:(first.left+first.right)/2;
+    const width=Math.max(first.right-first.left,...main.map(box=>box.right-box.left));
+    const last=bounds(lines[lastStat]||firstStat);
+    region={l:center-width*.72,r:center+width*.72,t:Math.min(first.top-h*1.5,...main.map(box=>box.top))-h*.45,
+      b:Math.max(last.bottom+h*3.5,first.top+h*5.8)};
+  }
+  const footer=readFooter(lines.slice(lastStat+1),firstStat);
+  return {title,stats,footer,incomplete,preview,region};
+}
+
+
+const rankText=/^(?:段位|MR|Mastery\s+Rank)\s*[:：]?\s*\d{1,2}(?=\s|[⟲↻↺]|$)/i;
+function cropCanvas(image,{l,t,r,b},scale=1,padding=0){
+ l=Math.max(0,l);t=Math.max(0,t);r=Math.min(image.width,r);b=Math.min(image.height,b);
+ const width=Math.max(1,Math.ceil(r-l)),height=Math.max(1,Math.ceil(b-t)),canvas=document.createElement('canvas');
+ canvas.width=width*scale+padding*2;canvas.height=height*scale+padding*2;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#17131e';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(image,l,t,r-l,b-t,padding,padding,width*scale,height*scale);
+ return canvas;
+}
+async function canvasFile(canvas){
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ canvas.width=canvas.height=0;
+ if(!blob)throw Error(t("局部图片处理失败","Could not prepare the crop"));
+ return new File([blob],'riven-crop.png',{type:blob.type});
+}
+// Recover the real roll digits independently from the circular-arrow glyph.
+// The website uses a different detector/recognizer than the mini-program;
+// split the footer using the visible glyph's ink and re-scan with the same WASM SDK.
+async function recoverFooter(image,items){
+ const rank=items.find(item=>rankText.test(item.text)&&item.poly?.length);
+ const stat=items.find(item=>readStat(item.text)?.name&&item.poly?.length);
+ if(!rank||!stat)return;
+ const rb=bounds(rank),sb=bounds(stat),mid=(rb.top+rb.bottom)/2,h=rb.bottom-rb.top,center=(sb.left+sb.right)/2;
+ const candidates=items.filter(item=>{
+  if(item===rank||!item.poly?.length)return false;
+  const q=bounds(item);
+  return q.left>rb.right&&q.top<=mid+h*.27&&q.bottom>=mid-h*.27&&/^[⟲↻↺○〇Oo]?\s*\d+\s*$/.test(item.text);
+ });
+ if(candidates.length>1){rank.rollDigits=null;return;}
+ const candidate=candidates[0],box=candidate&&bounds(candidate);
+ let {l,t,r,b}=box?{l:box.left,t:box.top,r:box.right,b:box.bottom}:{l:center+(center-rb.left)*.15,t:rb.top-h*.15,r:2*center-rb.left+h*.4,b:rb.bottom+h*.15};
+ l=Math.max(0,l);t=Math.max(0,t);r=Math.min(image.width,r);b=Math.min(image.height,b);
+ if(r-l<4||b-t<4){rank.rollDigits=null;return;}
+ const canvas=cropCanvas(image,{l,t,r,b}),pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data,runs=[];
+ for(let x=0;x<canvas.width;x++){
+  let n=0;
+  for(let y=Math.floor(canvas.height*.23);y<canvas.height*.77;y++){
+   const i=(y*canvas.width+x)*4;
+   if(Math.max(pixels[i],pixels[i+1],pixels[i+2])>160)n++;
+  }
+  if(n>=Math.max(2,canvas.height*.07)){
+   if(runs.length&&x-runs.at(-1)[1]<3)runs.at(-1)[1]=x;else runs.push([x,x]);
+  }
+ }
+ canvas.width=canvas.height=0;
+ if(runs.length<2){rank.rollDigits=null;return;}
+ let markerEnd=runs[0][1],j=1;
+ const glyphHeight=Math.min(h,b-t);
+ while(j<runs.length&&runs[j][0]-markerEnd<glyphHeight*.4&&runs[j][1]-runs[0][0]<glyphHeight*.95)markerEnd=runs[j++][1];
+ if(!runs[j]){rank.rollDigits=null;return;}
+ const gap=runs[j][0]-markerEnd;
+ if(gap<2){rank.rollDigits=null;return;}
+ async function digits(left){
+  const file=await canvasFile(cropCanvas(image,{l:Math.min(r-4,left),t,r,b},Math.max(2,Math.ceil(90/(b-t))),12));
+  const [read]=await engine.predict(file);
+  return read.items.map(item=>item.text).join(' ').trim();
+ }
+ const raw=candidate?candidate.text:await digits(l);
+ const original=raw.match(/\d+/)?.[0];
+ const votes=new Map();
+ const cuts=[...new Set([.2,.45,.7].map(k=>l+markerEnd+Math.max(1,Math.floor(gap*k))))];
+ for(const cut of cuts){
+  const text=await digits(cut),value=text.match(/^[()\s⟲↻↺○〇Oo]*(0|[1-9]\d*)$/)?.[1];
+  if(value&&(original===value||original?.length===value.length+1&&original.endsWith(value))){
+   votes.set(value,(votes.get(value)||0)+1);
+  }
+ }
+ const agreed=[...votes].filter(([,count])=>count>=2);
+ rank.rollDigits=agreed.length===1?agreed[0][0]:null;
+}
+async function scanCard(file){
+ const [card]=await engine.predict(file);
+ try{
+  const bitmap=await createImageBitmap(file);
+  try{await recoverFooter(bitmap,card.items);card.width=bitmap.width;card.height=bitmap.height;}
+  finally{bitmap.close();}
+ }catch{
+  // The optional number recrop failed. Leave unknown rather than fabricate it.
+  for(const item of card.items)if(rankText.test(item.text))item.rollDigits=null;
+ }
+ return card;
+}
+async function scanRegion(file,region){
+ const bitmap=await createImageBitmap(file);
+ try{return await scanCard(await canvasFile(cropCanvas(bitmap,region)));}
+ finally{bitmap.close();}
 }
 
 export async function prepareOcrImage(image) {
@@ -245,7 +370,7 @@ export async function prepareOcrImage(image) {
   }
 }
 
-export function enableRivenOcr(importCard, onStart = () => {}) {
+export function enableRivenOcr(importCard, onStart = () => {}, inspect = () => ({valid:true,error:0})) {
  void updateIndicator();
  async function recognize(image) {
   if (busy) return;
@@ -258,11 +383,39 @@ export function enableRivenOcr(importCard, onStart = () => {}) {
     preparing = false;
     engine ??= await loadEngine();
     setProgress(t("正在识别紫卡…","Recognizing Riven…"));
-    const [card] = await engine.predict(prepared);
-    const parsed = readCard(card.items);
-    const outcome = parsed.stats.length
-      ? importCard(parsed)
-      : { message: t("未识别到属性，请粘贴或拖入清晰的紫卡截图。","No attributes recognized. Paste or drop a clear screenshot of the Riven card.") };
+    let card = await scanCard(prepared);
+    let parsed = readCard(card.items);
+    let assessment=inspect(parsed);
+    // Retry the text panel at a larger effective detection scale when a
+    // line is visibly damaged, the footer was missed, or numbers do not
+    // fit the selected card's known max-rank range.
+    if(parsed.region&&(parsed.incomplete||!assessment.valid||assessment.error>.035||
+        parsed.footer.rank===undefined||parsed.footer.rolls===undefined)){
+      setProgress(t("局部复读紫卡…","Re-scanning the card panel…"));
+      const retry=await scanRegion(prepared,parsed.region);
+      const alternative=readCard(retry.items),a=inspect(alternative);
+      const oldUsable=assessment.valid&&!parsed.incomplete,newUsable=a.valid&&!alternative.incomplete;
+      const sameCount=alternative.stats.length===parsed.stats.length;
+      const better= newUsable&&(!oldUsable || alternative.stats.length>parsed.stats.length ||
+        sameCount&&a.error+0.015<assessment.error);
+      if(better){
+        if(oldUsable&&sameCount&&alternative.stats.some((stat,i)=>stat.value!==parsed.stats[i]?.value))alternative.review=true;
+        card=retry;parsed=alternative;assessment=a;
+      }
+      else if(newUsable&&oldUsable&&sameCount){
+        // Keep the original if equally plausible; flag disagreement rather than
+        // treating a range fit as proof of what the screenshot actually says.
+        if(alternative.stats.some((stat,i)=>stat.value!==parsed.stats[i]?.value))parsed.review=true;
+        if(parsed.footer.rank===undefined&&alternative.footer.rank!==undefined)parsed.footer.rank=alternative.footer.rank;
+        if(parsed.footer.rolls===undefined&&alternative.footer.rolls!==undefined){
+          parsed.footer.rolls=alternative.footer.rolls;delete parsed.footer.rollsUncertain;
+        }
+      }
+    }
+    if(parsed.stats.length<4&&parsed.footer.rank===undefined)parsed.incomplete=true;
+    const outcome=parsed.incomplete
+      ? {message:t("词条或底栏未读全，未导入以免算错品质。请提供包含所有词条和段位的单张卡。","An attribute was not read completely. Crop a single card and try again.")}
+      : parsed.stats.length ? importCard(parsed) : { message: t("未识别到属性，请粘贴或拖入清晰的紫卡截图。","No attributes recognized. Paste or drop a clear screenshot of the Riven card.") };
     setStatus(outcome.success ? 'ready' : 'error', outcome.message);
   } catch (error) {
     console.error(error);

@@ -50,8 +50,8 @@
     const chosen=selectableWeapons.find(w=>w.id===$('riven-weapon').value);
     const build=chosen&&builder.prepareImport(chosen,pendingImport.stats);
     if(!build){$('riven-ocr-ready').dataset.state='error';$('riven-ocr-availability-text').textContent=t("该武器无法匹配已识别的属性，请选择其他武器或重新识别。","The recognized attributes do not match this weapon. Choose another weapon or scan again.");$('riven-status').textContent=t("该武器无法匹配属性，请选择其他武器或重新识别。","Attributes could not be matched. Choose another weapon or scan again.");return;}
-    const footer=pendingImport.footer;pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');render();builder.applyImport(build,footer);
-    $('riven-ocr-ready').dataset.state='ready';$('riven-ocr-availability-text').textContent=t('已选择 '+chosen.zh+'，已填入 '+build.rolls.length+' 条属性。', 'Selected '+chosen.name+' and imported '+build.rolls.length+' attributes.')+(footer?.rollsUncertain?t("循环次数识别不确定，请核对。"," The reroll count is uncertain; please verify."):'')+(build.partial?t("部分属性根据文字片段匹配，请核对。"," Some attributes were matched from partial text; please verify."):'')+(build.rolls.some(roll=>roll.approximate)?t("部分品质按当前规则估算。"," Some roll qualities were estimated."):'');
+    const {footer,review}=pendingImport;pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');render();builder.applyImport(build,footer);
+    $('riven-ocr-ready').dataset.state='ready';$('riven-ocr-availability-text').textContent=t('已选择 '+chosen.zh+'，已填入 '+build.rolls.length+' 条属性。', 'Selected '+chosen.name+' and imported '+build.rolls.length+' attributes.')+(footer?.rollsUncertain?t("循环次数识别不确定，请核对。"," The reroll count is uncertain; please verify."):'')+(review?t("两次识别数值有差异，请核对原图。"," The two readings disagree; verify the screenshot."):'')+(build.partial?t("部分属性根据文字片段匹配，请核对。"," Some attributes were matched from partial text; please verify."):'')+(build.rolls.some(roll=>roll.approximate)?t("部分品质按当前规则估算。"," Some roll qualities were estimated."):'');
    }else render();
    if(current&&$('riven-search').value.trim()){ $('riven-weapon-sidebar').classList.add('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded','false'); }
   });$('riven-weapon-toggle').addEventListener('click',()=>{const collapsed=$('riven-weapon-sidebar').classList.toggle('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded',String(!collapsed));});$('trait-search').addEventListener('input',render);
@@ -59,13 +59,20 @@
   const selected=new URL(location.href).searchParams.get('weapon')?.replace('/TnDoppelgangerGrimoire','/TnGrimoire');
   const requested=data.weapons.find(w=>w.name===selected)?.id||selected;
   filter(hiddenVersions.get(requested)||requested||selectableWeapons.find(w=>w.name==='Torid')?.id);
-  function importCard({title,stats,footer}){
+  function inspectCard({title,stats}){
+   const match=globalThis.RivenBuilder.matchOcrWeapon(title,data.weapons);
+   const possible=match?[match.weapon]:globalThis.RivenBuilder.ocrWeaponCandidates(title,data.weapons);
+   const ids=new Set(possible.map(w=>hiddenVersions.get(w.id)||w.id));
+   const builds=selectableWeapons.filter(w=>ids.has(w.id)).map(w=>builder.prepareImport(w,stats)).filter(Boolean);
+   return {valid:builds.length>0,error:builds.length?Math.min(...builds.map(b=>b.error)):Infinity};
+  }
+  function importCard({title,stats,footer,review}){
    const match=globalThis.RivenBuilder.matchOcrWeapon(title,data.weapons);
    if(!match){
     const fragment=title.map(line=>line.normalize('NFKC').match(/^\s*([\p{Script=Han}·]{2,})/u)?.[1]||'').sort((a,b)=>b.length-a.length)[0]||'';
     const candidates=globalThis.RivenBuilder.ocrWeaponCandidates(title,data.weapons);
     const ids=new Set(candidates.map(w=>hiddenVersions.get(w.id)||w.id));
-    pendingImport={stats,footer,candidates:ids.size?ids:null};
+    pendingImport={stats,footer,review,candidates:ids.size?ids:null};
     $('riven-search').value=fragment;
     $('riven-family').value='';$('riven-variant').value='';
     $('riven-weapon-sidebar').classList.remove('is-collapsed');$('riven-weapon-toggle').setAttribute('aria-expanded','true');
@@ -84,9 +91,9 @@
    }
    builder.applyImport(build,footer);
    const message=t('已识别 '+weapon.zh+'，已填入 '+build.rolls.length+' 条属性。','Recognized '+weapon.name+' and imported '+build.rolls.length+' attributes.');
-   return {success:true,message:message+(footer?.rollsUncertain?t("循环次数识别不确定，请核对。"," The reroll count is uncertain; please verify."):'')+(match.approximate?t("武器名称有一个字缺失或识别不清，请核对。"," The weapon name was partially recognized; please verify."):'')+(build.partial?t("部分属性根据文字片段匹配，请核对。"," Some attributes were matched from partial text; please verify."):'')+
+   return {success:true,message:message+(footer?.rollsUncertain?t("循环次数识别不确定，请核对。"," The reroll count is uncertain; please verify."):'')+(match.approximate?t("武器名称有一个字缺失或识别不清，请核对。"," The weapon name was partially recognized; please verify."):'')+(match.weapon.id!==id?t("卡面仅显示基础名，当前用 Prime 版本核对。"," Card shows the base name; checking the Prime variant."):'')+(review?t("两次识别数值有差异，请核对原图。"," The two readings disagree; verify the screenshot."):'')+(build.partial?t("部分属性根据文字片段匹配，请核对。"," Some attributes were matched from partial text; please verify."):'')+
     (build.rolls.some(roll=>roll.approximate)?t("部分品质按当前规则估算。"," Some roll qualities were estimated."):'')};
   }
-  import('./riven-ocr.mjs?v=static-1').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}})).catch(console.error);
+  import('./riven-ocr.mjs?v=ocr-recheck-1').then(({enableRivenOcr})=>enableRivenOcr(importCard,()=>{if(pendingImport){pendingImport=null;$('riven-status').classList.add('riven-status-visually-hidden');$('riven-search').value='';filter(current?.id);}},inspectCard)).catch(console.error);
  }catch(error){$('riven-status').textContent=t("加载失败：","Load failed: ")+error.message;}
 })();
