@@ -103,18 +103,23 @@ const dashboardWeekly = (() => {
   function recommendPix(stages) {
     const byMission = {MT_SURVIVAL:20, MT_ENDLESS_CAPTURE:11, MT_DEFENSE:15, MT_ASSASSINATION:14, MT_EXTERMINATION:17};
     const used = new Set();
-    const picks = stages.map(stage => {
+    const general = [17,16,12];
+    const primary = stages.map(stage => {
       const fog = list(stage.difficulties).some(d => d.deviation==='EfervonFog' || list(d.risks).includes('EfervonFog'));
       const id = fog && !used.has(21) ? 21 : byMission[stage.missionType];
       if (!id || used.has(id)) return null;
       used.add(id);
       return id;
     });
-    return picks.map(id => {
-      if (id) return id;
-      const fallback = [17,16,12].find(key => !used.has(key));
-      used.add(fallback);
-      return fallback;
+    return primary.map((id,index) => {
+      const first = id || general.find(key => !used.has(key));
+      used.add(first);
+      const mission = byMission[stages[index].missionType];
+      const alternatives = {
+        MT_SURVIVAL:[16,17], MT_ENDLESS_CAPTURE:[16,12],
+        MT_DEFENSE:[12,17], MT_ASSASSINATION:[16,17]
+      }[stages[index].missionType] || [];
+      return [...new Set([first,mission,...alternatives,...general].filter(Boolean))].slice(0,3);
     });
   }
 
@@ -144,11 +149,12 @@ const dashboardWeekly = (() => {
   window.addEventListener('scroll',positionPix,{passive:true});
   window.addEventListener('resize',closePix);
 
-  function sticker(id,mission) {
+  function sticker(id,mission,rank) {
+    const label = t(["首选","次选","第三推荐"][rank],["Top pick","Second pick","Third pick"][rank]);
     const [name,description] = pix[id];
     const button = element('button','','pix-sticker');
     button.type = 'button';
-    button.setAttribute('aria-label',t(mission+'推荐贴纸，'+name,'Recommended Peely Pix for '+mission+', '+name));
+    button.setAttribute('aria-label',t(mission+'，'+label+'，'+name,mission+', '+label+', '+name));
     const img = element('img');
     img.alt = '';
     img.draggable = false;
@@ -157,7 +163,7 @@ const dashboardWeekly = (() => {
     function show() {
       closePix();
       activePix = button;
-      tip.replaceChildren(element('strong',name),element('span',description));
+      tip.replaceChildren(element('strong',label+' · '+name),element('span',description));
       tip.hidden = false;
       button.setAttribute('aria-describedby',tip.id);
       positionPix();
@@ -211,7 +217,11 @@ const dashboardWeekly = (() => {
         words.append(element('span','传承种','pix-word'),element('span','收割','pix-word'));
         item.replaceChildren(words);
       }
-      if (picks) item.append(sticker(picks[index],mission));
+      if (picks) {
+        const stack = element('span','','pix-stack');
+        picks[index].forEach((id,rank) => stack.append(sticker(id,mission,rank)));
+        item.append(stack);
+      }
       stageList.append(item);
     });
     hero.append(stageList);

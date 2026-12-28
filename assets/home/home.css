@@ -335,15 +335,20 @@ section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
 .weekly-deep {background-image:url('/images/weekly/laboratory-optimized.webp')}
 .weekly-temporal {background-image:url('/images/weekly/mall-optimized.webp')}
 .weekly-temporal:has(.pix-sticker) {gap:56px}
-.weekly-temporal li {position:relative;text-wrap:balance;--tilt:-17deg}
+.weekly-temporal li {position:relative;text-wrap:balance;--front:-11deg;--middle:8deg;--back:-6deg}
 .weekly-temporal .pix-word {display:inline-block}
-.weekly-temporal li:nth-child(2) {--tilt:21deg}
-.weekly-temporal li:nth-child(2) .pix-sticker {bottom:calc(100% - 3px)}
-.weekly-temporal li:nth-child(3) {--tilt:-12deg}
+.weekly-temporal li:nth-child(2) {--front:13deg;--middle:-9deg;--back:6deg}
+.weekly-temporal li:nth-child(3) {--front:-7deg;--middle:12deg;--back:-13deg}
+.weekly-temporal .pix-stack {
+  position:absolute;bottom:calc(100% - 5px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:flex-end;width:min(100%,146px);
+}
 .weekly-temporal .pix-sticker {
-  position:absolute;bottom:calc(100% - 7px);right:4%;width:clamp(44px,34%,60px);aspect-ratio:1;
+  flex:none;width:42%;aspect-ratio:1;z-index:3;--tilt:var(--front);
   display:block;padding:0;border:0;background:none;box-shadow:none;cursor:help;
 }
+.pix-stack .pix-sticker:nth-child(2) {width:40%;margin-left:-10%;z-index:2;--tilt:var(--middle);translate:0 -9%}
+.pix-stack .pix-sticker:nth-child(3) {width:38%;margin-left:-10%;z-index:1;--tilt:var(--back);translate:0 -2%}
 .pix-sticker img {
   display:block;width:100%;height:100%;transform:rotate(var(--tilt));pointer-events:none;
   filter:drop-shadow(0 2px 2px #0009);
@@ -358,8 +363,7 @@ section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
 .pix-tip strong {display:block;margin-bottom:3px}
 @media(max-width:700px) {
   .weekly-temporal:has(.pix-sticker) {gap:46px}
-  .weekly-temporal .pix-sticker {width:44px;right:6%;bottom:calc(100% - 3px)}
-  .weekly-temporal li:nth-child(2) .pix-sticker {bottom:100%}
+  .weekly-temporal .pix-stack {width:min(100%,110px);bottom:calc(100% - 3px)}
 }
 .weekly-icebind {background-image:url('/images/weekly/icebind-optimized.webp')}
 .dashboard-weekly-hero .dashboard-research-stages {margin:0;gap:8px}
