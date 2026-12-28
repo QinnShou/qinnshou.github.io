@@ -264,16 +264,18 @@
   }
   let alertKey;
   let currentAlerts=[];
-  const reminder=document.createElement('aside');
-  reminder.className='dashboard-reminder';
-  reminder.setAttribute('aria-label',t("待完成的警报和特殊入侵","Unfinished alerts and special invasions"));
-  reminder.hidden=true;
-  document.body.append(reminder);
+  window.addEventListener('storage',event=>{
+    if (event.key!==alertStorage && event.key!==null) return;
+    try { completedAlerts=JSON.parse(localStorage.getItem(alertStorage)) || {}; } catch { return; }
+    if (snapshot) renderAlerts(currentAlerts,now());
+  });
+  const notableInvasionReward=/^(?:Orokin\s*(?:Catalyst|Reactor)(?:\s*Blueprint)?|(?:Forma)(?:\s*Blueprint)?|奥罗金\s*(?:催化剂|反应堆)(?:蓝图)?|Orokin\s*(?:催化剂|反应堆)(?:蓝图)?|福马(?:蓝图)?)$/i;
+  const extraAlertReward=/^(?:Umbra Forma|暗影福马)(?: Blueprint|蓝图)?$/i;
+  let notableIds=new Set();
   function specialInvasions(invasions,time) {
-    const wanted=/^(?:Orokin\s*(?:Catalyst|Reactor)(?:\s*Blueprint)?|(?:Forma)(?:\s*Blueprint)?|奥罗金\s*(?:催化剂|反应堆)(?:蓝图)?|Orokin\s*(?:催化剂|反应堆)(?:蓝图)?|福马(?:蓝图)?)$/i;
     return (invasions || []).flatMap(task => {
       const sides=[[task.attacker,task.attackRewards],[task.defender,task.defendRewards]];
-      const findNotable = rows => rows.map(([faction,items])=>[faction,(items || []).filter(([name])=>name && wanted.test(name.trim()))])
+      const findNotable = rows => rows.map(([faction,items])=>[faction,(items || []).filter(([name])=>name && notableInvasionReward.test(name.trim()))])
         .filter(([,items])=>items.length);
       const notable=findNotable(sides), keyNotable=task.keySides ? findNotable(task.keySides) : notable;
       if (!notable.length) return [];
@@ -333,22 +335,16 @@
       });
       return alert;
     }) : [empty(t("当前无警报","No current alerts"))]));
-    reminder.hidden=!pending.length;
-    reminder.replaceChildren();
-    if (pending.length) {
-      reminder.append(node('strong','',t('待完成','To do')+' · '+pending.length+t(' 项','')));
-      for (const {task,id} of pending) {
-        const checkbox=node('input');checkbox.type='checkbox';
-        checkbox.setAttribute('aria-label', [task.name || missionName(task.type),place(task.place),t("已完成","Completed")].join(' · '));
-        checkbox.addEventListener('change',()=>{
-          completedAlerts[id]=task.end;
-          saveCompletedAlerts();
-          renderAlerts(currentAlerts,now());
-        });
-        reminder.append(node('label','dashboard-reminder-item',[checkbox,node('span','',
-          [task.name || missionName(task.type),place(task.place),task.invasionDetail || rewards(task.rewards,task.credits)].filter(Boolean).join(' · '))]));
-      }
+    const notable=new Set(pending.filter(({task})=>task.invasionDetail || (task.rewards || []).some(([name])=>
+      notableInvasionReward.test(name.trim()) || extraAlertReward.test(name.trim()))).map(item=>item.id));
+    if ([...notable].some(id=>!notableIds.has(id))) {
+      section.dataset.notableOpen='';
+      section.dispatchEvent(new Event('alerts-notable'));
     }
+    if (!notable.size) delete section.dataset.notableOpen;
+    notableIds=notable;
+    dashboardAlertNotifications.update(pending.map(({task,id})=>({id,end:task.end,text:
+      [task.name || missionName(task.type),place(task.place),task.invasionDetail || rewards(task.rewards,task.credits)].filter(Boolean).join(' · ')})));
   }
 
   let snapshot, pending=false, fissureKey, fissureTimers=[];

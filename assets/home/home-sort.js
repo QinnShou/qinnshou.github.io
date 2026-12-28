@@ -160,6 +160,7 @@
         open = preference === null ? !collapsed.includes(id) : preference === 'open';
         autoClosed = open && item.hasAttribute('data-all-done');
         if (autoClosed) open = false;
+        if (id==='alerts' && item.hasAttribute('data-notable-open')) open=true;
         if (native) item.open = open;
         renderFold(open);
       }
@@ -200,7 +201,16 @@
         };
         item.addEventListener(id+'-completion', syncCompletion);
       }
+      if (id==='alerts') {
+        const reveal=()=>{autoClosed=false;open=true;renderFold(true);};
+        const fromNotice=()=>{reveal();item.scrollIntoView({block:'nearest'});};
+        item.addEventListener('alerts-notable',reveal);
+        item.addEventListener('alerts-open',fromNotice);
+        window.addEventListener('hashchange',()=>{if (location.hash==='#dashboard-alerts-title') fromNotice();});
+        if (location.hash==='#dashboard-alerts-title') item.dataset.notableOpen='';
+      }
       toggle.addEventListener('click', () => {
+        if (id==='alerts') delete item.dataset.notableOpen;
         autoClosed = false;
         open = !open;
         renderFold(open);
