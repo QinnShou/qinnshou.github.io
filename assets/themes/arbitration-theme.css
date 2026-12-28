@@ -2,7 +2,7 @@
 @import url("/assets/themes/themes.css") layer(base);
 @import url("/arbitration/time/reminders.css?v=20261220");
 
-@import url("/arbitration/time/cards.css?v=2");
+@import url("/arbitration/time/cards.css?v=3");
 
 .arbitration-page {color:var(--text);background:var(--bg);font:14px "Segoe UI","Microsoft YaHei",sans-serif}
 .schedule-status {display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px}

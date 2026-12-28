@@ -1,7 +1,8 @@
+:root {--card-text-shadow:0 1px 2px #000,0 2px 5px #000c;}
 /* Current and upcoming rotations */
 .live-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .live-grid > .live-card,.timeline-inspector {border:1px solid var(--line);overflow:hidden;background:#172029;color:#fff;border-radius:12px}
-.mission-hero,.timeline-inspector {isolation:isolate;position:relative;color:#fff;text-shadow:0 1px 4px #000,0 2px 5px #0009;padding:17px 19px}
+.mission-hero,.timeline-inspector {isolation:isolate;position:relative;color:#fff;text-shadow:var(--card-text-shadow);padding:17px 19px}
 .live-grid > .live-card {container-type:inline-size;min-width:0}
 .mission-hero {display:flex;flex-direction:column;aspect-ratio:2.8;width:100%;min-height:180px;height:100%;--progress-space:13px}
 .mission-hero[data-ve] .mission-art::before {
@@ -47,5 +48,5 @@
 [data-ve="unknown"] {--ve-color:#cbd1d7}
 .mission-rate,.timeline-efficiency-value {
   color:var(--ve-color,#fff);font-variant-numeric:tabular-nums;
-  text-shadow:0 1px 2px #000,0 2px 5px #000;
+  text-shadow:var(--card-text-shadow);
 }

@@ -1,4 +1,4 @@
-@import url("/arbitration/time/cards.css?v=2");
+@import url("/arbitration/time/cards.css?v=3");
 .arsenal-dashboard {
   width:min(1480px,100%);
   margin-inline:auto;
@@ -89,7 +89,7 @@
 .cycle-progress span {display:block;height:100%;background:var(--cycle-tint,#fff);transform-origin:left}
 :root[data-motion="on"] .dashboard-cycle:not(:has(.cycle-veil)) .cycle-progress span {transition:transform .9s ease-in-out}
 .cycle-actions {display:flex;align-items:flex-start;justify-content:flex-end;gap:2px;min-width:0}
-.cycle-top .cycle-bell {position:relative;display:grid;place-items:center;flex:none;width:28px;height:26px;padding:0;background:transparent;border:0;color:white;border-radius:5px;cursor:pointer;font-size:20px;line-height:1}
+.cycle-top .cycle-bell {text-shadow:inherit;position:relative;display:grid;place-items:center;flex:none;width:28px;height:26px;padding:0;background:transparent;border:0;color:white;border-radius:5px;cursor:pointer;font-size:20px;line-height:1}
 .cycle-bell[aria-pressed=false] span {filter:grayscale(1);opacity:.84}
 .cycle-bell small:not(:empty) {position:absolute;top:18px;background:#101c26;color:#ffdf91;border-radius:4px;padding:2px 4px;font:700 11px/1.1 system-ui}
 .cycle-top .cycle-bell:is(:hover,:focus-visible) {background:#07111ebf}
@@ -100,7 +100,7 @@
 .cycle-zone-link {flex:none;white-space:nowrap;font-size:13px;font-weight:700;line-height:26px}
 .cycle-zone-link::after {content:"";position:absolute;inset:0}
 .cycle-wildlife {position:relative;display:flex;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:2px 0;pointer-events:none}
-.cycle-wildlife a {display:grid;place-items:center;width:27px;height:27px;font-size:20px;pointer-events:auto;text-shadow:0 1px 3px #000}
+.cycle-wildlife a {display:grid;place-items:center;width:27px;height:27px;font-size:20px;pointer-events:auto;text-shadow:var(--card-text-shadow)}
 .cycle-wildlife:has(a:nth-child(8)) a {width:24px}
 .arsenal-dashboard .cycle-top a {color:white;text-decoration:none}
 .cycle-wildlife a:is(:hover,:focus-visible) {background:#07111ebf;border-radius:5px}
@@ -122,7 +122,7 @@
   min-height:clamp(174px,15vw,230px);
   padding:17px 19px;
   background-image:var(--dashboard-art,none);
-  text-shadow:0 1px 4px #000;
+  text-shadow:var(--card-text-shadow);
 }
 .dashboard-art h3 {font-size:clamp(20px,2.2vw,28px);line-height:1.2;margin:3px 0 0}
 .dashboard-art-label,.dashboard-art p {font-size:13px;color:#e6edf1;margin:4px 0 0}
@@ -135,7 +135,7 @@
   margin-bottom:8px;
 }
 .dashboard-cycle-footer h3 {margin:0;color:var(--cycle-tint,#fff)}
-.dashboard-cycle-footer time {font-size:17px;font-weight:650;color:var(--cycle-tint,#fff);text-shadow:0 1px 2px #000,0 2px 5px #000c}
+.dashboard-cycle-footer time {font-size:17px;font-weight:650;color:var(--cycle-tint,#fff);text-shadow:var(--card-text-shadow)}
 .arsenal-dashboard time,.dashboard-tabular {font-variant-numeric:tabular-nums}
 .dashboard-vendor-weapons progress {
   display:block;
@@ -325,7 +325,7 @@ section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
 .dashboard-weekly-hero {
   display:flex;flex-direction:column;justify-content:space-between;gap:12px;
   padding:17px 19px;min-height:154px;border-radius:12px;border:1px solid var(--line);
-  color:#fff;--accent:#fff;text-shadow:0 1px 4px #000,0 2px 5px #0009;
+  color:#fff;--accent:#fff;text-shadow:var(--card-text-shadow);
   background:#0003 center/cover no-repeat;background-blend-mode:multiply;
 }
 .dashboard-weekly-hero h3 {color:inherit;font-size:20px;font-weight:700;text-shadow:inherit}
@@ -454,7 +454,7 @@ section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
   isolation:isolate;
   background:var(--tint);
   --usage-accent:hsl(from var(--tint) var(--usage-hue, h) 100% 50%);
-  text-shadow:0 1px 4px #000;
+  text-shadow:var(--card-text-shadow);
   color:#fff;
   --muted:#e1eaf0;
   --accent:#fff;
@@ -548,7 +548,7 @@ section:not(.is-folded) > #dashboard-tasks {display:grid;gap:12px}
 .kuva-controls {grid-column:2/-1;padding-bottom:6px;display:flex;gap:12px;align-items:center;white-space:nowrap;min-width:0}
 #dashboard-kuva input[type=range] {height:24px;flex:1;min-width:0}
 .icebind-counter {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
-.icebind-counter button {background:#101820cc;border:1px solid #ffffff66;border-radius:5px;width:30px;height:30px;text-align:center;font-size:19px}
+.icebind-counter button {text-shadow:inherit;background:#101820cc;border:1px solid #ffffff66;border-radius:5px;width:30px;height:30px;text-align:center;font-size:19px}
 .icebind-counter button:disabled {opacity:.5;cursor:default}
 .icebind-counter output {color:#fff;font-size:17px;font-weight:650}
 
